@@ -3,8 +3,10 @@ package fr.gaulupeau.apps.Poche.ui.preferences;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlarmManager;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -13,6 +15,8 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -51,6 +55,7 @@ import fr.gaulupeau.apps.Poche.network.WallabagWebService;
 import fr.gaulupeau.apps.Poche.network.tasks.TestApiAccessTask;
 import fr.gaulupeau.apps.Poche.service.AlarmHelper;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.ui.BaseActionBarActivity;
 import fr.gaulupeau.apps.Poche.ui.Themes;
 import fr.gaulupeau.apps.Poche.utils.LoggingUtils;
@@ -153,6 +158,11 @@ public class SettingsActivity extends BaseActionBarActivity implements
         
         private ConfigurationTestHelper configurationTestHelper;
 
+        private final ActivityResultLauncher<String> readingHistoryExportLauncher
+                = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("application/json"),
+                this::exportReadingHistory);
+
         public SettingsFragment() {}
 
         @Override
@@ -166,6 +176,8 @@ public class SettingsActivity extends BaseActionBarActivity implements
             setOnClickListener(R.string.pref_key_sync_syncTypes_description);
             setOnClickListener(R.string.pref_key_ui_disableTouch_keyCode);
             setOnClickListener(R.string.pref_key_misc_wipeDB);
+            setOnClickListener(R.string.pref_key_misc_readingHistory_export);
+            setOnClickListener(R.string.pref_key_misc_readingHistory_delete);
             setOnClickListener(R.string.pref_key_misc_localQueue_dumpToFile);
             setOnClickListener(R.string.pref_key_misc_localQueue_removeFirstItem);
             setOnClickListener(R.string.pref_key_misc_logging_logcatToFile);
@@ -556,6 +568,23 @@ public class SettingsActivity extends BaseActionBarActivity implements
                     }
                     return true;
                 }
+                case R.string.pref_key_misc_readingHistory_export: {
+                    readingHistoryExportLauncher.launch("wallabag-reading-history.json");
+                    return true;
+                }
+                case R.string.pref_key_misc_readingHistory_delete: {
+                    Activity activity = getActivity();
+                    if (activity != null) {
+                        new AlertDialog.Builder(activity)
+                                .setTitle(R.string.misc_readingHistory_delete_confirmTitle)
+                                .setMessage(R.string.misc_readingHistory_delete_confirmMessage)
+                                .setPositiveButton(R.string.ok,
+                                        (dialog, which) -> ReadingLog.getInstance().clear())
+                                .setNegativeButton(R.string.negative_answer, null)
+                                .show();
+                    }
+                    return true;
+                }
                 case R.string.pref_key_misc_localQueue_dumpToFile: {
                     dumpOfflineQueue();
                     return true;
@@ -574,6 +603,18 @@ public class SettingsActivity extends BaseActionBarActivity implements
             }
 
             return false;
+        }
+
+        private void exportReadingHistory(@Nullable Uri uri) {
+            if (uri == null) return; // cancelled
+
+            Context context = requireContext().getApplicationContext();
+            ReadingLog.getInstance().export(
+                    () -> context.getContentResolver().openOutputStream(uri, "wt"),
+                    success -> Toast.makeText(context, success
+                                    ? R.string.misc_readingHistory_export_done
+                                    : R.string.misc_readingHistory_export_error,
+                            Toast.LENGTH_SHORT).show());
         }
 
         private void dumpOfflineQueue() {

@@ -48,6 +48,9 @@ android {
             }
         }
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     lint {
         lintConfig = file('lint.xml')
     }
@@ -75,4 +78,6 @@ dependencies {
     implementation 'com.mikepenz:aboutlibraries:7.1.0'
     implementation 'com.github.di72nn.wallabag-api-wrapper:api-wrapper:v2.0.0-beta.6'
     implementation 'org.slf4j:slf4j-android:1.7.36'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 }

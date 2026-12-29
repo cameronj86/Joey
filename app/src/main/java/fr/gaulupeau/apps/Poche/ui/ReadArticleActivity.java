@@ -60,6 +60,7 @@ import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
 import fr.gaulupeau.apps.Poche.network.ImageCacheUtils;
 import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.stats.ReadingSession;
 import fr.gaulupeau.apps.Poche.tts.JsTtsController;
 import fr.gaulupeau.apps.Poche.tts.TtsFragment;
 import fr.gaulupeau.apps.Poche.tts.TtsHost;
@@ -163,6 +164,8 @@ public class ReadArticleActivity extends AppCompatActivity {
     private boolean onPageFinishedCallPostponedUntilResume;
     private boolean loadingFinished;
 
+    private ReadingSession readingSession;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         Themes.applyTheme(this);
@@ -256,6 +259,14 @@ public class ReadArticleActivity extends AppCompatActivity {
 
         initWebView();
 
+        scrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                (v, x, y, oldX, oldY) -> {
+                    if (readingSession != null) {
+                        readingSession.onScroll(getArticleFraction(y),
+                                getArticleFraction(y + v.getHeight()));
+                    }
+                });
+
         loadArticleToWebView();
 
         initTts();
@@ -288,6 +299,8 @@ public class ReadArticleActivity extends AppCompatActivity {
 
             onPageFinished();
         }
+
+        startReadingSession();
     }
 
     @Override
@@ -295,6 +308,8 @@ public class ReadArticleActivity extends AppCompatActivity {
         super.onPause();
 
         isResumed = false;
+
+        finishReadingSession();
     }
 
     @Override
@@ -1067,6 +1082,8 @@ public class ReadArticleActivity extends AppCompatActivity {
 
         restoreReadingPosition();
 
+        startReadingSession();
+
         ttsOnDocumentLoadingFinished();
     }
 
@@ -1250,6 +1267,27 @@ public class ReadArticleActivity extends AppCompatActivity {
         } else {
             scrolledOverBottom = settings.getScrolledOverBottom();
         }
+    }
+
+    private void startReadingSession() {
+        if (readingSession != null || !isResumed || !loadingFinished) return;
+
+        int y = scrollView.getScrollY();
+        readingSession = new ReadingSession(article,
+                getArticleFraction(y), getArticleFraction(y + scrollView.getHeight()));
+    }
+
+    private void finishReadingSession() {
+        if (readingSession == null) return;
+
+        readingSession.finish();
+        readingSession = null;
+    }
+
+    /** Leaves out the buttons below the article, unlike {@link #getReadingPosition()}. */
+    private double getArticleFraction(int y) {
+        int articleHeight = webViewContent.getHeight();
+        return articleHeight > 0 ? (y - webViewContent.getTop()) / (double) articleHeight : 0;
     }
 
     private double getReadingPosition() {

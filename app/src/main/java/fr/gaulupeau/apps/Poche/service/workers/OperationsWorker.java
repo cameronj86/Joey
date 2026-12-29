@@ -26,6 +26,7 @@ import fr.gaulupeau.apps.Poche.data.dao.entities.QueueItem;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.ArticlesChangedEvent;
 import fr.gaulupeau.apps.Poche.events.OfflineQueueChangedEvent;
+import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 
 import static fr.gaulupeau.apps.Poche.events.EventHelper.notifyAboutArticleChange;
 import static fr.gaulupeau.apps.Poche.events.EventHelper.postEvent;
@@ -117,6 +118,9 @@ public class OperationsWorker extends BaseWorker {
                     : ArticlesChangedEvent.ChangeType.UNARCHIVED;
 
             notifyAboutArticleChange(article, changeType);
+
+            ReadingLog.getInstance().addEvent(archive
+                    ? ReadingLog.EventType.READ : ReadingLog.EventType.UNREAD, article);
 
             Log.d(TAG, "archiveArticle() article object updated");
         } else {
@@ -221,6 +225,8 @@ public class OperationsWorker extends BaseWorker {
             Log.w(TAG, "deleteArticle() article was not found");
             return; // not an error?
         }
+
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.DELETED, article);
 
         List<Long> articleIds = Collections.singletonList(article.getId());
 

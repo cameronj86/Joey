@@ -308,6 +308,14 @@
     <string name="pref_desc_misc_wipeDB">Deletes articles and all unsynced local changes and URLs from the local database</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Clear Database?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Are you sure you want to clear the database?</string>
+    <string name="pref_name_misc_readingHistory_export">Export reading history</string>
+    <string name="pref_desc_misc_readingHistory_export">Saves what you read and when to a JSON file. The history is never sent to your server</string>
+    <string name="misc_readingHistory_export_done">Reading history exported</string>
+    <string name="misc_readingHistory_export_error">Couldn\'t export reading history</string>
+    <string name="pref_name_misc_readingHistory_delete">Delete reading history</string>
+    <string name="pref_desc_misc_readingHistory_delete">Your articles are not affected</string>
+    <string name="misc_readingHistory_delete_confirmTitle">Delete reading history?</string>
+    <string name="misc_readingHistory_delete_confirmMessage">This can\'t be undone, and the server has no copy.</string>
     <string name="pref_categoryName_misc_localQueue">Local changes</string>
     <string name="pref_name_misc_localQueue_notice">Warning</string>
     <string name="pref_desc_misc_localQueue_notice">Don\'t do anything here unless you know what you\'re doing!</string>
