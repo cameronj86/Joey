@@ -16,9 +16,11 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
+import fr.gaulupeau.apps.Poche.service.workers.AutoDelete;
 import fr.gaulupeau.apps.Poche.ui.Fonts;
 import fr.gaulupeau.apps.Poche.ui.Thumbnails;
 
@@ -170,8 +172,13 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.ViewHolder> {
             String time = minutes > 0
                     ? context.getString(R.string.listItem_estimatedReadingTime, minutes)
                     : context.getString(R.string.listItem_shortReadingTime);
-            meta.setText(TextUtils.isEmpty(site) ? time
-                    : context.getString(R.string.listItem_siteAndTime, site, time));
+            String metaText = TextUtils.isEmpty(site) ? time
+                    : context.getString(R.string.listItem_siteAndTime, site, time);
+            if (listType == LIST_TYPE_ARCHIVED && settings.getAutoDeleteDays() > 0) {
+                // first, because the end is cut off on a phone
+                metaText = getDeletion(context, article) + " · " + metaText;
+            }
+            meta.setText(metaText);
 
             boolean showFavorite = listType != LIST_TYPE_FAVORITES
                     && Boolean.TRUE.equals(article.getFavorite());
@@ -198,6 +205,15 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.ViewHolder> {
             itemView.setActivated(selected);
             selectMark.setVisibility(callback.isSelecting() ? View.VISIBLE : View.GONE);
             selectMark.setImageAlpha(selected ? 255 : 0);
+        }
+
+        private String getDeletion(Context context, Article article) {
+            Long time = AutoDelete.getDeletionTime(article, settings);
+            if (time == null) return context.getString(R.string.autoDelete_kept);
+
+            int days = (int) Math.ceil((double) (time - System.currentTimeMillis()) / TimeUnit.DAYS.toMillis(1));
+            return days <= 0 ? context.getString(R.string.autoDelete_nextSync)
+                    : context.getResources().getQuantityString(R.plurals.autoDelete_in, days, days);
         }
 
         private String getSite(Article article) {

@@ -57,6 +57,7 @@ import fr.gaulupeau.apps.Poche.service.AlarmHelper;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.service.workers.ArticleUpdater;
 import fr.gaulupeau.apps.Poche.stats.ReadingLog;
+import fr.gaulupeau.apps.Poche.ui.AutoDeleteDialog;
 import fr.gaulupeau.apps.Poche.ui.BaseActionBarActivity;
 import fr.gaulupeau.apps.Poche.ui.Fonts;
 import fr.gaulupeau.apps.Poche.ui.Themes;
@@ -180,7 +181,9 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
             setOnClickListener(R.string.pref_key_connection_wizard);
             setOnClickListener(R.string.pref_key_connection_autofill);
+            setOnClickListener(R.string.pref_key_autoDelete_days);
             setOnClickListener(R.string.pref_key_sync_rebuild);
+            updateAutoDeleteSummary();
             setOnClickListener(R.string.pref_key_ui_disableTouch_keyCode);
             setOnClickListener(R.string.pref_key_ui_customFont);
             setOnClickListener(R.string.pref_key_misc_wipeDB);
@@ -321,6 +324,11 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
             keepScreenOnChanged = false;
             oldkeepScreenOn = settings.isKeepScreenOn();
+        }
+
+        private void updateAutoDeleteSummary() {
+            Preference preference = findPreference(getString(R.string.pref_key_autoDelete_days));
+            if (preference != null) preference.setSummary(AutoDeleteDialog.getSummary(requireContext()));
         }
 
         private void rebuildLibrary() {
@@ -559,6 +567,11 @@ public class SettingsActivity extends BaseActionBarActivity implements
                             getActivity(), this, this, settings, false);
                     configurationTestHelper.test();
 
+                    return true;
+                }
+                case R.string.pref_key_autoDelete_days: {
+                    Activity activity = getActivity();
+                    if (activity != null) AutoDeleteDialog.show(activity, this::updateAutoDeleteSummary);
                     return true;
                 }
                 case R.string.pref_key_sync_rebuild: {

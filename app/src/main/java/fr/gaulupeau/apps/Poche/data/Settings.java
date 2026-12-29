@@ -149,6 +149,22 @@ public class Settings {
                 .apply();
     }
 
+    /** @return after how many days read articles are deleted, 0 for never */
+    public int getAutoDeleteDays() {
+        return getInt(R.string.pref_key_autoDelete_days, 0);
+    }
+
+    /** Starts counting now, so that no article is deleted right away. */
+    public void setAutoDeleteDays(int days) {
+        pref.edit().putInt(context.getString(R.string.pref_key_autoDelete_days), days)
+                .putLong(context.getString(R.string.pref_key_autoDelete_start), System.currentTimeMillis())
+                .apply();
+    }
+
+    public long getAutoDeleteStart() {
+        return getLong(R.string.pref_key_autoDelete_start, Long.MAX_VALUE / 2);
+    }
+
     /** There is only one kind of sync now, so the options that made others aren't in the settings. */
     private void initSimpleSync() {
         if (contains(R.string.pref_key_internal_simpleSync)) return;

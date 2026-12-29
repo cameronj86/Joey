@@ -9,6 +9,7 @@ import androidx.core.util.Consumer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import fr.gaulupeau.apps.Poche.data.DbUtils;
@@ -111,6 +112,8 @@ public class OperationsWorker extends BaseWorker {
 
         if (article.getArchive() != archive) {
             article.setArchive(archive);
+            // the server does the same; until then, AutoDelete has to know that this is recent
+            article.setUpdateDate(new Date());
             article.update();
 
             ArticlesChangedEvent.ChangeType changeType = archive
@@ -220,6 +223,10 @@ public class OperationsWorker extends BaseWorker {
     }
 
     public void deleteArticle(int articleId) {
+        deleteArticle(articleId, true);
+    }
+
+    void deleteArticle(int articleId, boolean log) {
         Log.d(TAG, String.format("deleteArticle(%d) started", articleId));
 
         Article article = getArticle(articleId);
@@ -228,7 +235,7 @@ public class OperationsWorker extends BaseWorker {
             return; // not an error?
         }
 
-        ReadingLog.getInstance().addEvent(ReadingLog.EventType.DELETED, article);
+        if (log) ReadingLog.getInstance().addEvent(ReadingLog.EventType.DELETED, article);
 
         List<Long> articleIds = Collections.singletonList(article.getId());
 
@@ -260,6 +267,28 @@ public class OperationsWorker extends BaseWorker {
         queueOfflineChange(queueHelper -> queueHelper.deleteArticle(articleId));
 
         Log.d(TAG, "deleteArticle() finished");
+    }
+
+    /** @param remove labels, as add */
+    public void changeTags(int articleId, Collection<String> add, Collection<String> remove) {
+        Article article = getArticle(articleId);
+        if (article == null) {
+            Log.w(TAG, "changeTags() article was not found");
+            return;
+        }
+
+        article.resetTags();
+        List<String> labels = new ArrayList<>();
+        for (Tag tag : article.getTags()) {
+            if (!remove.contains(tag.getLabel())) labels.add(tag.getLabel());
+        }
+        for (String label : add) {
+            if (!labels.contains(label)) labels.add(label);
+        }
+
+        List<Tag> tags = new ArrayList<>();
+        for (String label : labels) tags.add(new Tag(null, null, label));
+        setArticleTagsInternal(article, tags);
     }
 
     public void setArticleTags(Article article, List<Tag> newTags) {

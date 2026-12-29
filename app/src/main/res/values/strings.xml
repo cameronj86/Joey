@@ -612,4 +612,35 @@
         <item quantity="one">day in a row</item>
         <item quantity="other">days in a row</item>
     </plurals>
+
+    <string name="autoDelete_title">Delete read articles</string>
+    <string name="autoDelete_never">Never</string>
+    <string name="autoDelete_turnOn">Turn on</string>
+    <string name="autoDelete_change">Change</string>
+    <string name="autoDelete_kept">kept</string>
+    <string name="autoDelete_nextSync">deletes at the next sync</string>
+    <string name="action_tag">Tag</string>
+    <string name="bulkTag_new">New tags, separated by commas</string>
+    <string name="bulkTag_apply">Apply</string>
+    <string name="bulkTag_some">%1$s (on %2$d of %3$d)</string>
+    <plurals name="autoDelete_after">
+        <item quantity="one">After %d day</item>
+        <item quantity="other">After %d days</item>
+    </plurals>
+    <plurals name="autoDelete_confirm">
+        <item quantity="one">Read articles will be deleted %d day after you read them, from this device and your wallabag server. This can\'t be undone.\n\nFavorites and articles with highlights stay. For articles you have already read, the time starts now.</item>
+        <item quantity="other">Read articles will be deleted %d days after you read them, from this device and your wallabag server. This can\'t be undone.\n\nFavorites and articles with highlights stay. For articles you have already read, the time starts now.</item>
+    </plurals>
+    <plurals name="autoDelete_summary">
+        <item quantity="one">Read articles are deleted after %d day. Favorites and articles with highlights stay.</item>
+        <item quantity="other">Read articles are deleted after %d days. Favorites and articles with highlights stay.</item>
+    </plurals>
+    <plurals name="autoDelete_in">
+        <item quantity="one">deletes in %d day</item>
+        <item quantity="other">deletes in %d days</item>
+    </plurals>
+    <plurals name="bulkTag_title">
+        <item quantity="one">Tags of %d article</item>
+        <item quantity="other">Tags of %d articles</item>
+    </plurals>
 </resources>

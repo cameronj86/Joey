@@ -79,6 +79,8 @@ public class ArticleUpdateWorker extends BaseNetworkWorker {
                         settings.getLatestUpdatedItemTimestamp(), updateListener);
 
                 FailedSave.log(getDaoSession().getArticleDao());
+                AutoDelete.run(getContext(), settings, getDaoSession().getArticleDao(),
+                        System.currentTimeMillis());
             } catch (UnsuccessfulResponseException | IOException e) {
                 ActionResult r = processException(e, "updateArticles()");
                 result.updateWith(r);

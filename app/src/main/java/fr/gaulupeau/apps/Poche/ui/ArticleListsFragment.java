@@ -138,6 +138,7 @@ public class ArticleListsFragment extends Fragment
                 Log.v(TAG, "onPageSelected() position: " + position);
 
                 setParametersToFragment(getCurrentFragment());
+                updateAutoDeleteNote();
             }
         });
 
@@ -148,8 +149,31 @@ public class ArticleListsFragment extends Fragment
                 viewPager.setCurrentItem(viewPager.getCurrentItem() + (next ? 1 : -1)));
 
         initSelectionViews(view);
+        view.findViewById(R.id.auto_delete_change).setOnClickListener(v ->
+                AutoDeleteDialog.show(requireContext(), () -> {
+                    updateAutoDeleteNote();
+                    ArticleListFragment fragment = getCurrentFragment();
+                    if (fragment != null) fragment.refreshRows();
+                }));
 
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateAutoDeleteNote();
+    }
+
+    private void updateAutoDeleteNote() {
+        View view = getView();
+        if (view == null) return;
+
+        boolean visible = App.getSettings().getAutoDeleteDays() > 0 && viewPager.getCurrentItem()
+                == ArticleListsPagerAdapter.positionByFeedType(FeedsChangedEvent.FeedType.ARCHIVE);
+        view.findViewById(R.id.auto_delete_note).setVisibility(visible ? View.VISIBLE : View.GONE);
+        view.<TextView>findViewById(R.id.auto_delete_text).setText(
+                AutoDeleteDialog.getSummary(requireContext()));
     }
 
     private void initSelectionViews(View view) {
@@ -162,6 +186,8 @@ public class ArticleListsFragment extends Fragment
 
         view.findViewById(R.id.selection_read).setOnClickListener(v -> archiveSelection());
         view.findViewById(R.id.selection_favorite).setOnClickListener(v -> favoriteSelection());
+        view.findViewById(R.id.selection_tag).setOnClickListener(v -> BulkTagDialog.show(
+                requireContext(), getSelection(), this::stopSelection));
         view.findViewById(R.id.selection_delete).setOnClickListener(v -> deleteSelection());
         view.findViewById(R.id.selection_more).setOnClickListener(this::showSelectionMenu);
 
@@ -208,6 +234,7 @@ public class ArticleListsFragment extends Fragment
         setEnabled(view, R.id.selection_sameSite, count > 0);
         setEnabled(view, R.id.selection_read, count > 0);
         setEnabled(view, R.id.selection_favorite, count > 0);
+        setEnabled(view, R.id.selection_tag, count > 0);
         setEnabled(view, R.id.selection_delete, count > 0);
         setEnabled(view, R.id.selection_more, count == 1);
     }

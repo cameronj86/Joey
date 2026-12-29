@@ -68,6 +68,43 @@
         </LinearLayout>
     </FrameLayout>
 
+    <LinearLayout
+        android:id="@+id/auto_delete_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/library_margin"
+        android:layout_marginEnd="@dimen/library_margin"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_segments"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/auto_delete_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="10dp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/library_meta"/>
+
+        <TextView
+            android:id="@+id/auto_delete_change"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="@font/libre_franklin_medium"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/autoDelete_change"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/library_meta"/>
+    </LinearLayout>
+
     <fr.gaulupeau.apps.Poche.ui.StillViewPager
         android:id="@+id/articles_list_pager"
         android:layout_width="match_parent"
@@ -123,6 +160,11 @@
                 android:id="@+id/selection_favorite"
                 style="@style/SelectionAction"
                 app:drawableTopCompat="@drawable/ic_line_star"/>
+            <TextView
+                android:id="@+id/selection_tag"
+                style="@style/SelectionAction"
+                android:text="@string/action_tag"
+                app:drawableTopCompat="@drawable/ic_line_tag"/>
             <TextView
                 android:id="@+id/selection_delete"
                 style="@style/SelectionAction"

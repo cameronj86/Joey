@@ -76,6 +76,14 @@ public class OperationsHelper {
         }, null);
     }
 
+    public static void changeTags(Context context, Collection<Integer> articleIds,
+                                  Collection<String> add, Collection<String> remove) {
+        enqueueServiceTask(context, ctx -> {
+            OperationsWorker worker = new OperationsWorker(ctx);
+            for (int articleId : articleIds) worker.changeTags(articleId, add, remove);
+        }, null);
+    }
+
     public static void deleteArticles(Context context, Collection<Integer> articleIds) {
         enqueueServiceTask(context, ctx -> {
             OperationsWorker worker = new OperationsWorker(ctx);

@@ -20,9 +20,12 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.shadows.ShadowActivity;
+import org.robolectric.shadows.ShadowDialog;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -35,6 +38,7 @@ import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.DaoSession;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
+import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.service.workers.OperationsWorker;
 
@@ -188,6 +192,39 @@ public class LibraryTest {
 
         assertEquals(72, titles().size());
         assertFalse(titles().contains("Recent and long"));
+    }
+
+    @Test
+    public void tagsSeveralArticles() {
+        OperationsWorker worker = new OperationsWorker(App.getInstance());
+        worker.changeTags(1, Arrays.asList("sea", "old"), Collections.emptySet());
+        worker.changeTags(2, BulkTagDialog.parse(" sea, new tag,, "), Collections.emptySet());
+        worker.changeTags(1, Collections.singleton("new tag"), Collections.singleton("old"));
+
+        assertEquals("[new tag, sea]", tags(1));
+        assertEquals("[new tag, sea]", tags(2));
+        assertEquals("[]", tags(3));
+        // each label is there only once
+        assertEquals(3, DbConnection.getSession().getTagDao().count());
+    }
+
+    @Test
+    public void tagDialogOpensForTheSelection() {
+        start();
+        list().getChildAt(0).performLongClick();
+        view(R.id.selection_tag).performClick();
+        idle(50);
+
+        assertTrue(ShadowDialog.getLatestDialog().isShowing());
+    }
+
+    private String tags(int articleId) {
+        Article article = article(articleId);
+        article.resetTags();
+        List<String> labels = new ArrayList<>();
+        for (Tag tag : article.getTags()) labels.add(tag.getLabel());
+        Collections.sort(labels);
+        return labels.toString();
     }
 
     private void start() {

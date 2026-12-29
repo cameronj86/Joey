@@ -312,6 +312,10 @@
                 android:summary="@string/pref_desc_imageCache_enabled"
                 android:defaultValue="true"/>
             <Preference
+                android:key="@string/pref_key_autoDelete_days"
+                android:title="@string/autoDelete_title"
+                android:persistent="false"/>
+            <Preference
                 android:key="@string/pref_key_sync_rebuild"
                 android:title="@string/pref_name_sync_rebuild"
                 android:summary="@string/pref_desc_sync_rebuild"
