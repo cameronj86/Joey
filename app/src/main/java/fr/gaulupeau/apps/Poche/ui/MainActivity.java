@@ -916,7 +916,12 @@ public class MainActivity extends AppCompatActivity
                 Toast.makeText(this, getString(R.string.txtConfigNotSet), Toast.LENGTH_SHORT).show();
             }
         } else if (WallabagConnection.isNetworkAvailable()) {
-            OperationsHelper.syncAndUpdate(this, settings, updateType, false);
+            Runnable update = () -> OperationsHelper.syncAndUpdate(this, settings, updateType, false);
+            if (showErrors) {
+                LocalNetworkPermission.ensure(this, settings.getUrl(), update, () -> {});
+            } else {
+                update.run();
+            }
         } else {
             if (showErrors) {
                 Toast.makeText(this, getString(R.string.txtNetOffline), Toast.LENGTH_SHORT).show();

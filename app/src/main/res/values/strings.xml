@@ -308,6 +308,9 @@
     <string name="pref_desc_misc_wipeDB">Deletes articles and all unsynced local changes and URLs from the local database</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Clear Database?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Are you sure you want to clear the database?</string>
+    <string name="d_localNetwork_title">Can\'t reach your server</string>
+    <string name="d_localNetwork_message">Your wallabag server is on your local network, and Android blocks access to it unless you allow the \"Nearby devices\" permission.</string>
+    <string name="d_localNetwork_openSettings">Open settings</string>
     <string name="pref_name_misc_readingHistory_export">Export reading history</string>
     <string name="pref_desc_misc_readingHistory_export">Saves what you read and when to a JSON file. The history is never sent to your server</string>
     <string name="misc_readingHistory_export_done">Reading history exported</string>

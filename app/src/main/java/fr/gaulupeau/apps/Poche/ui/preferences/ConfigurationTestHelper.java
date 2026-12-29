@@ -9,6 +9,7 @@ import android.os.AsyncTask;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
 import androidx.appcompat.app.AlertDialog;
 
 import java.util.List;
@@ -21,6 +22,7 @@ import fr.gaulupeau.apps.Poche.network.WallabagWebService;
 import fr.gaulupeau.apps.Poche.network.tasks.GetCredentialsTask;
 import fr.gaulupeau.apps.Poche.network.tasks.TestApiAccessTask;
 import fr.gaulupeau.apps.Poche.network.tasks.TestConnectionTask;
+import fr.gaulupeau.apps.Poche.ui.LocalNetworkPermission;
 
 public class ConfigurationTestHelper
         implements GetCredentialsTask.ResultHandler,
@@ -106,6 +108,17 @@ public class ConfigurationTestHelper
 
         progressDialog.setMessage(context.getString(R.string.testConnection_progressDialogMessage));
         progressDialog.show();
+
+        if(context instanceof ComponentActivity) {
+            LocalNetworkPermission.ensure((ComponentActivity)context, url,
+                    this::testConnection, () -> dismissDialog(progressDialog));
+        } else {
+            testConnection();
+        }
+    }
+
+    private void testConnection() {
+        if(canceled) return;
 
         testConnectionTask = new TestConnectionTask(url, username, password,
                 httpAuthUsername, httpAuthPassword, tryPossibleURLs, this);
