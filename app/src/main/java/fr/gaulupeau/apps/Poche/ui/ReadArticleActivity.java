@@ -61,6 +61,7 @@ import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
 import fr.gaulupeau.apps.Poche.network.ImageCacheUtils;
 import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.stats.FailedSave;
 import fr.gaulupeau.apps.Poche.stats.ReadingSession;
 import fr.gaulupeau.apps.Poche.tts.JsTtsController;
 import fr.gaulupeau.apps.Poche.tts.TtsFragment;
@@ -170,6 +171,8 @@ public class ReadArticleActivity extends AppCompatActivity {
     private ReadingSession readingSession;
 
     private ReaderControls readerControls;
+    private FailedSave.Kind failedSave; // null for a normal article
+    private boolean showSavedAnyway;
     private boolean markedAsReadAutomatically;
     private int pageTarget;
     private long pageTurnedAt;
@@ -854,6 +857,8 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private String getHtmlPage() {
+        failedSave = showSavedAnyway ? null : FailedSave.getKind(article);
+
         String cssName;
         boolean highContrast = false;
         boolean weightedFont = false;
@@ -913,8 +918,9 @@ public class ReadArticleActivity extends AppCompatActivity {
         String extraHead = getExtraHead();
         String stats = getStats();
         String tags = getTags();
-        String previewImage = getPreviewImage();
-        String htmlContent = getHtmlContent();
+        String previewImage = failedSave != null ? "" : getPreviewImage();
+        String htmlContent = failedSave != null
+                ? FailedSavePage.getHtml(this, article, failedSave) : getHtmlContent();
 
         return String.format(htmlBase, cssName, extraHead, classAttr, escapeHtml(articleTitle),
                 escapeHtml(articleUrl), escapeHtml(articleDomain), stats, tags, previewImage, htmlContent);
@@ -1077,7 +1083,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         Log.d(TAG, "handleUrlClicked() url: " + url);
         if (TextUtils.isEmpty(url)) return;
 
-        if (handleTagClicked(url)) return;
+        if (handleTagClicked(url) || handleFailedSaveClicked(url)) return;
 
         @SuppressLint("InflateParams") // it's ok to inflate with null for AlertDialog
         View v = getLayoutInflater().inflate(R.layout.dialog_title_url, null);
@@ -1111,6 +1117,23 @@ public class ReadArticleActivity extends AppCompatActivity {
                 });
 
         builder.show();
+    }
+
+    private boolean handleFailedSaveClicked(String url) {
+        switch (url) {
+            case FailedSavePage.URL_OPEN_HERE:
+                if (!FailedSavePage.openHere(this, articleUrl)) openURL(articleUrl);
+                return true;
+            case FailedSavePage.URL_OPEN_IN_BROWSER:
+                openURL(articleUrl);
+                return true;
+            case FailedSavePage.URL_SHOW_SAVED:
+                showSavedAnyway = true;
+                loadArticleToWebView();
+                return true;
+            default:
+                return false;
+        }
     }
 
     private boolean handleTagClicked(String url) {
@@ -1331,7 +1354,7 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private void startReadingSession() {
-        if (readingSession != null || !isResumed || !loadingFinished) return;
+        if (readingSession != null || !isResumed || !loadingFinished || failedSave != null) return;
 
         int y = scrollView.getScrollY();
         readingSession = new ReadingSession(article,

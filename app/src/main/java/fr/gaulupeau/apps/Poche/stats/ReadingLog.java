@@ -29,7 +29,7 @@ import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
  */
 public class ReadingLog {
 
-    public enum EventType { READ, UNREAD, DELETED }
+    public enum EventType { READ, UNREAD, DELETED, SAVE_FAILED }
 
     private static final String TAG = ReadingLog.class.getSimpleName();
 
@@ -84,6 +84,32 @@ public class ReadingLog {
             values.put("progress", progress);
             return values;
         }));
+    }
+
+    /** Does nothing if the article is there already. */
+    void addFailedSave(Article article) {
+        ArticleSnapshot snapshot = new ArticleSnapshot(article);
+        long savedAt = article.getCreationDate().getTime();
+
+        executor.execute(() -> {
+            try {
+                if (ReadingStat.queryInt(dbHelper.getReadableDatabase(), "SELECT COUNT(*) FROM "
+                                + ReadingLogDbHelper.TABLE_EVENT + " WHERE article_id = ? AND type = ?",
+                        String.valueOf(snapshot.getArticleId()), EventType.SAVE_FAILED.name()) > 0) {
+                    return;
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "addFailedSave() failed", e);
+                return;
+            }
+
+            insert(ReadingLogDbHelper.TABLE_EVENT, () -> {
+                ContentValues values = snapshot.toValues();
+                values.put("type", EventType.SAVE_FAILED.name());
+                values.put("happened_at", savedAt);
+                return values;
+            });
+        });
     }
 
     /** @param callback called on the main thread, not at all if the number can't be read */

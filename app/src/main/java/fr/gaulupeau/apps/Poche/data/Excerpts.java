@@ -17,7 +17,8 @@ import fr.gaulupeau.apps.Poche.data.dao.ArticleContentDao;
 public class Excerpts {
 
     private static final int HTML_LENGTH = 6000;
-    private static final int TEXT_LENGTH = 300;
+    /** Anything shorter is all of the text. */
+    public static final int TEXT_LENGTH = 300;
 
     private static final Pattern NOT_TEXT = Pattern.compile(
             "<!--.*?-->|<(figure|figcaption|script|style|table|h[1-6]|svg|picture)\\b.*?</\\1>"

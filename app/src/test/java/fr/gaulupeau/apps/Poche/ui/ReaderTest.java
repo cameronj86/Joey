@@ -40,6 +40,7 @@ import fr.gaulupeau.apps.Poche.ui.ReaderControls.Zone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w800dp-h1280dp-port-mdpi", shadows = ReaderTest.TallWebView.class)
@@ -154,6 +155,37 @@ public class ReaderTest {
 
         idle(60_000);
         assertEquals(0, countRequests());
+    }
+
+    @Test
+    public void failedSaveHasOtherWaysToReadIt() {
+        ArticleContent content = DbConnection.getSession().getArticleContentDao().load(MIDDLE);
+        content.setContent("wallabag can't retrieve contents for this article.");
+        DbConnection.getSession().getArticleContentDao().update(content);
+        open(MIDDLE);
+        load();
+        assertTrue(getPage().contains("failed-save/"));
+        assertNull(activity.getReadingSession());
+
+        click(FailedSavePage.URL_OPEN_HERE);
+        Intent intent = getStarted();
+        assertEquals("https://site.example/2", intent.getDataString());
+        assertTrue(intent.hasExtra("android.support.customtabs.extra.SESSION"));
+
+        click(FailedSavePage.URL_SHOW_SAVED);
+        assertFalse(getPage().contains("failed-save/"));
+        assertTrue(getPage().contains("retrieve contents"));
+    }
+
+    private String getPage() {
+        return Shadows.shadowOf(activity.<WebView>findViewById(R.id.webViewContent))
+                .getLastLoadDataWithBaseURL().data;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void click(String url) {
+        WebView webView = activity.findViewById(R.id.webViewContent);
+        Shadows.shadowOf(webView).getWebViewClient().shouldOverrideUrlLoading(webView, url);
     }
 
     @Test

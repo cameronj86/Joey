@@ -188,6 +188,23 @@ public class ReadingLogTest {
     }
 
     @Test
+    public void failedSavesAreLoggedOnce() throws Exception {
+        FailedSave.log(DbConnection.getSession().getArticleDao());
+        assertEquals(0, export().getJSONArray("article_event").length());
+
+        article.setTitle("Client Challenge");
+        article.update();
+        FailedSave.log(DbConnection.getSession().getArticleDao());
+        FailedSave.log(DbConnection.getSession().getArticleDao());
+
+        JSONArray events = export().getJSONArray("article_event");
+        assertEquals(1, events.length());
+        assertEquals("SAVE_FAILED", events.getJSONObject(0).getString("type"));
+        assertEquals("tideline.example", events.getJSONObject(0).getString("domain"));
+        assertEquals(1000, events.getJSONObject(0).getLong("happened_at"));
+    }
+
+    @Test
     public void stats() throws Exception {
         assertEquals(0, getStat(ReadingStat.ARTICLES_TODAY));
 

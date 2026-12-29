@@ -55,6 +55,7 @@ import fr.gaulupeau.apps.Poche.data.dao.FtsDao;
 import fr.gaulupeau.apps.Poche.data.dao.TagDao;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleTagsJoin;
+import fr.gaulupeau.apps.Poche.stats.FailedSave;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 
@@ -278,7 +279,8 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
 
     @Override
     public String getExcerpt(Article article) {
-        return excerpts.get(article.getId());
+        String excerpt = excerpts.get(article.getId());
+        return FailedSave.isFailed(article, excerpt) ? getString(R.string.failedSave_excerpt) : excerpt;
     }
 
     private void toggleRead(Article article) {

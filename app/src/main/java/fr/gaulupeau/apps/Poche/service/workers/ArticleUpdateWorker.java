@@ -13,6 +13,7 @@ import fr.gaulupeau.apps.Poche.events.UpdateArticlesStartedEvent;
 import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.service.ActionRequest;
 import fr.gaulupeau.apps.Poche.service.ActionResult;
+import fr.gaulupeau.apps.Poche.stats.FailedSave;
 import wallabag.apiwrapper.exceptions.UnsuccessfulResponseException;
 
 import static fr.gaulupeau.apps.Poche.events.EventHelper.postEvent;
@@ -76,6 +77,8 @@ public class ArticleUpdateWorker extends BaseNetworkWorker {
                 ArticleUpdater updater = new ArticleUpdater(getDaoSession(), getWallabagService());
                 event = updater.update(updateType,
                         settings.getLatestUpdatedItemTimestamp(), updateListener);
+
+                FailedSave.log(getDaoSession().getArticleDao());
             } catch (UnsuccessfulResponseException | IOException e) {
                 ActionResult r = processException(e, "updateArticles()");
                 result.updateWith(r);
