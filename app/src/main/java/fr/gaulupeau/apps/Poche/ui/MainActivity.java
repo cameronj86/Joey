@@ -83,6 +83,7 @@ public class MainActivity extends AppCompatActivity
     private static final String STATE_SELECTED_TAG = "selected_tag";
 
     private static final String FRAGMENT_HOME = "fragment_home";
+    private static final String FRAGMENT_STATS = "fragment_stats";
     private static final String FRAGMENT_ARTICLE_LISTS = "fragment_article_lists";
     private static final String FRAGMENT_TAG_LIST = "fragment_tag_list";
     private static final String FRAGMENT_TAGGED_ARTICLE_LISTS = "fragment_tagged_article_lists";
@@ -230,6 +231,7 @@ public class MainActivity extends AppCompatActivity
         progressBar = findViewById(R.id.progressBar);
 
         findViewById(R.id.bottom_bar_home).setOnClickListener(v -> setCurrentFragment(FRAGMENT_HOME));
+        findViewById(R.id.bottom_bar_stats).setOnClickListener(v -> setCurrentFragment(FRAGMENT_STATS));
         findViewById(R.id.bottom_bar_library).setOnClickListener(
                 v -> setCurrentFragment(FRAGMENT_ARTICLE_LISTS));
 
@@ -486,6 +488,10 @@ public class MainActivity extends AppCompatActivity
                 setCurrentFragment(FRAGMENT_HOME);
                 break;
 
+            case R.id.nav_stats:
+                setCurrentFragment(FRAGMENT_STATS);
+                break;
+
             case R.id.nav_mainLists:
                 setCurrentFragment(FRAGMENT_ARTICLE_LISTS);
                 break;
@@ -604,7 +610,9 @@ public class MainActivity extends AppCompatActivity
 
         if (TextUtils.isEmpty(query)) return;
 
-        if (FRAGMENT_HOME.equals(currentFragmentType)) setCurrentFragment(FRAGMENT_ARTICLE_LISTS);
+        if (FRAGMENT_HOME.equals(currentFragmentType) || FRAGMENT_STATS.equals(currentFragmentType)) {
+            setCurrentFragment(FRAGMENT_ARTICLE_LISTS);
+        }
 
         searchUIPending = true;
         checkPendingSearchUI();
@@ -755,6 +763,10 @@ public class MainActivity extends AppCompatActivity
                     fragment = new HomeFragment();
                     break;
 
+                case FRAGMENT_STATS:
+                    fragment = new StatsFragment();
+                    break;
+
                 case FRAGMENT_ARTICLE_LISTS:
                     fragment = ArticleListsFragment.newInstance(null);
                     break;
@@ -814,8 +826,10 @@ public class MainActivity extends AppCompatActivity
         }
 
         boolean home = FRAGMENT_HOME.equals(type);
-        showToolbar(!home);
+        boolean stats = FRAGMENT_STATS.equals(type);
+        showToolbar(!home && !stats);
         findViewById(R.id.bottom_bar_home).setSelected(home);
+        findViewById(R.id.bottom_bar_stats).setSelected(stats);
         findViewById(R.id.bottom_bar_library).setSelected(FRAGMENT_ARTICLE_LISTS.equals(type));
 
         CharSequence title = null;
@@ -823,6 +837,10 @@ public class MainActivity extends AppCompatActivity
         switch (type) {
             case FRAGMENT_HOME:
                 itemID = R.id.nav_home;
+                break;
+
+            case FRAGMENT_STATS:
+                itemID = R.id.nav_stats;
                 break;
 
             case FRAGMENT_ARTICLE_LISTS:
@@ -864,7 +882,7 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    /** The home page has its own buttons. */
+    /** The home and stats pages have their own buttons. */
     private void showToolbar(boolean show) {
         findViewById(R.id.app_bar).setVisibility(show ? View.VISIBLE : View.GONE);
         View content = findViewById(R.id.main_content_frame);

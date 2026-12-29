@@ -33,5 +33,14 @@
             android:paddingTop="9dp"
             android:paddingBottom="7dp"
             android:text="@string/nav_main_articles"/>
+
+        <TextView
+            android:id="@+id/bottom_bar_stats"
+            style="@style/BottomBarItem"
+            app:drawableTopCompat="@drawable/ic_line_stats"
+            app:drawableTint="@color/nav_item"
+            android:paddingTop="9dp"
+            android:paddingBottom="7dp"
+            android:text="@string/nav_main_stats"/>
     </LinearLayout>
 </LinearLayout>

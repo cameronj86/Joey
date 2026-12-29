@@ -147,6 +147,24 @@
         <item name="android:textSize">15sp</item>
     </style>
 
+    <style name="StatsTitle">
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+        <item name="android:fontFamily" tools:targetApi="26">@font/libre_franklin_medium</item>
+        <item name="fontFamily">@font/libre_franklin_medium</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">@dimen/home_row_title</item>
+    </style>
+
+    <style name="StatsNote">
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">?attr/colorMuted</item>
+        <item name="android:textSize">@dimen/library_meta</item>
+    </style>
+
+    <style name="StatsNumber" parent="StatsTitle">
+        <item name="android:textSize">@dimen/stats_heading</item>
+    </style>
+
     <style name="BottomBarItem">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>

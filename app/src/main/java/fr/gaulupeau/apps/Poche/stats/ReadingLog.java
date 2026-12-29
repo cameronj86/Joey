@@ -119,6 +119,11 @@ public class ReadingLog {
         query(db -> stat.query(db, Calendar.getInstance()), callback);
     }
 
+    /** @param callback called on the main thread, not at all if the history can't be read */
+    public void getReport(StatsReport.Period period, int offset, Consumer<StatsReport> callback) {
+        query(db -> StatsReport.load(db, period, offset, Calendar.getInstance()), callback);
+    }
+
     /** How much of an article was read, in all visits together. */
     public static class ArticleHistory {
         public final long lastRead;

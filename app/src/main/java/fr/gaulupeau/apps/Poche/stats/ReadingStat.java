@@ -25,7 +25,11 @@ public enum ReadingStat {
                 return queryInt(db, "SELECT COUNT(DISTINCT article_id) FROM " + table + " AS e"
                         + " WHERE type = 'READ' AND happened_at >= ? AND NOT EXISTS (SELECT 1 FROM "
                         + table + " AS u WHERE u.article_id = e.article_id"
-                        + " AND u.type = 'UNREAD' AND u._id > e._id)", start);
+                        + " AND u.type = 'UNREAD' AND u._id > e._id)"
+                        // marking it as read without reading it doesn't count
+                        + " AND (SELECT SUM(words_read) * 10 FROM "
+                        + ReadingLogDbHelper.TABLE_SESSION + " AS s"
+                        + " WHERE s.article_id = e.article_id) >= e.words", start);
         }
     }
 

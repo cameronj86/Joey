@@ -556,4 +556,60 @@
     <string name="sync_rebuild_confirmMessage">This replaces all articles on this device with the ones on your server, which can take a while. Your changes are sent first, and your reading history stays.</string>
     <string name="sync_rebuild_confirm">Rebuild</string>
     <string name="sync_rebuild_started">Rebuilding the library</string>
+
+    <string name="nav_main_stats">Stats</string>
+    <string name="stats_week">Week</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_year">Year</string>
+    <string name="stats_earlier">Earlier</string>
+    <string name="stats_later">Later</string>
+    <string name="stats_thisWeek">This week in reading</string>
+    <string name="stats_yearTitle">Your %s in reading</string>
+    <string name="stats_days">%1$s to %2$s</string>
+    <string name="stats_empty">Nothing to count yet. Read something for a minute, then come back.</string>
+    <string name="stats_amount">%1$s, or about %2$s</string>
+    <string name="stats_oneBook">1 book</string>
+    <string name="stats_books">%s books</string>
+    <string name="stats_words">%1$s words in %2$s, counting %3$s to a book</string>
+    <string name="stats_bestStreak">Best is %s</string>
+    <string name="stats_perDay">Articles read per day</string>
+    <string name="stats_perMonth">Articles read per month</string>
+    <string name="stats_readingDays">You read on %s</string>
+    <string name="stats_tapDay">Tap a day for details</string>
+    <string name="stats_dayDetails">%1$s: %2$s, %3$s finished</string>
+    <string name="stats_legendLow">No reading</string>
+    <string name="stats_legendHigh">1 hour or more a day</string>
+    <string name="stats_longest">Longest article</string>
+    <string name="stats_mostInADay">Most in a day</string>
+    <string name="stats_topSite">You read %s the most</string>
+    <string name="stats_sitesNote">Articles read, from %s</string>
+    <string name="stats_skipped">Saved, then skipped</string>
+    <string name="stats_skippedNote" formatted="false">Deleted or marked as read before reading 10%</string>
+    <string name="stats_skippedOf">%1$d of %2$d</string>
+    <string name="stats_failed">Didn\'t save properly</string>
+    <string name="stats_failedNote">Failed saves in your whole library</string>
+    <string name="stats_tags">What you kept coming back to</string>
+    <string name="stats_tagsNote">Articles read, by your tags</string>
+    <string name="stats_hours">%1$s h %2$d min</string>
+    <string name="stats_since">Counting since %s. Only reading in this app is counted.</string>
+    <plurals name="stats_articles">
+        <item quantity="one">%s article</item>
+        <item quantity="other">%s articles</item>
+    </plurals>
+    <plurals name="stats_wordCount">
+        <item quantity="one">%s word</item>
+        <item quantity="other">%s words</item>
+    </plurals>
+    <plurals name="stats_days">
+        <item quantity="one">%s day</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <plurals name="stats_sites">
+        <item quantity="one">%s site</item>
+        <item quantity="other">%s different sites</item>
+    </plurals>
+    <plurals name="stats_streak">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
 </resources>
