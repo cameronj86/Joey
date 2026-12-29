@@ -120,8 +120,7 @@ public class HomeArticles {
 
     private void add(List<Article> list, Article article) {
         if (used.contains(article.getId())) return;
-        // looking into the text is slow, and failed saves are short
-        if (article.getEstimatedReadingTime() <= 1 && FailedSave.getKind(article) != null) return;
+        if (FailedSave.isShortAndFailed(article)) return;
 
         list.add(article);
         used.add(article.getId());

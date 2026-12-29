@@ -37,6 +37,7 @@ import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.ui.ReaderControls.Zone;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -106,6 +107,37 @@ public class ReaderTest {
         swipe(100, 650);
 
         assertEquals(NEWEST, getOpenedId());
+    }
+
+    @Test
+    public void rowFromHomeComesBeforeTheNewest() {
+        long[] row = {OLDEST, MIDDLE};
+        open(OLDEST, row);
+        swipe(700, 150);
+        assertEquals(MIDDLE, getOpenedId());
+
+        open(MIDDLE, row);
+        swipe(700, 150);
+        Intent next = getStarted();
+        assertEquals(NEWEST, next.getLongExtra(ReadArticleActivity.EXTRA_ID, -1));
+        // so that there is a way back
+        assertArrayEquals(new long[] {OLDEST, MIDDLE, NEWEST},
+                next.getLongArrayExtra(ReadArticleActivity.EXTRA_ORDER));
+
+        open(NEWEST, next.getLongArrayExtra(ReadArticleActivity.EXTRA_ORDER));
+        swipe(100, 650);
+        assertEquals(MIDDLE, getOpenedId());
+    }
+
+    @Test
+    public void rowFromHomeSkipsReadArticles() {
+        Article middle = DbConnection.getSession().getArticleDao().load(MIDDLE);
+        middle.setArchive(true);
+        DbConnection.getSession().getArticleDao().update(middle);
+
+        open(NEWEST, NEWEST, MIDDLE, OLDEST);
+        swipe(700, 150);
+        assertEquals(OLDEST, getOpenedId());
     }
 
     @Test
@@ -237,9 +269,10 @@ public class ReaderTest {
         return count;
     }
 
-    private void open(long id) {
+    private void open(long id, long... order) {
         Intent intent = new Intent(App.getInstance(), ReadArticleActivity.class)
                 .putExtra(ReadArticleActivity.EXTRA_ID, id);
+        if (order.length > 0) intent.putExtra(ReadArticleActivity.EXTRA_ORDER, order);
         activity = Robolectric.buildActivity(ReadArticleActivity.class, intent).setup().get();
         frame = activity.findViewById(R.id.reader_frame);
         idle(100);

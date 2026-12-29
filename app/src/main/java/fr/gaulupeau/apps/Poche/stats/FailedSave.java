@@ -51,6 +51,11 @@ public class FailedSave {
 
     private FailedSave() {}
 
+    /** Faster than {@link #getKind(Article)} for many articles, because it doesn't look into long ones. */
+    public static boolean isShortAndFailed(Article article) {
+        return article.getEstimatedReadingTime() <= 1 && getKind(article) != null;
+    }
+
     /** @return null if the article looks fine */
     public static Kind getKind(Article article) {
         String content = article.getContent();

@@ -240,8 +240,12 @@ public class HomeFragment extends Fragment {
             }
             view.<TextView>findViewById(R.id.home_card_meta).setText(getMeta(context, article, progress));
 
+            long[] order = new long[articles.size()];
+            for (int i = 0; i < order.length; i++) order[i] = articles.get(i).getId();
+
             view.setOnClickListener(v -> context.startActivity(new Intent(context, ReadArticleActivity.class)
                     .putExtra(ReadArticleActivity.EXTRA_ID, article.getId().longValue())
+                    .putExtra(ReadArticleActivity.EXTRA_ORDER, order)
                     .putExtra(ReadArticleActivity.EXTRA_LIST_ARCHIVED, false)));
         }
 

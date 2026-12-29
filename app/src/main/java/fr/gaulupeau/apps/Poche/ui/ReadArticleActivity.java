@@ -49,6 +49,7 @@ import fr.gaulupeau.apps.InThePoche.BuildConfig;
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.data.DbConnection;
+import fr.gaulupeau.apps.Poche.data.ReadingOrder;
 import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.StorageHelper;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
@@ -83,6 +84,8 @@ public class ReadArticleActivity extends AppCompatActivity {
     public static final String EXTRA_ID = "ReadArticleActivity.id";
     public static final String EXTRA_LIST_ARCHIVED = "ReadArticleActivity.archived";
     public static final String EXTRA_LIST_FAVORITES = "ReadArticleActivity.favorites";
+    /** IDs of the articles to go through first, see {@link ReadingOrder}. */
+    public static final String EXTRA_ORDER = "ReadArticleActivity.order";
     private static final String EXTRA_SWIPED = "ReadArticleActivity.swiped";
 
     private static final String STATE_POSITION = "position";
@@ -122,6 +125,7 @@ public class ReadArticleActivity extends AppCompatActivity {
 
     private Boolean contextFavorites;
     private Boolean contextArchived;
+    private long[] order;
 
     private Settings settings;
 
@@ -232,6 +236,8 @@ public class ReadArticleActivity extends AppCompatActivity {
         if (intent.hasExtra(EXTRA_LIST_ARCHIVED)) {
             contextArchived = intent.getBooleanExtra(EXTRA_LIST_ARCHIVED, false);
         }
+
+        order = intent.getLongArrayExtra(EXTRA_ORDER);
 
         articleDao = DbConnection.getSession().getArticleDao();
 
@@ -1279,6 +1285,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         intent.putExtra(EXTRA_SWIPED, swiped);
         if (contextFavorites != null) intent.putExtra(EXTRA_LIST_FAVORITES, contextFavorites);
         if (contextArchived != null) intent.putExtra(EXTRA_LIST_ARCHIVED, contextArchived);
+        if (order != null) intent.putExtra(EXTRA_ORDER, ReadingOrder.with(order, id));
 
         startActivity(intent);
     }
@@ -1544,6 +1551,10 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private Long getAdjacentArticle(boolean previous) {
+        if (order != null) {
+            return ReadingOrder.getAdjacent(articleDao, order, article.getId(), previous);
+        }
+
         QueryBuilder<Article> qb = articleDao.queryBuilder()
                 .where(ArticleDao.Properties.ArticleId.isNotNull());
 
