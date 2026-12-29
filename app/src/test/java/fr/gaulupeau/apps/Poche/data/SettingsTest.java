@@ -2,6 +2,7 @@ package fr.gaulupeau.apps.Poche.data;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.After;
 import org.junit.Test;
@@ -48,6 +49,19 @@ public class SettingsTest {
 
         settings.initPreferences();
         assertEquals(Themes.Theme.SOLARIZED, settings.getTheme());
+    }
+
+    @Test
+    public void imagesAreKeptOfflineUnlessTurnedOffLater() {
+        settings.setImageCacheEnabled(false);
+        settings.remove(App.getInstance().getString(R.string.pref_key_internal_newReader));
+
+        settings.initPreferences();
+        assertTrue(settings.isImageCacheEnabled());
+
+        settings.setImageCacheEnabled(false);
+        settings.initPreferences();
+        assertFalse(settings.isImageCacheEnabled());
     }
 
 }

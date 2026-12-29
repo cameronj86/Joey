@@ -314,7 +314,7 @@
                 android:key="@string/pref_key_imageCache_enabled"
                 android:title="@string/pref_name_imageCache_enabled"
                 android:summary="@string/pref_desc_imageCache_enabled"
-                android:defaultValue="false"/>
+                android:defaultValue="true"/>
         </PreferenceCategory>
         <PreferenceCategory
             android:key="@string/pref_key_autoSync_category"

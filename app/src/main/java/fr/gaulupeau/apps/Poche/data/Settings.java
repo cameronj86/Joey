@@ -137,13 +137,14 @@ public class Settings {
         prefEditor.apply();
     }
 
-    /** Tap zones and swiping used to be off by default. */
+    /** Tap zones, swiping and keeping images for offline reading used to be off by default. */
     private void initNewReader() {
         if (contains(R.string.pref_key_internal_newReader)) return;
 
         pref.edit().putBoolean(context.getString(R.string.pref_key_internal_newReader), true)
                 .putBoolean(context.getString(R.string.pref_key_ui_tapToScroll_enabled), true)
                 .putBoolean(context.getString(R.string.pref_key_ui_swipeArticles), true)
+                .putBoolean(context.getString(R.string.pref_key_imageCache_enabled), true)
                 .apply();
     }
 
@@ -852,7 +853,7 @@ public class Settings {
     }
 
     public boolean isImageCacheEnabled() {
-        return getBoolean(R.string.pref_key_imageCache_enabled, false);
+        return getBoolean(R.string.pref_key_imageCache_enabled, true);
     }
 
     public void setImageCacheEnabled(boolean value) {
