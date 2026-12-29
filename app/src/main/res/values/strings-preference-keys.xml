@@ -108,6 +108,8 @@
     <string name="pref_key_ui_reader_footerState" translatable="false">ui.reader.footerState</string>
     <string name="pref_key_ui_reader_autoRead" translatable="false">ui.reader.autoRead</string>
     <string name="pref_key_ui_reader_swipeDistance" translatable="false">ui.reader.swipeDistance</string>
+    <string name="pref_key_internal_simpleSync" translatable="false">internal.simpleSync</string>
+    <string name="pref_key_sync_rebuild" translatable="false">sync.rebuild</string>
     <string name="pref_key_internal_newReader" translatable="false">internal.newReader</string>
     <string name="pref_key_internal_newLook" translatable="false">internal.newLook</string>
     <string name="pref_key_internal_preferencesVersion" translatable="false">internal.preferencesVersion</string>

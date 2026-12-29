@@ -82,6 +82,7 @@ public class Settings {
 
         initNewLook(prefVersion);
         initNewReader();
+        initSimpleSync();
 
         if(prefVersion == PREFERENCES_VERSION) { // preferences are up to date
             return;
@@ -145,6 +146,17 @@ public class Settings {
                 .putBoolean(context.getString(R.string.pref_key_ui_tapToScroll_enabled), true)
                 .putBoolean(context.getString(R.string.pref_key_ui_swipeArticles), true)
                 .putBoolean(context.getString(R.string.pref_key_imageCache_enabled), true)
+                .apply();
+    }
+
+    /** There is only one kind of sync now, so the options that made others aren't in the settings. */
+    private void initSimpleSync() {
+        if (contains(R.string.pref_key_internal_simpleSync)) return;
+
+        pref.edit().putBoolean(context.getString(R.string.pref_key_internal_simpleSync), true)
+                .putBoolean(context.getString(R.string.pref_key_sync_sweepingAfterFastSync_enabled), true)
+                .putBoolean(context.getString(R.string.pref_key_autoSyncQueue_enabled), true)
+                .putInt(context.getString(R.string.pref_key_autoSync_type), 0)
                 .apply();
     }
 

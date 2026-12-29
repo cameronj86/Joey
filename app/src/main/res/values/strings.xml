@@ -542,4 +542,18 @@
     <string name="home_sync">Sync</string>
     <string name="home_saved">saved %s</string>
     <string name="home_minutesLeft">%d min left</string>
+
+    <string name="pref_name_sync_about">What a sync does</string>
+    <string name="pref_desc_sync_about">Sends your changes, gets new and changed articles, and removes ones that were deleted on the server. Changes you make are also sent right away, or once you are online again.</string>
+    <string name="pref_name_sync_onOpen">Sync when the app opens</string>
+    <string name="pref_desc_sync_onOpen">If the last sync was more than 5 minutes ago</string>
+    <string name="pref_name_sync_background">Sync in the background</string>
+    <string name="pref_desc_sync_background">New articles are there before you open the app</string>
+    <string name="pref_name_sync_interval">How often</string>
+    <string name="pref_name_sync_rebuild">Rebuild local library</string>
+    <string name="pref_desc_sync_rebuild">Downloads everything again. Only needed if something looks wrong.</string>
+    <string name="sync_rebuild_confirmTitle">Rebuild local library?</string>
+    <string name="sync_rebuild_confirmMessage">This replaces all articles on this device with the ones on your server, which can take a while. Your changes are sent first, and your reading history stays.</string>
+    <string name="sync_rebuild_confirm">Rebuild</string>
+    <string name="sync_rebuild_started">Rebuilding the library</string>
 </resources>

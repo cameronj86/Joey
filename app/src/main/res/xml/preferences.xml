@@ -302,19 +302,20 @@
             android:persistent="false">
             <Preference
                 android:key="@string/pref_key_sync_syncTypes_description"
-                android:title="@string/pref_name_sync_syncTypes"
-                android:summary="@string/pref_desc_sync_syncTypes"
+                android:title="@string/pref_name_sync_about"
+                android:summary="@string/pref_desc_sync_about"
+                android:selectable="false"
                 android:persistent="false"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_sync_sweepingAfterFastSync_enabled"
-                android:title="@string/pref_name_sync_sweepingAfterFastSync_enabled"
-                android:summary="@string/pref_desc_sync_sweepingAfterFastSync_enabled"
-                android:defaultValue="false"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_imageCache_enabled"
                 android:title="@string/pref_name_imageCache_enabled"
                 android:summary="@string/pref_desc_imageCache_enabled"
                 android:defaultValue="true"/>
+            <Preference
+                android:key="@string/pref_key_sync_rebuild"
+                android:title="@string/pref_name_sync_rebuild"
+                android:summary="@string/pref_desc_sync_rebuild"
+                android:persistent="false"/>
         </PreferenceCategory>
         <PreferenceCategory
             android:key="@string/pref_key_autoSync_category"
@@ -322,33 +323,20 @@
             android:persistent="false">
             <CheckBoxPreference
                 android:key="@string/pref_key_autoSync_onStartup_enabled"
-                android:title="@string/pref_name_autoSync_onStartup_enabled"
-                android:summary="@string/pref_decs_autoSync_onStartup_enabled"
+                android:title="@string/pref_name_sync_onOpen"
+                android:summary="@string/pref_desc_sync_onOpen"
                 android:defaultValue="true"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_autoSync_enabled"
-                android:title="@string/pref_name_autoSync_enabled"
-                android:summary="@string/pref_desc_autoSync_enabled"
+                android:title="@string/pref_name_sync_background"
+                android:summary="@string/pref_desc_sync_background"
                 android:defaultValue="false"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.LongListPreference
                 android:dependency="@string/pref_key_autoSync_enabled"
                 android:key="@string/pref_key_autoSync_interval"
-                android:title="@string/pref_name_autoSync_interval"
-                android:dialogTitle="@string/pref_name_autoSync_interval"
+                android:title="@string/pref_name_sync_interval"
+                android:dialogTitle="@string/pref_name_sync_interval"
                 android:defaultValue="86400000"/>
-            <fr.gaulupeau.apps.Poche.ui.preferences.IntListPreference
-                android:dependency="@string/pref_key_autoSync_enabled"
-                android:key="@string/pref_key_autoSync_type"
-                android:title="@string/pref_name_autoSync_type"
-                android:dialogTitle="@string/pref_name_autoSync_type"
-                android:entries="@array/pref_option_autoSync_type"
-                android:entryValues="@array/pref_option_autoSync_type_values"
-                android:defaultValue="0"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_autoSyncQueue_enabled"
-                android:title="@string/pref_name_autoSyncQueue_enabled"
-                android:summary="@string/pref_desc_autoSyncQueue_enabled"
-                android:defaultValue="false"/>
         </PreferenceCategory>
     </PreferenceScreen>
     <PreferenceScreen

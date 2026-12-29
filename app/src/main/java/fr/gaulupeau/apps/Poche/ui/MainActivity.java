@@ -58,7 +58,6 @@ import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.EventHelper;
 import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
-import fr.gaulupeau.apps.Poche.events.OfflineQueueChangedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesFinishedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesProgressEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesStartedEvent;
@@ -105,7 +104,6 @@ public class MainActivity extends AppCompatActivity
     private boolean firstSyncDone;
     private boolean tryToUpdateOnResume;
 
-    private boolean offlineQueuePending;
 
     private boolean updateRunning;
 
@@ -237,7 +235,6 @@ public class MainActivity extends AppCompatActivity
 
         firstSyncDone = settings.isFirstSyncDone();
 
-        offlineQueuePending = settings.isOfflineQueuePending();
 
         sortOrder = settings.getListSortOrder();
         tagsSortOrder = settings.getTagListSortOrder();
@@ -460,13 +457,6 @@ public class MainActivity extends AppCompatActivity
             menu.findItem(R.id.menu_main_changeSortOrder).setTitle(R.string.display_title);
         }
 
-        if (!offlineQueuePending) {
-            MenuItem menuItem = menu.findItem(R.id.menu_main_syncQueue);
-            if (menuItem != null) {
-                menuItem.setVisible(false);
-            }
-        }
-
         return true;
     }
 
@@ -481,16 +471,8 @@ public class MainActivity extends AppCompatActivity
                 }
                 return true;
 
-            case R.id.menu_main_syncQueue:
-                syncQueue();
-                return true;
-
-            case R.id.menu_main_sweepDeletedArticles:
-                sweepDeletedArticles();
-                return true;
-
-            case R.id.menu_main_fullUpdate:
-                fullUpdate(true);
+            case R.id.menu_main_sync:
+                onRecyclerViewListSwipeUpdate();
                 return true;
         }
 
@@ -537,23 +519,6 @@ public class MainActivity extends AppCompatActivity
 
         this.<DrawerLayout>findViewById(R.id.drawer_layout).closeDrawer(GravityCompat.START);
         return true;
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN, priority = -1)
-    public void onOfflineQueueChangedEvent(OfflineQueueChangedEvent event) {
-        Log.d(TAG, "onOfflineQueueChangedEvent()");
-
-        Long queueLength = event.getQueueLength();
-
-        boolean prevValue = offlineQueuePending;
-        offlineQueuePending = queueLength == null || queueLength > 0;
-
-        Log.d(TAG, "onOfflineQueueChangedEvent() offlineQueuePending: " + offlineQueuePending);
-
-        if (prevValue != offlineQueuePending) {
-            Log.d(TAG, "onOfflineQueueChangedEvent() invalidating options menu");
-            invalidateOptionsMenu();
-        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -926,24 +891,6 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onRecyclerViewListSwipeUpdate() {
         updateArticles(true, ArticleUpdater.UpdateType.FAST);
-    }
-
-    private void syncQueue() {
-        if (!WallabagConnection.isNetworkAvailable()) {
-            Toast.makeText(this, getString(R.string.txtNetOffline), Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        OperationsHelper.syncQueue(this);
-    }
-
-    private void sweepDeletedArticles() {
-        if (!WallabagConnection.isNetworkAvailable()) {
-            Toast.makeText(this, getString(R.string.txtNetOffline), Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        OperationsHelper.sweepDeletedArticles(this);
     }
 
     private void updateAllFeedsIfDbIsEmpty() {

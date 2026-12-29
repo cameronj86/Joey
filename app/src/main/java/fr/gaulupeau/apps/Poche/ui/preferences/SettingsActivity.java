@@ -55,6 +55,7 @@ import fr.gaulupeau.apps.Poche.network.WallabagWebService;
 import fr.gaulupeau.apps.Poche.network.tasks.TestApiAccessTask;
 import fr.gaulupeau.apps.Poche.service.AlarmHelper;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.service.workers.ArticleUpdater;
 import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.ui.BaseActionBarActivity;
 import fr.gaulupeau.apps.Poche.ui.Fonts;
@@ -128,7 +129,6 @@ public class SettingsActivity extends BaseActionBarActivity implements
                 R.string.pref_key_ui_article_fontSize,
                 R.string.pref_key_ui_screenScrolling_percent,
                 R.string.pref_key_autoSync_interval,
-                R.string.pref_key_autoSync_type,
                 R.string.pref_key_storage_dbPath
         };
 
@@ -180,7 +180,7 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
             setOnClickListener(R.string.pref_key_connection_wizard);
             setOnClickListener(R.string.pref_key_connection_autofill);
-            setOnClickListener(R.string.pref_key_sync_syncTypes_description);
+            setOnClickListener(R.string.pref_key_sync_rebuild);
             setOnClickListener(R.string.pref_key_ui_disableTouch_keyCode);
             setOnClickListener(R.string.pref_key_ui_customFont);
             setOnClickListener(R.string.pref_key_misc_wipeDB);
@@ -321,6 +321,19 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
             keepScreenOnChanged = false;
             oldkeepScreenOn = settings.isKeepScreenOn();
+        }
+
+        private void rebuildLibrary() {
+            int message = R.string.sync_rebuild_started;
+            if (!settings.isConfigurationOk()) {
+                message = R.string.txtConfigNotSet;
+            } else if (!WallabagConnection.isNetworkAvailable()) {
+                message = R.string.txtNetOffline;
+            } else {
+                OperationsHelper.syncAndUpdate(App.getInstance(), settings,
+                        ArticleUpdater.UpdateType.FULL, false);
+            }
+            Toast.makeText(getActivity(), message, Toast.LENGTH_SHORT).show();
         }
 
         private void applyChanges() {
@@ -548,13 +561,15 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
                     return true;
                 }
-                case R.string.pref_key_sync_syncTypes_description: {
+                case R.string.pref_key_sync_rebuild: {
                     Activity activity = getActivity();
-                    if(activity != null) {
+                    if (activity != null) {
                         new AlertDialog.Builder(activity)
-                                .setTitle(R.string.pref_name_sync_syncTypes)
-                                .setMessage(R.string.pref_desc_sync_syncTypes_text)
-                                .setPositiveButton(R.string.ok, null)
+                                .setTitle(R.string.sync_rebuild_confirmTitle)
+                                .setMessage(R.string.sync_rebuild_confirmMessage)
+                                .setPositiveButton(R.string.sync_rebuild_confirm,
+                                        (dialog, which) -> rebuildLibrary())
+                                .setNegativeButton(android.R.string.cancel, null)
                                 .show();
                     }
                     return true;
@@ -855,7 +870,6 @@ public class SettingsActivity extends BaseActionBarActivity implements
                 case R.string.pref_key_ui_bodyFont:
                 case R.string.pref_key_ui_theme:
                 case R.string.pref_key_autoSync_interval:
-                case R.string.pref_key_autoSync_type:
                     setListSummaryFromContent(key);
                     break;
 

@@ -64,4 +64,17 @@ public class SettingsTest {
         assertFalse(settings.isImageCacheEnabled());
     }
 
+    @Test
+    public void oldSyncOptionsAreReplaced() {
+        settings.setSweepingAfterFastSyncEnabled(false);
+        settings.setAutoSyncQueueEnabled(false);
+        settings.setAutoSyncType(1);
+        settings.remove(App.getInstance().getString(R.string.pref_key_internal_simpleSync));
+
+        settings.initPreferences();
+        assertTrue(settings.isSweepingAfterFastSyncEnabled());
+        assertTrue(settings.isAutoSyncQueueEnabled());
+        assertEquals(0, settings.getAutoSyncType());
+    }
+
 }
