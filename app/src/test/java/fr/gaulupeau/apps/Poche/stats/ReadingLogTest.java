@@ -78,6 +78,20 @@ public class ReadingLogTest {
     }
 
     @Test
+    public void articleHistoryAddsUpVisits() throws Exception {
+        read(Duration.ofMinutes(1));
+        read(Duration.ofMinutes(1));
+
+        AtomicReference<ReadingLog.ArticleHistory> history = new AtomicReference<>();
+        ReadingLog.getInstance().getArticleHistory(all -> history.set(all.get(ARTICLE_ID)));
+        waitForLog();
+
+        assertEquals(12, history.get().wordsRead);
+        assertEquals(6, history.get().words);
+        assertTrue(history.get().lastRead > 0);
+    }
+
+    @Test
     public void shortVisitsAreNotSaved() throws Exception {
         read(Duration.ofSeconds(2));
 

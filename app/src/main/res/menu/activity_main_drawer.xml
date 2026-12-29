@@ -5,8 +5,12 @@
         android:id="@+id/nav_group_main"
         android:checkableBehavior="single">
         <item
+            android:id="@+id/nav_home"
+            android:icon="@drawable/ic_line_home"
+            android:title="@string/nav_main_home"/>
+        <item
             android:id="@+id/nav_mainLists"
-            android:icon="@drawable/ic_menu_articles"
+            android:icon="@drawable/ic_line_library"
             android:title="@string/nav_main_articles"/>
         <item
             android:id="@+id/nav_tags"

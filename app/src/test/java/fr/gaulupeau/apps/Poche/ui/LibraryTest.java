@@ -67,6 +67,26 @@ public class LibraryTest {
     }
 
     @Test
+    public void startsAtHomeAndGoesBackThere() {
+        start();
+        assertEquals(View.VISIBLE, view(R.id.app_bar).getVisibility());
+
+        list().getChildAt(0).performLongClick();
+        assertEquals(View.GONE, view(R.id.bottom_bar).getVisibility());
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        assertEquals(View.VISIBLE, view(R.id.bottom_bar).getVisibility());
+
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        idle(0);
+        assertEquals(View.GONE, view(R.id.app_bar).getVisibility());
+        assertEquals(View.VISIBLE, view(R.id.home_started).getVisibility());
+        assertFalse(controller.get().isFinishing());
+
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        assertTrue(controller.get().isFinishing());
+    }
+
+    @Test
     public void opensOnUnreadWithExcerpts() {
         start();
 
@@ -172,6 +192,7 @@ public class LibraryTest {
 
     private void start() {
         controller = Robolectric.buildActivity(MainActivity.class).setup();
+        controller.get().findViewById(R.id.bottom_bar_library).performClick();
         idle(200);
     }
 

@@ -11,4 +11,7 @@
     <dimen name="reader_panel_width">560dp</dimen>
     <dimen name="reader_preview_image">400dp</dimen>
     <dimen name="reader_preview_title">42sp</dimen>
+    <dimen name="home_card">196dp</dimen>
+    <dimen name="home_card_site">26sp</dimen>
+    <dimen name="home_row_title">21sp</dimen>
 </resources>

@@ -160,6 +160,7 @@
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
 
+    <string name="nav_main_home">Home</string>
     <string name="nav_main_articles">Library</string>
     <string name="nav_main_tags">Tags</string>
     <string name="nav_main_tagged_articles">Tagged articles</string>
@@ -532,4 +533,13 @@
         <item>This story got jammed</item>
         <item>We lost the connection</item>
     </string-array>
+
+    <string name="home_started">Continue reading</string>
+    <string name="home_newest">New</string>
+    <string name="home_picks">Picked for %s</string>
+    <string name="home_picks_note">Same picks until midnight</string>
+    <string name="home_empty">Nothing to read. Articles you save show up here after a sync.</string>
+    <string name="home_sync">Sync</string>
+    <string name="home_saved">saved %s</string>
+    <string name="home_minutesLeft">%d min left</string>
 </resources>

@@ -13,4 +13,8 @@
     <dimen name="reader_panel_width">-1px</dimen> <!-- match_parent -->
     <dimen name="reader_preview_image">240dp</dimen>
     <dimen name="reader_preview_title">32sp</dimen>
+    <dimen name="home_featured_min_height">280dp</dimen>
+    <dimen name="home_card">150dp</dimen>
+    <dimen name="home_card_site">22sp</dimen>
+    <dimen name="home_row_title">18sp</dimen>
 </resources>

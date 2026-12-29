@@ -16,6 +16,8 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -115,6 +117,36 @@ public class ReadingLog {
     /** @param callback called on the main thread, not at all if the number can't be read */
     public void getStat(ReadingStat stat, Consumer<Integer> callback) {
         query(db -> stat.query(db, Calendar.getInstance()), callback);
+    }
+
+    /** How much of an article was read, in all visits together. */
+    public static class ArticleHistory {
+        public final long lastRead;
+        public final int wordsRead;
+        public final int words;
+
+        public ArticleHistory(long lastRead, int wordsRead, int words) {
+            this.lastRead = lastRead;
+            this.wordsRead = wordsRead;
+            this.words = words;
+        }
+    }
+
+    /** @param callback called on the main thread with the history by article ID */
+    public void getArticleHistory(Consumer<Map<Integer, ArticleHistory>> callback) {
+        executor.execute(() -> {
+            Map<Integer, ArticleHistory> result = new HashMap<>();
+            try (Cursor c = dbHelper.getReadableDatabase().rawQuery("SELECT article_id,"
+                    + " MAX(started_at), SUM(words_read), MAX(words) FROM "
+                    + ReadingLogDbHelper.TABLE_SESSION + " GROUP BY article_id", null)) {
+                while (c.moveToNext()) {
+                    result.put(c.getInt(0), new ArticleHistory(c.getLong(1), c.getInt(2), c.getInt(3)));
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "getArticleHistory() failed", e); // works without it
+            }
+            new Handler(Looper.getMainLooper()).post(() -> callback.accept(result));
+        });
     }
 
     /** Lets the session know how long its article is and how much of it was read before. */

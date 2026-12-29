@@ -4,7 +4,6 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -186,7 +185,9 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.ViewHolder> {
 
             if (display == Settings.ListDisplay.IMAGE) {
                 thumbnail.setVisibility(View.VISIBLE);
-                showSiteTile(context, site);
+                Thumbnails.showSite(thumbnailText, site,
+                        context.getResources().getDimension(R.dimen.library_text),
+                        context.getResources().getDimension(R.dimen.library_thumbnail));
                 Thumbnails.show(thumbnailImage, thumbnailText, article, settings.isListImageFit());
             } else {
                 thumbnail.setVisibility(View.GONE);
@@ -197,26 +198,6 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.ViewHolder> {
             itemView.setActivated(selected);
             selectMark.setVisibility(callback.isSelecting() ? View.VISIBLE : View.GONE);
             selectMark.setImageAlpha(selected ? 255 : 0);
-        }
-
-        /** Breaks the name only before dots, and makes it smaller if a part of it is too wide. */
-        private void showSiteTile(Context context, String site) {
-            thumbnailText.setTypeface(Fonts.getTitleTypeface(context));
-            thumbnailText.setText(site == null ? null : site.replace(".", "\u200b."));
-            if (site == null) return;
-
-            float size = context.getResources().getDimension(R.dimen.library_text);
-            thumbnailText.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
-            float width = 1;
-            for (String part : site.split("(?=\\.)")) {
-                width = Math.max(width, thumbnailText.getPaint().measureText(part));
-            }
-            float available = context.getResources().getDimension(R.dimen.library_thumbnail)
-                    - thumbnailText.getPaddingLeft() - thumbnailText.getPaddingRight() - 1;
-            if (width > available) {
-                thumbnailText.setTextSize(TypedValue.COMPLEX_UNIT_PX,
-                        size * Math.max(0.6f, available / width));
-            }
         }
 
         private String getSite(Article article) {

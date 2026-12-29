@@ -2,8 +2,10 @@ package fr.gaulupeau.apps.Poche.ui;
 
 import android.graphics.Bitmap;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -63,6 +65,28 @@ public class Thumbnails {
                     }
                 });
         (fit ? request.fitCenter() : request.centerCrop()).into(imageView);
+    }
+
+    /**
+     * Shows the site's name in place of a picture.
+     * Breaks it only before dots, and makes it smaller if a part of it is too wide.
+     */
+    public static void showSite(TextView view, String site, float textSize, float tileWidth) {
+        if (site != null && site.startsWith("www.")) site = site.substring(4);
+
+        view.setTypeface(Fonts.getTitleTypeface(view.getContext()));
+        view.setText(site == null ? null : site.replace(".", "\u200b."));
+        if (site == null) return;
+
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize);
+        float width = 1;
+        for (String part : site.split("(?=\\.)")) {
+            width = Math.max(width, view.getPaint().measureText(part));
+        }
+        float available = tileWidth - view.getPaddingLeft() - view.getPaddingRight() - 1;
+        if (width > available) {
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * Math.max(0.6f, available / width));
+        }
     }
 
     public static void clear(ImageView imageView) {
