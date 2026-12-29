@@ -130,10 +130,7 @@ public class MainActivity extends AppCompatActivity
 
         WindowInsetsControllerCompat windowInsetsController =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        windowInsetsController.setAppearanceLightStatusBars(Themes.getCurrentTheme() == Themes.Theme.LIGHT
-                || Themes.getCurrentTheme() == Themes.Theme.WHITE
-                || Themes.getCurrentTheme() == Themes.Theme.LIGHT_CONTRAST
-                || Themes.getCurrentTheme() == Themes.Theme.SOLARIZED);
+        windowInsetsController.setAppearanceLightStatusBars(!Themes.getCurrentTheme().isNight());
 
         setDefaultKeyMode(DEFAULT_KEYS_SEARCH_LOCAL);
 

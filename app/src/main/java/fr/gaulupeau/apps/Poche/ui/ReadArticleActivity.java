@@ -869,19 +869,13 @@ public class ReadArticleActivity extends AppCompatActivity {
         boolean highContrast = false;
         boolean weightedFont = false;
         boolean night = false;
-        switch (Themes.getCurrentTheme()) {
-            case BLACK:
-                night = true;
-            case WHITE:
-                cssName = "clean";
-                break;
-
+        Themes.Theme theme = Themes.getCurrentTheme();
+        switch (theme) {
             case E_INK:
                 weightedFont = true;
             case LIGHT_CONTRAST:
                 highContrast = true;
             case LIGHT:
-            default:
                 cssName = "main";
                 break;
 
@@ -894,6 +888,11 @@ public class ReadArticleActivity extends AppCompatActivity {
             case SOLARIZED:
                 cssName = "solarized";
                 highContrast = false;
+                break;
+
+            default:
+                cssName = "clean";
+                night = theme.isNight();
                 break;
         }
 

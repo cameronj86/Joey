@@ -567,8 +567,13 @@ public class Settings {
         }
     }
 
+    /** @return one of the constants in Themes, or the name of an older theme */
     public String getThemeName() {
-        return getString(R.string.pref_key_ui_theme);
+        String name = getString(R.string.pref_key_ui_theme);
+        // from when these were the only two
+        if (Themes.Theme.WHITE.toString().equals(name)) return Themes.DAY;
+        if (Themes.Theme.BLACK.toString().equals(name)) return Themes.NIGHT;
+        return name != null ? name : Themes.FOLLOW_SYSTEM;
     }
 
     public void setThemeName(String name) {
@@ -601,21 +606,49 @@ public class Settings {
     }
 
     public Themes.Theme getTheme() {
-        String themeName = getString(R.string.pref_key_ui_theme);
+        String themeName = getThemeName();
+        if (Themes.DAY.equals(themeName)) return getDayTheme();
+        if (Themes.NIGHT.equals(themeName)) return getNightTheme();
 
-        Themes.Theme theme = null;
-        if(themeName != null) {
-            try {
-                theme = Themes.Theme.valueOf(themeName);
-            } catch(IllegalArgumentException ignored) {}
-        }
-
+        Themes.Theme theme = getEnum(R.string.pref_key_ui_theme, Themes.Theme.class, null);
         if(theme != null) return theme;
 
         int nightMode = context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
         return nightMode == Configuration.UI_MODE_NIGHT_YES
-                ? Themes.Theme.BLACK : Themes.Theme.WHITE;
+                ? getNightTheme() : getDayTheme();
+    }
+
+    public Themes.Theme getDayTheme() {
+        return getEnum(R.string.pref_key_ui_dayTheme, Themes.Theme.class, Themes.Theme.WHITE);
+    }
+
+    public void setDayTheme(Themes.Theme theme) {
+        setString(R.string.pref_key_ui_dayTheme, theme.toString());
+    }
+
+    public Themes.Theme getNightTheme() {
+        return getEnum(R.string.pref_key_ui_nightTheme, Themes.Theme.class, Themes.Theme.BLACK);
+    }
+
+    public void setNightTheme(Themes.Theme theme) {
+        setString(R.string.pref_key_ui_nightTheme, theme.toString());
+    }
+
+    public boolean isAccentEnabled() {
+        return getBoolean(R.string.pref_key_ui_accent_enabled, false);
+    }
+
+    public void setAccentEnabled(boolean value) {
+        setBoolean(R.string.pref_key_ui_accent_enabled, value);
+    }
+
+    public Themes.Accent getAccent() {
+        return getEnum(R.string.pref_key_ui_accent, Themes.Accent.class, Themes.Accent.GOLD);
+    }
+
+    public void setAccent(Themes.Accent accent) {
+        setString(R.string.pref_key_ui_accent, accent.toString());
     }
 
     public void setTheme(Themes.Theme theme) {

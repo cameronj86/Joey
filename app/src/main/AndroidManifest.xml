@@ -117,6 +117,10 @@
             android:theme="@style/DialogTheme" />
 
         <activity
+            android:name="fr.gaulupeau.apps.Poche.ui.ThemeActivity"
+            android:label="@string/pref_name_ui_theme"/>
+
+        <activity
             android:name="fr.gaulupeau.apps.Poche.ui.preferences.SettingsActivity"
             android:exported="true">
             <intent-filter>

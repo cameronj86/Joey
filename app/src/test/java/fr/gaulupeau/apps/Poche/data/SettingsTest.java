@@ -25,6 +25,8 @@ public class SettingsTest {
     @After
     public void tearDown() {
         settings.setString(R.string.pref_key_ui_theme, Themes.FOLLOW_SYSTEM);
+        settings.setDayTheme(Themes.Theme.WHITE);
+        settings.setNightTheme(Themes.Theme.BLACK);
     }
 
     @Test
@@ -49,6 +51,21 @@ public class SettingsTest {
 
         settings.initPreferences();
         assertEquals(Themes.Theme.SOLARIZED, settings.getTheme());
+    }
+
+    @Test
+    public void dayAndNightHaveTheirOwnTheme() {
+        settings.setDayTheme(Themes.Theme.PAPER);
+        settings.setNightTheme(Themes.Theme.NORD);
+        assertEquals(Themes.Theme.PAPER, settings.getTheme()); // the system is in day mode
+
+        settings.setThemeName(Themes.NIGHT);
+        assertEquals(Themes.Theme.NORD, settings.getTheme());
+
+        // stored by an earlier build
+        settings.setString(R.string.pref_key_ui_theme, "WHITE");
+        assertEquals(Themes.DAY, settings.getThemeName());
+        assertEquals(Themes.Theme.PAPER, settings.getTheme());
     }
 
     @Test

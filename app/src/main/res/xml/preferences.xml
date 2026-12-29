@@ -76,11 +76,10 @@
             android:key="@string/pref_key_ui_category"
             android:title="@string/pref_categoryName_ui"
             android:persistent="false">
-            <ListPreference
+            <Preference
                 android:key="@string/pref_key_ui_theme"
                 android:title="@string/pref_name_ui_theme"
-                android:dialogTitle="@string/pref_name_ui_theme"
-                android:defaultValue="SYSTEM"/>
+                android:persistent="false"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.IntEditTextPreference
                 android:key="@string/pref_key_ui_article_fontSize"
                 android:title="@string/pref_name_ui_article_fontSize"

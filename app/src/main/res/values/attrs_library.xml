@@ -7,4 +7,7 @@
     <attr name="colorTile" format="color"/>
     <attr name="colorHighlight" format="color"/>
     <attr name="colorOnHighlight" format="color"/>
+    <!-- only set by the palettes -->
+    <attr name="colorInk" format="color"/>
+    <attr name="colorInkDisabled" format="color"/>
 </resources>

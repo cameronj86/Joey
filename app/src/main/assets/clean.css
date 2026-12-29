@@ -19,6 +19,7 @@ body {
   --rule: #a9a69f;
   --line: #e2e0db;
   --soft: #f4f3f0;
+  --mark: var(--rule);
   background: var(--background);
   color: var(--ink);
   overflow-wrap: break-word;
@@ -147,7 +148,7 @@ body.night {
 #content a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--rule);
+  text-decoration-color: var(--mark);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -187,7 +188,7 @@ body.night {
 #content article blockquote {
   margin: 1.3em 0;
   padding: 0 0 0 1.1em;
-  border-left: 2px solid var(--rule);
+  border-left: 2px solid var(--mark);
 }
 
 #content article blockquote > :last-child {

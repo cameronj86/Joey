@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors that go on top of WhiteTheme or BlackTheme, see Themes -->
+<resources>
+    <style name="Palette" parent="">
+        <item name="colorAccent">?attr/colorInk</item>
+        <item name="colorControlNormal">?attr/colorInk</item>
+        <item name="android:textColorPrimary">@color/palette_text</item>
+        <item name="android:textColorSecondary">@color/palette_muted</item>
+        <item name="actionBarPopupTheme">@style/PalettePopup</item>
+        <item name="popupOverlayTheme">@style/PalettePopup</item>
+    </style>
+    <style name="PalettePopup" parent="">
+        <item name="android:colorBackground">?attr/colorBackgroundFloating</item>
+    </style>
+
+    <style name="Palette.Paper">
+        <item name="colorPrimary">#f6f1e6</item>
+        <item name="colorPrimaryDark">#f6f1e6</item>
+        <item name="android:colorBackground">#f6f1e6</item>
+        <item name="android:windowBackground">#f6f1e6</item>
+        <item name="colorBackgroundFloating">#f6f1e6</item>
+        <item name="colorInk">#2b2721</item>
+        <item name="colorInkDisabled">#732b2721</item>
+        <item name="colorMuted">#6b6253</item>
+        <item name="colorLine">#dcd7cc</item>
+        <item name="colorCard">#e8e3d8</item>
+        <item name="colorSelected">#f6f1e6</item>
+        <item name="colorTile">#e4dfd4</item>
+        <item name="colorHighlight">#58534c</item>
+        <item name="colorOnHighlight">#f6f1e6</item>
+    </style>
+
+    <style name="Palette.LightGray">
+        <item name="colorPrimary">#e4e4e1</item>
+        <item name="colorPrimaryDark">#e4e4e1</item>
+        <item name="android:colorBackground">#e4e4e1</item>
+        <item name="android:windowBackground">#e4e4e1</item>
+        <item name="colorBackgroundFloating">#e4e4e1</item>
+        <item name="colorInk">#262626</item>
+        <item name="colorInkDisabled">#73262626</item>
+        <item name="colorMuted">#595957</item>
+        <item name="colorLine">#cbcbc9</item>
+        <item name="colorCard">#d7d7d4</item>
+        <item name="colorSelected">#e4e4e1</item>
+        <item name="colorTile">#d3d3d0</item>
+        <item name="colorHighlight">#50504f</item>
+        <item name="colorOnHighlight">#e4e4e1</item>
+    </style>
+
+    <style name="Palette.Sepia">
+        <item name="colorPrimary">#ecdfc6</item>
+        <item name="colorPrimaryDark">#ecdfc6</item>
+        <item name="android:colorBackground">#ecdfc6</item>
+        <item name="android:windowBackground">#ecdfc6</item>
+        <item name="colorBackgroundFloating">#ecdfc6</item>
+        <item name="colorInk">#43341f</item>
+        <item name="colorInkDisabled">#7343341f</item>
+        <item name="colorMuted">#6d5a3e</item>
+        <item name="colorLine">#d6c9b0</item>
+        <item name="colorCard">#e0d3ba</item>
+        <item name="colorSelected">#ecdfc6</item>
+        <item name="colorTile">#ddd0b7</item>
+        <item name="colorHighlight">#685a44</item>
+        <item name="colorOnHighlight">#ecdfc6</item>
+    </style>
+
+    <style name="Palette.SolarizedLight">
+        <item name="colorPrimary">#fdf6e3</item>
+        <item name="colorPrimaryDark">#fdf6e3</item>
+        <item name="android:colorBackground">#fdf6e3</item>
+        <item name="android:windowBackground">#fdf6e3</item>
+        <item name="colorBackgroundFloating">#fdf6e3</item>
+        <item name="colorInk">#4c6068</item>
+        <item name="colorInkDisabled">#734c6068</item>
+        <item name="colorMuted">#5c6f77</item>
+        <item name="colorLine">#e6e2d3</item>
+        <item name="colorCard">#f1ecda</item>
+        <item name="colorSelected">#fdf6e3</item>
+        <item name="colorTile">#ede8d8</item>
+        <item name="colorHighlight">#738183</item>
+        <item name="colorOnHighlight">#fdf6e3</item>
+    </style>
+
+    <style name="Palette.GruvboxLight">
+        <item name="colorPrimary">#fbf1c7</item>
+        <item name="colorPrimaryDark">#fbf1c7</item>
+        <item name="android:colorBackground">#fbf1c7</item>
+        <item name="android:windowBackground">#fbf1c7</item>
+        <item name="colorBackgroundFloating">#fbf1c7</item>
+        <item name="colorInk">#3c3836</item>
+        <item name="colorInkDisabled">#733c3836</item>
+        <item name="colorMuted">#6b5f54</item>
+        <item name="colorLine">#e2d9b4</item>
+        <item name="colorCard">#eee4bd</item>
+        <item name="colorSelected">#fbf1c7</item>
+        <item name="colorTile">#eae0ba</item>
+        <item name="colorHighlight">#666156</item>
+        <item name="colorOnHighlight">#fbf1c7</item>
+    </style>
+
+    <style name="Palette.Mist">
+        <item name="colorPrimary">#dfe8e4</item>
+        <item name="colorPrimaryDark">#dfe8e4</item>
+        <item name="android:colorBackground">#dfe8e4</item>
+        <item name="android:windowBackground">#dfe8e4</item>
+        <item name="colorBackgroundFloating">#dfe8e4</item>
+        <item name="colorInk">#25332f</item>
+        <item name="colorInkDisabled">#7325332f</item>
+        <item name="colorMuted">#52635d</item>
+        <item name="colorLine">#c7d0cc</item>
+        <item name="colorCard">#d2dbd7</item>
+        <item name="colorSelected">#dfe8e4</item>
+        <item name="colorTile">#ced8d4</item>
+        <item name="colorHighlight">#4e5b57</item>
+        <item name="colorOnHighlight">#dfe8e4</item>
+    </style>
+
+    <style name="Palette.TerminalLight">
+        <item name="colorPrimary">#f7f7f4</item>
+        <item name="colorPrimaryDark">#f7f7f4</item>
+        <item name="android:colorBackground">#f7f7f4</item>
+        <item name="android:windowBackground">#f7f7f4</item>
+        <item name="colorBackgroundFloating">#f7f7f4</item>
+        <item name="colorInk">#1c241c</item>
+        <item name="colorInkDisabled">#731c241c</item>
+        <item name="colorMuted">#586058</item>
+        <item name="colorLine">#dbdcd8</item>
+        <item name="colorCard">#e8e8e5</item>
+        <item name="colorSelected">#f7f7f4</item>
+        <item name="colorTile">#e3e4e1</item>
+        <item name="colorHighlight">#4c524c</item>
+        <item name="colorOnHighlight">#f7f7f4</item>
+    </style>
+
+    <style name="Palette.Navy">
+        <item name="colorPrimary">#0e141f</item>
+        <item name="colorPrimaryDark">#0e141f</item>
+        <item name="android:colorBackground">#0e141f</item>
+        <item name="android:windowBackground">#0e141f</item>
+        <item name="colorBackgroundFloating">#242931</item>
+        <item name="colorInk">#ece5d6</item>
+        <item name="colorInkDisabled">#73ece5d6</item>
+        <item name="colorMuted">#9ba8bb</item>
+        <item name="colorLine">#34383e</item>
+        <item name="colorCard">#20252e</item>
+        <item name="colorSelected">#383c42</item>
+        <item name="colorTile">#292d35</item>
+        <item name="colorHighlight">#bbb7ae</item>
+        <item name="colorOnHighlight">#0e141f</item>
+    </style>
+
+    <style name="Palette.Graphite">
+        <item name="colorPrimary">#1c1d1f</item>
+        <item name="colorPrimaryDark">#1c1d1f</item>
+        <item name="android:colorBackground">#1c1d1f</item>
+        <item name="android:windowBackground">#1c1d1f</item>
+        <item name="colorBackgroundFloating">#2f3031</item>
+        <item name="colorInk">#dedcd7</item>
+        <item name="colorInkDisabled">#73dedcd7</item>
+        <item name="colorMuted">#a0a09c</item>
+        <item name="colorLine">#3d3d3e</item>
+        <item name="colorCard">#2c2c2e</item>
+        <item name="colorSelected">#414142</item>
+        <item name="colorTile">#333435</item>
+        <item name="colorHighlight">#b3b2af</item>
+        <item name="colorOnHighlight">#1c1d1f</item>
+    </style>
+
+    <style name="Palette.Ember">
+        <item name="colorPrimary">#17110c</item>
+        <item name="colorPrimaryDark">#17110c</item>
+        <item name="android:colorBackground">#17110c</item>
+        <item name="android:windowBackground">#17110c</item>
+        <item name="colorBackgroundFloating">#2b231b</item>
+        <item name="colorInk">#e0c9a6</item>
+        <item name="colorInkDisabled">#73e0c9a6</item>
+        <item name="colorMuted">#a8926f</item>
+        <item name="colorLine">#393026</item>
+        <item name="colorCard">#272018</item>
+        <item name="colorSelected">#3d3429</item>
+        <item name="colorTile">#2f271e</item>
+        <item name="colorHighlight">#b4a184</item>
+        <item name="colorOnHighlight">#17110c</item>
+    </style>
+
+    <style name="Palette.SolarizedDark">
+        <item name="colorPrimary">#002b36</item>
+        <item name="colorPrimaryDark">#002b36</item>
+        <item name="android:colorBackground">#002b36</item>
+        <item name="android:windowBackground">#002b36</item>
+        <item name="colorBackgroundFloating">#113943</item>
+        <item name="colorInk">#a9b7b7</item>
+        <item name="colorInkDisabled">#73a9b7b7</item>
+        <item name="colorMuted">#8fa1a3</item>
+        <item name="colorLine">#1d434c</item>
+        <item name="colorCard">#0e3640</item>
+        <item name="colorSelected">#20464f</item>
+        <item name="colorTile">#143c45</item>
+        <item name="colorHighlight">#84989b</item>
+        <item name="colorOnHighlight">#002b36</item>
+    </style>
+
+    <style name="Palette.GruvboxDark">
+        <item name="colorPrimary">#282828</item>
+        <item name="colorPrimaryDark">#282828</item>
+        <item name="android:colorBackground">#282828</item>
+        <item name="android:windowBackground">#282828</item>
+        <item name="colorBackgroundFloating">#3c3a36</item>
+        <item name="colorInk">#ebdbb2</item>
+        <item name="colorInkDisabled">#73ebdbb2</item>
+        <item name="colorMuted">#b3a48f</item>
+        <item name="colorLine">#49463f</item>
+        <item name="colorCard">#383633</item>
+        <item name="colorSelected">#4d4a42</item>
+        <item name="colorTile">#3f3d39</item>
+        <item name="colorHighlight">#c0b494</item>
+        <item name="colorOnHighlight">#282828</item>
+    </style>
+
+    <style name="Palette.Nord">
+        <item name="colorPrimary">#2e3440</item>
+        <item name="colorPrimaryDark">#2e3440</item>
+        <item name="android:colorBackground">#2e3440</item>
+        <item name="android:windowBackground">#2e3440</item>
+        <item name="colorBackgroundFloating">#404652</item>
+        <item name="colorInk">#e5e9f0</item>
+        <item name="colorInkDisabled">#73e5e9f0</item>
+        <item name="colorMuted">#aab4c5</item>
+        <item name="colorLine">#4d535e</item>
+        <item name="colorCard">#3d424e</item>
+        <item name="colorSelected">#515661</item>
+        <item name="colorTile">#444a55</item>
+        <item name="colorHighlight">#bdc1c9</item>
+        <item name="colorOnHighlight">#2e3440</item>
+    </style>
+
+    <style name="Palette.Terminal">
+        <item name="colorPrimary">#101010</item>
+        <item name="colorPrimaryDark">#101010</item>
+        <item name="android:colorBackground">#101010</item>
+        <item name="android:windowBackground">#101010</item>
+        <item name="colorBackgroundFloating">#222322</item>
+        <item name="colorInk">#c8d0c8</item>
+        <item name="colorInkDisabled">#73c8d0c8</item>
+        <item name="colorMuted">#8c988c</item>
+        <item name="colorLine">#2f312f</item>
+        <item name="colorCard">#1f1f1f</item>
+        <item name="colorSelected">#333433</item>
+        <item name="colorTile">#262726</item>
+        <item name="colorHighlight">#a0a6a0</item>
+        <item name="colorOnHighlight">#101010</item>
+    </style>
+
+    <!-- Accent colors, on top of that -->
+    <style name="Accent" parent=""/>
+    <style name="Accent.GoldDay">
+        <item name="colorHighlight">#806426</item>
+        <item name="colorOnHighlight">#ffffff</item>
+    </style>
+    <style name="Accent.ClayDay">
+        <item name="colorHighlight">#8f5236</item>
+        <item name="colorOnHighlight">#ffffff</item>
+    </style>
+    <style name="Accent.RoseDay">
+        <item name="colorHighlight">#8c4e5c</item>
+        <item name="colorOnHighlight">#ffffff</item>
+    </style>
+    <style name="Accent.VioletDay">
+        <item name="colorHighlight">#62568a</item>
+        <item name="colorOnHighlight">#ffffff</item>
+    </style>
+    <style name="Accent.BlueDay">
+        <item name="colorHighlight">#3f6488</item>
+        <item name="colorOnHighlight">#ffffff</item>
+    </style>
+    <style name="Accent.GreenDay">
+        <item name="colorHighlight">#3c6b55</item>
+        <item name="colorOnHighlight">#ffffff</item>
+    </style>
+    <style name="Accent.GoldNight">
+        <item name="colorHighlight">#b39a68</item>
+        <item name="colorOnHighlight">#14110a</item>
+    </style>
+    <style name="Accent.ClayNight">
+        <item name="colorHighlight">#c08a6e</item>
+        <item name="colorOnHighlight">#14110a</item>
+    </style>
+    <style name="Accent.RoseNight">
+        <item name="colorHighlight">#c08a94</item>
+        <item name="colorOnHighlight">#14110a</item>
+    </style>
+    <style name="Accent.VioletNight">
+        <item name="colorHighlight">#9c92b8</item>
+        <item name="colorOnHighlight">#14110a</item>
+    </style>
+    <style name="Accent.BlueNight">
+        <item name="colorHighlight">#8aa2b8</item>
+        <item name="colorOnHighlight">#14110a</item>
+    </style>
+    <style name="Accent.GreenNight">
+        <item name="colorHighlight">#84a894</item>
+        <item name="colorOnHighlight">#14110a</item>
+    </style>
+</resources>

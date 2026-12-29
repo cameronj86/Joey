@@ -93,9 +93,9 @@
     <string name="scrolledOverBottom">Scroll %d more time(s) past the bottom to mark article as read</string>
     <string name="markedAsRead"> Article marked as read</string>
     <string name="noNextArticle">No more articles in current list</string>
-    <string name="themeName_system">Follow system (white or black)</string>
+    <string name="themeName_system">Follow system</string>
     <string name="themeName_white">White</string>
-    <string name="themeName_black">Black</string>
+    <string name="themeName_black">AMOLED</string>
     <string name="themeName_light">Light</string>
     <string name="themeName_light_contrast">Light (high contrast)</string>
     <string name="themeName_eink">For e-ink displays</string>
@@ -643,4 +643,35 @@
         <item quantity="one">Tags of %d article</item>
         <item quantity="other">Tags of %d articles</item>
     </plurals>
+
+    <string name="themeName_paper">Paper</string>
+    <string name="themeName_light_gray">Light Gray</string>
+    <string name="themeName_sepia">Sepia</string>
+    <string name="themeName_solarized_light">Solarized Light</string>
+    <string name="themeName_gruvbox_light">Gruvbox Light</string>
+    <string name="themeName_mist">Mist</string>
+    <string name="themeName_terminal_light">Terminal Light</string>
+    <string name="themeName_navy">Navy</string>
+    <string name="themeName_graphite">Graphite</string>
+    <string name="themeName_ember">Ember</string>
+    <string name="themeName_solarized_dark">Solarized Dark</string>
+    <string name="themeName_gruvbox_dark">Gruvbox Dark</string>
+    <string name="themeName_nord">Nord</string>
+    <string name="themeName_terminal">Terminal</string>
+    <string name="theme_sample" translatable="false">Aa</string>
+    <string name="theme_day">Day</string>
+    <string name="theme_night">Night</string>
+    <string name="theme_alwaysDay">Always day</string>
+    <string name="theme_alwaysNight">Always night</string>
+    <string name="theme_older">Older themes</string>
+    <string name="theme_older_desc">The ones from the original app</string>
+    <string name="theme_accent">Accent color</string>
+    <string name="theme_accent_desc">For progress, favorites, links and charts. Without it, they are shades of the text color.</string>
+    <string name="theme_summary_system">Follow system: %1$s, %2$s</string>
+    <string name="accent_gold">Gold</string>
+    <string name="accent_clay">Clay</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_green">Green</string>
 </resources>

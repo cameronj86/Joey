@@ -21,7 +21,7 @@ import java.util.Calendar;
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.stats.StatsReport;
 
-/** The charts of the stats page. All of them use shades of the text color. */
+/** The charts of the stats page. All of them use shades of the text color, or of the accent. */
 abstract class StatsChart extends View {
 
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -30,6 +30,8 @@ abstract class StatsChart extends View {
     final int ink = MaterialColors.getColor(this, android.R.attr.textColorPrimary);
     final int muted = MaterialColors.getColor(this, R.attr.colorMuted);
     final int line = MaterialColors.getColor(this, R.attr.colorLine);
+    /** For what stands out. */
+    final int strong = Themes.hasAccent() ? MaterialColors.getColor(this, R.attr.colorHighlight) : ink;
     private final int background = MaterialColors.getColor(this, android.R.attr.colorBackground);
 
     StatsChart(Context context, AttributeSet attrs) {
@@ -103,7 +105,7 @@ abstract class StatsChart extends View {
                 clip.addRoundRect(rect, radius, radius, Path.Direction.CW);
                 canvas.save();
                 canvas.clipPath(clip);
-                paint.setColor(ink);
+                paint.setColor(strong);
                 float part = books - (float) Math.floor(books);
                 canvas.drawRect(left, bottom - height * part, left + width, bottom, paint);
                 canvas.restore();
@@ -168,7 +170,7 @@ abstract class StatsChart extends View {
                     column.reset();
                     column.addRoundRect(new RectF(center - width / 2, top, center + width / 2, base),
                             new float[] {radius, radius, radius, radius, 0, 0, 0, 0}, Path.Direction.CW);
-                    paint.setColor(i == current ? ink : shade(0.5f));
+                    paint.setColor(i == current ? strong : shade(0.5f));
                     canvas.drawPath(column, paint);
 
                     if (labelAll || values[i] == max && !labeled) {
@@ -237,7 +239,8 @@ abstract class StatsChart extends View {
         }
 
         static int getColor(StatsChart chart, int level) {
-            return chart.shade(SHADES[level]);
+            return level == 0 ? chart.shade(SHADES[0])
+                    : ColorUtils.blendARGB(chart.background, chart.strong, SHADES[level]);
         }
 
         private int getHalves(int width) {
@@ -369,16 +372,16 @@ abstract class StatsChart extends View {
         private final Path bar = new Path();
         private float part;
         private boolean track;
-        private boolean strong;
+        private boolean important;
 
         public Bar(Context context, AttributeSet attrs) {
             super(context, attrs);
         }
 
-        void setPart(float part, boolean track, boolean strong) {
+        void setPart(float part, boolean track, boolean important) {
             this.part = part;
             this.track = track;
-            this.strong = strong;
+            this.important = important;
             invalidate();
         }
 
@@ -390,7 +393,7 @@ abstract class StatsChart extends View {
         @Override
         protected void onDraw(Canvas canvas) {
             if (track) draw(canvas, 1, shade(0.12f));
-            draw(canvas, part, strong ? ink : shade(0.55f));
+            draw(canvas, part, important ? strong : shade(0.55f));
         }
 
         private void draw(Canvas canvas, float part, int color) {

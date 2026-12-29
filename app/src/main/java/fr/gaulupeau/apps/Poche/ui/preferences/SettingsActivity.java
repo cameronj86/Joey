@@ -3,6 +3,7 @@ package fr.gaulupeau.apps.Poche.ui.preferences;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlarmManager;
+import android.content.Intent;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -60,7 +61,7 @@ import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.ui.AutoDeleteDialog;
 import fr.gaulupeau.apps.Poche.ui.BaseActionBarActivity;
 import fr.gaulupeau.apps.Poche.ui.Fonts;
-import fr.gaulupeau.apps.Poche.ui.Themes;
+import fr.gaulupeau.apps.Poche.ui.ThemeActivity;
 import fr.gaulupeau.apps.Poche.utils.LoggingUtils;
 
 public class SettingsActivity extends BaseActionBarActivity implements
@@ -124,7 +125,6 @@ public class SettingsActivity extends BaseActionBarActivity implements
                 R.string.pref_key_connection_password,
                 R.string.pref_key_connection_api_clientID,
                 R.string.pref_key_connection_api_clientSecret,
-                R.string.pref_key_ui_theme,
                 R.string.pref_key_ui_titleFont,
                 R.string.pref_key_ui_bodyFont,
                 R.string.pref_key_ui_article_fontSize,
@@ -185,6 +185,7 @@ public class SettingsActivity extends BaseActionBarActivity implements
             setOnClickListener(R.string.pref_key_sync_rebuild);
             updateAutoDeleteSummary();
             setOnClickListener(R.string.pref_key_ui_disableTouch_keyCode);
+            setOnClickListener(R.string.pref_key_ui_theme);
             setOnClickListener(R.string.pref_key_ui_customFont);
             setOnClickListener(R.string.pref_key_misc_wipeDB);
             setOnClickListener(R.string.pref_key_misc_readingHistory_export);
@@ -192,23 +193,6 @@ public class SettingsActivity extends BaseActionBarActivity implements
             setOnClickListener(R.string.pref_key_misc_localQueue_dumpToFile);
             setOnClickListener(R.string.pref_key_misc_localQueue_removeFirstItem);
             setOnClickListener(R.string.pref_key_misc_logging_logcatToFile);
-
-            ListPreference themeListPreference = findPreference(
-                    getString(R.string.pref_key_ui_theme));
-            if(themeListPreference != null) {
-                Themes.Theme[] themes = Themes.Theme.values();
-                String[] themeEntries = new String[themes.length + 1];
-                String[] themeEntryValues = new String[themes.length + 1];
-                themeEntries[0] = getString(R.string.themeName_system);
-                themeEntryValues[0] = Themes.FOLLOW_SYSTEM;
-                for(int i = 0; i < themes.length; i++) {
-                    themeEntries[i + 1] = getString(themes[i].getNameId());
-                    themeEntryValues[i + 1] = themes[i].toString();
-                }
-
-                themeListPreference.setEntries(themeEntries);
-                themeListPreference.setEntryValues(themeEntryValues);
-            }
 
             initFontPreferences();
 
@@ -280,6 +264,11 @@ public class SettingsActivity extends BaseActionBarActivity implements
             Log.d(TAG, "onStart() started");
 
             resetChanges();
+
+            Preference themePreference = findPreference(getString(R.string.pref_key_ui_theme));
+            if (themePreference != null) {
+                themePreference.setSummary(ThemeActivity.getSummary(requireContext()));
+            }
 
             settings.getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
         }
@@ -481,14 +470,8 @@ public class SettingsActivity extends BaseActionBarActivity implements
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
             Log.d(TAG, "onSharedPreferenceChanged(" + key + ")");
 
-            boolean themeChanged = false;
-
             int keyResID = PreferenceKeysMap.getInstance().getPrefKeyIdByStringKey(key);
             switch(keyResID) {
-                case R.string.pref_key_ui_theme:
-                    themeChanged = true;
-                    break;
-
                 case R.string.pref_key_autoSync_enabled:
                     autoSyncChanged = true;
                     break;
@@ -538,15 +521,6 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
             // not optimal :/
             updateSummary(keyResID);
-
-            if(themeChanged) {
-                Log.d(TAG, "onSharedPreferenceChanged() theme changed");
-
-                Themes.init();
-
-                Activity activity = getActivity();
-                if(activity != null) Themes.checkTheme(activity);
-            }
         }
 
         @Override
@@ -569,6 +543,9 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
                     return true;
                 }
+                case R.string.pref_key_ui_theme:
+                    startActivity(new Intent(getActivity(), ThemeActivity.class));
+                    return true;
                 case R.string.pref_key_autoDelete_days: {
                     Activity activity = getActivity();
                     if (activity != null) AutoDeleteDialog.show(activity, this::updateAutoDeleteSummary);
@@ -881,7 +858,6 @@ public class SettingsActivity extends BaseActionBarActivity implements
 
                 case R.string.pref_key_ui_titleFont:
                 case R.string.pref_key_ui_bodyFont:
-                case R.string.pref_key_ui_theme:
                 case R.string.pref_key_autoSync_interval:
                     setListSummaryFromContent(key);
                     break;

@@ -34,7 +34,7 @@ class ReaderPanel {
     private static final int SIZE_STEP = 5;
 
     private static final String[] THEMES
-            = {Themes.FOLLOW_SYSTEM, Themes.Theme.WHITE.toString(), Themes.Theme.BLACK.toString()};
+            = {Themes.FOLLOW_SYSTEM, Themes.DAY, Themes.NIGHT};
 
     private final View view;
     private final Listener listener;
