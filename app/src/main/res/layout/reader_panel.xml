@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reader_panel"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:background="@drawable/bg_panel"
+    android:clickable="true"
+    android:elevation="12dp"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="@dimen/reader_panel_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/ReaderPanelLabel"
+                android:text="@string/reader_font"/>
+
+            <TextView
+                android:id="@+id/reader_panel_font"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="17sp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/ReaderPanelLabel"
+                android:text="@string/reader_size"/>
+
+            <SeekBar
+                android:id="@+id/reader_panel_size"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/reader_size"/>
+
+            <TextView
+                android:id="@+id/reader_panel_sizeValue"
+                android:layout_width="52dp"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="15sp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/ReaderPanelLabel"
+                android:text="@string/reader_spacing"/>
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/reader_panel_spacing"
+                style="@style/Segments"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/ReaderPanelLabel"
+                android:text="@string/reader_margins"/>
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/reader_panel_margins"
+                style="@style/Segments"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/ReaderPanelLabel"
+                android:text="@string/reader_theme"/>
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/reader_panel_theme"
+                style="@style/Segments"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</FrameLayout>

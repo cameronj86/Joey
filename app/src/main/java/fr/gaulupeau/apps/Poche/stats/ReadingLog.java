@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -83,6 +84,40 @@ public class ReadingLog {
             values.put("progress", progress);
             return values;
         }));
+    }
+
+    /** @param callback called on the main thread, not at all if the number can't be read */
+    public void getStat(ReadingStat stat, Consumer<Integer> callback) {
+        query(db -> stat.query(db, Calendar.getInstance()), callback);
+    }
+
+    /** Lets the session know how long its article is and how much of it was read before. */
+    void prepare(ReadingSession session) {
+        query(db -> {
+            int words = session.article.getWords();
+            String id = String.valueOf(session.article.getArticleId());
+            // reading it before it was last marked as unread doesn't count
+            int wordsReadBefore = ReadingStat.queryInt(db, "SELECT SUM(words_read) FROM "
+                    + ReadingLogDbHelper.TABLE_SESSION + " WHERE article_id = ? AND started_at > "
+                    + "(SELECT COALESCE(MAX(happened_at), 0) FROM " + ReadingLogDbHelper.TABLE_EVENT
+                    + " WHERE article_id = ? AND type = 'UNREAD')", id, id);
+            return new int[] {words, wordsReadBefore};
+        }, result -> session.setWords(result[0], result[1]));
+    }
+
+    private interface Query<T> {
+        T run(SQLiteDatabase db);
+    }
+
+    private <T> void query(Query<T> query, Consumer<T> callback) {
+        executor.execute(() -> {
+            try {
+                T result = query.run(dbHelper.getReadableDatabase());
+                new Handler(Looper.getMainLooper()).post(() -> callback.accept(result));
+            } catch (Exception e) {
+                Log.e(TAG, "query() failed", e);
+            }
+        });
     }
 
     /**

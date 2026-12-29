@@ -227,8 +227,8 @@
     <string name="pref_desc_ui_keepScreenOn">Don\'t let the screen turn off while reading an article</string>
     <string name="pref_categoryName_ui_screenScrolling">Screen scrolling</string>
     <string name="pref_name_ui_volumeButtonsScrolling_enabled">Go up and down using the volume buttons</string>
-    <string name="pref_name_ui_tapToScroll_enabled">Tap-to-scroll</string>
-    <string name="pref_desc_ui_tapToScroll_enabled">Go up and down by tapping the left and right screen sides</string>
+    <string name="pref_name_ui_tapToScroll_enabled">Tap zones</string>
+    <string name="pref_desc_ui_tapToScroll_enabled">Tap an article at the top for its settings, left or right in the middle to turn the page, below that for the layout, and at the very bottom for the footer</string>
     <string name="pref_name_ui_screenScrolling_percent">Percent of screen height to scroll</string>
     <string name="pref_name_ui_screenScrolling_smooth">Smooth scrolling</string>
     <string name="pref_categoryName_ui_misc">Misc</string>
@@ -238,8 +238,8 @@
     <string name="pref_desc_ui_disableTouch_keyCode">Select a button to turn on and off touch input</string>
     <string name="pref_name_ui_scrollOverBottom">Scroll past bottom to mark as read</string>
     <string name="pref_desc_ui_scrollOverBottom">Set how many times scrolling past the bottom marks an article as read</string>
-    <string name="pref_name_ui_swipeArticles">Swipe Articles</string>
-    <string name="pref_desc_ui_swipeArticles">Swipe ← or → inside an article to go to previous or next article</string>
+    <string name="pref_name_ui_swipeArticles">Swipe between articles</string>
+    <string name="pref_desc_ui_swipeArticles">Swipe left for the next article, right for the previous one</string>
     <string name="pref_name_ui_previewImage_enabled">Preview Image</string>
     <string name="pref_desc_ui_previewImage_enabled">Display the preview image before the article</string>
     <string name="pref_name_ui_annotations_enabled">Annotation support</string>
@@ -459,4 +459,63 @@
     <string name="font_systemSans">Device sans</string>
     <string name="pref_name_ui_doubleTapFavorite">Double tap to favorite</string>
     <string name="pref_desc_ui_doubleTapFavorite">In the Library. Articles open slightly faster with this off</string>
+
+    <string name="reader_progress">%1$d%% · %2$d min left</string>
+    <string name="reader_progressDone">%d%%</string>
+    <string name="reader_minutes">%d min</string>
+    <string name="reader_next">Next</string>
+    <string name="reader_previous">Previous</string>
+    <string name="reader_keepSwiping">Keep swiping to open</string>
+    <string name="reader_release">Release to open</string>
+    <string name="reader_font">Font</string>
+    <string name="reader_size">Size</string>
+    <string name="reader_spacing">Spacing</string>
+    <string name="reader_spacing_tight">Tight</string>
+    <string name="reader_spacing_normal">Normal</string>
+    <string name="reader_spacing_loose">Loose</string>
+    <string name="reader_margins">Margins</string>
+    <string name="reader_margins_narrow">Narrow</string>
+    <string name="reader_margins_normal">Normal</string>
+    <string name="reader_margins_wide">Wide</string>
+    <string name="reader_theme">Theme</string>
+    <string name="reader_theme_system">System</string>
+    <string name="reader_theme_day">Day</string>
+    <string name="reader_theme_night">Night</string>
+    <string name="stat_articlesToday">%s today</string>
+    <string name="stat_articlesThisWeek">%s this week</string>
+    <string name="stat_articlesThisYear">%s this year</string>
+    <string name="stat_minutesToday">%s min today</string>
+    <string name="stat_wordsToday">%s words today</string>
+    <string name="pref_categoryName_ui_reader">Reader</string>
+    <string name="pref_name_ui_reader_footerFirst">Footer: first stat</string>
+    <string name="pref_name_ui_reader_footerSecond">Footer: second stat</string>
+    <string name="pref_name_ui_reader_autoRead">Mark as read automatically</string>
+    <string name="pref_desc_ui_reader_autoRead">When you get to the end and have spent enough time to read at least half of the words</string>
+    <string name="pref_name_ui_reader_swipeDistance">How far to swipe</string>
+    <string-array name="pref_option_footerStat">
+        <item>Articles read today</item>
+        <item>Articles read this week</item>
+        <item>Articles read this year</item>
+        <item>Minutes read today</item>
+        <item>Words read today</item>
+        <item>None</item>
+    </string-array>
+    <string-array name="pref_option_footerStat_values" translatable="false">
+        <item>ARTICLES_TODAY</item>
+        <item>ARTICLES_THIS_WEEK</item>
+        <item>ARTICLES_THIS_YEAR</item>
+        <item>MINUTES_TODAY</item>
+        <item>WORDS_TODAY</item>
+        <item>NONE</item>
+    </string-array>
+    <string-array name="pref_option_swipeDistance">
+        <item>A third of the screen</item>
+        <item>Half of the screen</item>
+        <item>Two thirds of the screen</item>
+    </string-array>
+    <string-array name="pref_option_swipeDistance_values" translatable="false">
+        <item>33</item>
+        <item>50</item>
+        <item>67</item>
+    </string-array>
 </resources>

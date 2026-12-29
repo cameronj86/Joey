@@ -36,18 +36,28 @@ body.night {
 
 /* ratatouille.css comes later, hence the ids */
 #content {
-  max-width: 33em;
+  --side: 1.3em;
+  --pad: calc(var(--side) * var(--side-scale, 1));
+  --top: 1.2em;
+  max-width: none;
   margin: 0 auto;
-  padding: 1.2em 1.3em 1em;
-  font-size: 1.15em;
+  padding: var(--top) var(--pad) 1em;
+  font-size: 1.1em;
   line-height: 1.55;
 }
 
 @media (min-width: 600px) {
   #content {
-    padding: 2em 2em 1em;
-    font-size: 1.3em;
+    --side: 3.4em;
+    --top: 2em;
     line-height: 1.6;
+  }
+}
+
+/* a tablet on its side: such long lines would be hard to follow */
+@media (min-width: 1000px) {
+  #content {
+    max-width: 44em;
   }
 }
 
@@ -63,6 +73,9 @@ body.night {
 /* Header */
 
 #content header.mbm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   margin-bottom: 1.6em;
 }
 
@@ -118,8 +131,15 @@ body.night {
   background: var(--soft);
 }
 
-#content header.mbm img {
-  margin-top: 1.4em;
+/* the preview picture goes on top, up to the edges */
+#content header.mbm > img {
+  order: -1;
+  width: calc(100% + 2 * var(--pad));
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  margin: calc(-1 * var(--top)) calc(-1 * var(--pad)) 1.3em;
+  border-radius: 0;
+  object-fit: cover;
 }
 
 /* Text */

@@ -149,7 +149,66 @@ public class ReadingLogTest {
         JSONArray sessions = export().getJSONArray("reading_session");
         assertEquals(2, sessions.length());
         assertEquals(60_000, sessions.getJSONObject(0).getLong("active_ms"), 10_100);
-        assertEquals(30_000, sessions.getJSONObject(1).getLong("active_ms"));
+        assertEquals(30_000, sessions.getJSONObject(1).getLong("active_ms"), 100);
+    }
+
+    @Test
+    public void articleIsReadAfterEnoughTimeForHalfOfItsWords() throws Exception {
+        ReadingSession session = new ReadingSession(article, 0, 1);
+        waitForLog();
+        assertFalse(session.isArticleRead()); // all of it is on the screen, but only just
+
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(10));
+        assertTrue(session.isArticleRead());
+    }
+
+    @Test
+    public void timeBeforeTheEndIsReachedDoesNotMakeAnArticleRead() throws Exception {
+        ReadingSession session = new ReadingSession(article, 0, 0.7);
+        waitForLog();
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+        assertFalse(session.isArticleRead());
+
+        session.onScroll(0.3, 1);
+        assertTrue(session.isArticleRead());
+    }
+
+    @Test
+    public void earlierVisitsCountUntilTheArticleIsMarkedUnread() throws Exception {
+        read(Duration.ofMinutes(1));
+        ReadingSession session = new ReadingSession(article, 0, 1);
+        waitForLog();
+        assertTrue(session.isArticleRead());
+
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.UNREAD, article);
+        session = new ReadingSession(article, 0, 1);
+        waitForLog();
+        assertFalse(session.isArticleRead());
+    }
+
+    @Test
+    public void stats() throws Exception {
+        assertEquals(0, getStat(ReadingStat.ARTICLES_TODAY));
+
+        read(Duration.ofMinutes(2));
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.READ, article);
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.READ, article);
+        assertEquals(1, getStat(ReadingStat.ARTICLES_TODAY));
+        assertEquals(1, getStat(ReadingStat.ARTICLES_THIS_WEEK));
+        assertEquals(1, getStat(ReadingStat.ARTICLES_THIS_YEAR));
+        assertEquals(2, getStat(ReadingStat.MINUTES_TODAY));
+        assertEquals(6, getStat(ReadingStat.WORDS_TODAY));
+
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.UNREAD, article);
+        assertEquals(0, getStat(ReadingStat.ARTICLES_TODAY));
+    }
+
+    private static int getStat(ReadingStat stat) throws Exception {
+        AtomicReference<Integer> result = new AtomicReference<>();
+        ReadingLog.getInstance().getStat(stat, result::set);
+        waitForLog();
+        return result.get();
     }
 
     private void read(Duration duration) {

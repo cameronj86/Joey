@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="@string/pref_key_main"
     android:title="@string/nav_other_settings"
     android:persistent="false">
@@ -138,17 +139,56 @@
                 android:defaultValue="false"/>
         </PreferenceCategory>
         <PreferenceCategory
+            android:key="@string/pref_key_ui_reader_category"
+            android:title="@string/pref_categoryName_ui_reader"
+            android:persistent="false">
+            <CheckBoxPreference
+                android:key="@string/pref_key_ui_tapToScroll_enabled"
+                android:title="@string/pref_name_ui_tapToScroll_enabled"
+                android:summary="@string/pref_desc_ui_tapToScroll_enabled"
+                android:defaultValue="true"/>
+            <CheckBoxPreference
+                android:key="@string/pref_key_ui_swipeArticles"
+                android:title="@string/pref_name_ui_swipeArticles"
+                android:summary="@string/pref_desc_ui_swipeArticles"
+                android:defaultValue="true"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_reader_swipeDistance"
+                android:title="@string/pref_name_ui_reader_swipeDistance"
+                android:dialogTitle="@string/pref_name_ui_reader_swipeDistance"
+                android:entries="@array/pref_option_swipeDistance"
+                android:entryValues="@array/pref_option_swipeDistance_values"
+                android:defaultValue="50"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_reader_footerFirst"
+                android:title="@string/pref_name_ui_reader_footerFirst"
+                android:dialogTitle="@string/pref_name_ui_reader_footerFirst"
+                android:entries="@array/pref_option_footerStat"
+                android:entryValues="@array/pref_option_footerStat_values"
+                android:defaultValue="ARTICLES_TODAY"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_reader_footerSecond"
+                android:title="@string/pref_name_ui_reader_footerSecond"
+                android:dialogTitle="@string/pref_name_ui_reader_footerSecond"
+                android:entries="@array/pref_option_footerStat"
+                android:entryValues="@array/pref_option_footerStat_values"
+                android:defaultValue="ARTICLES_THIS_YEAR"
+                app:useSimpleSummaryProvider="true"/>
+            <CheckBoxPreference
+                android:key="@string/pref_key_ui_reader_autoRead"
+                android:title="@string/pref_name_ui_reader_autoRead"
+                android:summary="@string/pref_desc_ui_reader_autoRead"
+                android:defaultValue="true"/>
+        </PreferenceCategory>
+        <PreferenceCategory
             android:key="@string/pref_key_ui_screenScrolling"
             android:title="@string/pref_categoryName_ui_screenScrolling"
             android:persistent="false">
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_volumeButtonsScrolling_enabled"
                 android:title="@string/pref_name_ui_volumeButtonsScrolling_enabled"
-                android:defaultValue="false"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_ui_tapToScroll_enabled"
-                android:title="@string/pref_name_ui_tapToScroll_enabled"
-                android:summary="@string/pref_desc_ui_tapToScroll_enabled"
                 android:defaultValue="false"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.FloatEditTextPreference
                 android:key="@string/pref_key_ui_screenScrolling_percent"
@@ -190,11 +230,6 @@
                 android:summary="@string/pref_desc_ui_scrollOverBottom"
                 android:inputType="number"
                 android:defaultValue="3"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_ui_swipeArticles"
-                android:title="@string/pref_name_ui_swipeArticles"
-                android:summary="@string/pref_desc_ui_swipeArticles"
-                android:defaultValue="false"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_previewImage_enabled"
                 android:title="@string/pref_name_ui_previewImage_enabled"

@@ -9,4 +9,8 @@
     <dimen name="library_controls_max_width">600dp</dimen>
     <integer name="library_excerpt_lines">2</integer>
     <integer name="library_columns">1</integer>
+    <dimen name="reader_footer_height">36dp</dimen>
+    <dimen name="reader_panel_width">-1px</dimen> <!-- match_parent -->
+    <dimen name="reader_preview_image">240dp</dimen>
+    <dimen name="reader_preview_title">32sp</dimen>
 </resources>

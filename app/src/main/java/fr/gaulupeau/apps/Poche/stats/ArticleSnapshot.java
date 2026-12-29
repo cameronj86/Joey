@@ -46,6 +46,10 @@ final class ArticleSnapshot {
         return words;
     }
 
+    Integer getArticleId() {
+        return values.getAsInteger("article_id");
+    }
+
     ContentValues toValues() {
         ContentValues result = new ContentValues(values);
         result.put("words", getWords());

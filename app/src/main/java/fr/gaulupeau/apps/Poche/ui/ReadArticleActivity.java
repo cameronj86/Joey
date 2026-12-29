@@ -4,10 +4,10 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.ActionMode;
-import android.view.GestureDetector;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -66,6 +66,7 @@ import fr.gaulupeau.apps.Poche.tts.JsTtsController;
 import fr.gaulupeau.apps.Poche.tts.TtsFragment;
 import fr.gaulupeau.apps.Poche.tts.TtsHost;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -81,6 +82,9 @@ public class ReadArticleActivity extends AppCompatActivity {
     public static final String EXTRA_ID = "ReadArticleActivity.id";
     public static final String EXTRA_LIST_ARCHIVED = "ReadArticleActivity.archived";
     public static final String EXTRA_LIST_FAVORITES = "ReadArticleActivity.favorites";
+    private static final String EXTRA_SWIPED = "ReadArticleActivity.swiped";
+
+    private static final String STATE_POSITION = "position";
 
     private static final String TAG = ReadArticleActivity.class.getSimpleName();
 
@@ -127,14 +131,12 @@ public class ReadArticleActivity extends AppCompatActivity {
     private boolean fullscreenArticleView;
     private int fontSize;
     private boolean volumeButtonsScrolling;
-    private boolean tapToScroll;
     private boolean disableTouchOptionEnabled;
     private boolean disableTouch;
     private int disableTouchKeyCode;
     private float screenScrollingPercent;
     private boolean smoothScrolling;
     private int scrolledOverBottom;
-    private boolean swipeArticles;
     private boolean annotationsEnabled;
     private boolean onyxWorkaroundEnabled;
 
@@ -166,6 +168,11 @@ public class ReadArticleActivity extends AppCompatActivity {
     private boolean loadingFinished;
 
     private ReadingSession readingSession;
+
+    private ReaderControls readerControls;
+    private boolean markedAsReadAutomatically;
+    private int pageTarget;
+    private long pageTurnedAt;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -231,16 +238,18 @@ public class ReadArticleActivity extends AppCompatActivity {
             return;
         }
 
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_POSITION)) {
+            articleProgress = savedInstanceState.getDouble(STATE_POSITION);
+        }
+
         fontSize = settings.getArticleFontSize();
         volumeButtonsScrolling = settings.isVolumeButtonsScrollingEnabled();
-        tapToScroll = settings.isTapToScrollEnabled();
         disableTouchOptionEnabled = settings.isDisableTouchEnabled();
         disableTouch = settings.isDisableTouchLastState();
         disableTouchKeyCode = settings.getDisableTouchKeyCode();
         screenScrollingPercent = settings.getScreenScrollingPercent();
         smoothScrolling = settings.isScreenScrollingSmooth();
         scrolledOverBottom = settings.getScrolledOverBottom();
-        swipeArticles = settings.getSwipeArticles();
         annotationsEnabled = settings.isAnnotationsEnabled();
         onyxWorkaroundEnabled = settings.isOnyxWorkaroundEnabled();
 
@@ -256,6 +265,9 @@ public class ReadArticleActivity extends AppCompatActivity {
         bottomTools = findViewById(R.id.bottomTools);
         hrBar = findViewById(R.id.view1);
 
+        readerControls = new ReaderControls(this, savedInstanceState,
+                savedInstanceState == null && intent.getBooleanExtra(EXTRA_SWIPED, false));
+
         initButtons();
 
         initWebView();
@@ -266,6 +278,7 @@ public class ReadArticleActivity extends AppCompatActivity {
                         readingSession.onScroll(getArticleFraction(y),
                                 getArticleFraction(y + v.getHeight()));
                     }
+                    readerControls.onScroll();
                 });
 
         loadArticleToWebView();
@@ -288,6 +301,7 @@ public class ReadArticleActivity extends AppCompatActivity {
 
         finish();
         startActivity(intent);
+        if (intent.getBooleanExtra(EXTRA_SWIPED, false)) overridePendingTransition(0, 0);
     }
 
     @Override
@@ -302,6 +316,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         }
 
         startReadingSession();
+        readerControls.onResume();
     }
 
     @Override
@@ -311,6 +326,15 @@ public class ReadArticleActivity extends AppCompatActivity {
         isResumed = false;
 
         finishReadingSession();
+        if (readerControls != null) readerControls.onPause();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        if (loadingFinished) outState.putDouble(STATE_POSITION, getReadingPosition());
+        if (readerControls != null) readerControls.saveState(outState);
     }
 
     @Override
@@ -318,7 +342,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         if (loadingFinished && article != null) {
             cancelPositionRestoration();
 
-            OperationsHelper.setArticleProgress(this, article.getArticleId(), getReadingPosition());
+            saveReadingPosition();
         }
 
         super.onStop();
@@ -343,6 +367,12 @@ public class ReadArticleActivity extends AppCompatActivity {
         if (article != null) articleActionsHelper.initMenu(menu, article);
 
         menu.findItem(R.id.menuTTS).setChecked(ttsFragment != null);
+
+        if (readerControls != null && readerControls.hasZones()) {
+            // the layout panel has it
+            menu.findItem(R.id.menuIncreaseFontSize).setVisible(false);
+            menu.findItem(R.id.menuDecreaseFontSize).setVisible(false);
+        }
 
         return true;
     }
@@ -463,6 +493,15 @@ public class ReadArticleActivity extends AppCompatActivity {
         // refresh menu content
         mode.invalidate();
         super.onActionModeStarted(mode);
+
+        readerControls.onSelecting(true);
+    }
+
+    @Override
+    public void onActionModeFinished(ActionMode mode) {
+        super.onActionModeFinished(mode);
+
+        readerControls.onSelecting(false);
     }
 
     private void createTagFromSelection(String selection) {
@@ -534,6 +573,8 @@ public class ReadArticleActivity extends AppCompatActivity {
             updateMarkAsReadButton();
 
             invalidateOptionsMenu();
+
+            readerControls.loadStat();
         }
 
         if (updateTitle) {
@@ -655,6 +696,8 @@ public class ReadArticleActivity extends AppCompatActivity {
 
         findViewById(R.id.btnGoPrevious).setVisibility(previousArticleID == null ? View.GONE : View.VISIBLE);
         findViewById(R.id.btnGoNext).setVisibility(nextArticleID == null ? View.GONE : View.VISIBLE);
+
+        readerControls.onAdjacentArticlesChanged();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -750,78 +793,6 @@ public class ReadArticleActivity extends AppCompatActivity {
         });
 
         if (fontSize != 100) setFontSize(fontSize);
-
-        GestureDetector.SimpleOnGestureListener gestureListener
-                = new GestureDetector.SimpleOnGestureListener() {
-            @Override
-            public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                // note: e1 - previous event, e2 - current event
-                // velocity* - velocity in pixels per second
-
-                if (!swipeArticles) return false;
-
-                if (e1 == null || e2 == null) return false;
-                if (e1.getPointerCount() > 1 || e2.getPointerCount() > 1) return false;
-
-//                if (Math.abs(e1.getY() - e2.getY()) > 150) {
-//                    Log.d("FLING", "not a horizontal fling (distance)");
-//                    return false; // not a horizontal move (distance)
-//                }
-
-                if (Math.abs(velocityX) < 80) {
-                    Log.v("FLING", "too slow");
-                    return false; // too slow
-                }
-
-                if (Math.abs(velocityX / velocityY) < 3) {
-                    Log.v("FLING", "not a horizontal fling");
-                    return false; // not a horizontal fling
-                }
-
-                float diff = e1.getX() - e2.getX();
-
-                if (Math.abs(diff) < 80) { // configurable
-                    Log.v("FLING", "too small distance");
-                    return false; // too small distance
-                }
-
-                if (diff > 0) { // right-to-left: next
-                    Log.v("FLING", "right-to-left: next");
-                    openNextArticle();
-                } else { // left-to-right: prev
-                    Log.v("FLING", "left-to-right: prev");
-                    openPreviousArticle();
-                }
-                return true;
-            }
-
-            @Override
-            public boolean onSingleTapConfirmed(MotionEvent e) {
-                if (!tapToScroll) return false;
-
-                if (e.getPointerCount() > 1) return false;
-
-                int viewHeight = scrollView.getHeight();
-                float y = e.getY() - scrollView.getScrollY();
-
-                if (y > viewHeight * 0.25 && y < viewHeight * 0.75) {
-                    int viewWidth = scrollView.getWidth();
-                    float x = e.getX();
-
-                    if (x < viewWidth * 0.3) { // left part
-                        scroll(true, screenScrollingPercent, smoothScrolling, false);
-                    } else if (x > viewWidth * 0.7) { // right part
-                        scroll(false, screenScrollingPercent, smoothScrolling, false);
-                    }
-                }
-
-                return false;
-            }
-        };
-
-        final GestureDetector gestureDetector = new GestureDetector(this, gestureListener);
-
-        webViewContent.setOnTouchListener((v, event) -> gestureDetector.onTouchEvent(event));
     }
 
     private void initTtsController() {
@@ -954,7 +925,7 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private String getExtraHead() {
-        String extra = Fonts.getHtmlStyle(this);
+        String extra = ReaderStyle.getHtml(this);
 
         if (annotationsEnabled) {
             extra += "\n" +
@@ -1086,14 +1057,18 @@ public class ReadArticleActivity extends AppCompatActivity {
         loadingFinished = true;
 
         loadingPlaceholder.setVisibility(View.GONE);
-        bottomTools.setVisibility(View.VISIBLE);
-        hrBar.setVisibility(View.VISIBLE);
+        if (!readerControls.hasZones()) {
+            bottomTools.setVisibility(View.VISIBLE);
+            hrBar.setVisibility(View.VISIBLE);
+        }
 
         // should there be a pause between visibility change and position restoration?
 
         restoreReadingPosition();
 
         startReadingSession();
+
+        readerControls.onLoaded();
 
         ttsOnDocumentLoadingFinished();
     }
@@ -1179,9 +1154,25 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private void markAsReadAndClose() {
-        articleActionsHelper.archive(this, article, !article.getArchive());
+        setRead(!article.getArchive());
 
         finish();
+    }
+
+    void setRead(boolean read) {
+        // the reading history also keeps where the article was marked as read
+        if (read && loadingFinished) saveReadingPosition();
+
+        articleActionsHelper.archive(this, article, read);
+    }
+
+    /** Does it once per visit, so undoing it is final. */
+    boolean markAsReadAutomatically() {
+        if (markedAsReadAutomatically || article.getArchive()) return false;
+
+        markedAsReadAutomatically = true;
+        setRead(true);
+        return true;
     }
 
     private void shareArticle(String articleUrl) {
@@ -1210,7 +1201,51 @@ public class ReadArticleActivity extends AppCompatActivity {
         restorePositionAfterUpdate();
     }
 
+    void applyFontSize(int size) {
+        fontSize = size;
+        setFontSize(size);
+        settings.setArticleFontSize(size);
+    }
+
+    void rememberPosition() {
+        articleProgress = getReadingPosition();
+    }
+
+    private void saveReadingPosition() {
+        OperationsHelper.setArticleProgress(this, article.getArticleId(), getReadingPosition());
+    }
+
+    Article getArticle() {
+        return article;
+    }
+
+    /** @return the next or the previous article, or null */
+    Article getAdjacent(boolean next) {
+        Long id = next ? nextArticleID : previousArticleID;
+        return id == null ? null : getArticle(id);
+    }
+
+    boolean isLoaded() {
+        return loadingFinished;
+    }
+
+    ReadingSession getReadingSession() {
+        return readingSession;
+    }
+
+    void openAfterSwipe(boolean next) {
+        Long id = next ? nextArticleID : previousArticleID;
+        if (id == null) return;
+
+        openArticle(id, true);
+        overridePendingTransition(0, 0);
+    }
+
     private void openArticle(Long id) {
+        openArticle(id, false);
+    }
+
+    private void openArticle(Long id, boolean swiped) {
         if (ttsFragment != null) {
             ttsFragment.onOpenNewArticle();
         }
@@ -1218,6 +1253,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         Intent intent = new Intent(this, ReadArticleActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(ReadArticleActivity.EXTRA_ID, id);
+        intent.putExtra(EXTRA_SWIPED, swiped);
         if (contextFavorites != null) intent.putExtra(EXTRA_LIST_FAVORITES, contextFavorites);
         if (contextArchived != null) intent.putExtra(EXTRA_LIST_ARCHIVED, contextArchived);
 
@@ -1244,11 +1280,21 @@ public class ReadArticleActivity extends AppCompatActivity {
         return false;
     }
 
+    void turnPage(boolean up) {
+        scroll(up, screenScrollingPercent, smoothScrolling, false);
+    }
+
+    /** @return whether the page is still moving after {@link #scroll} */
+    boolean isPaging() {
+        return SystemClock.uptimeMillis() - pageTurnedAt < 400;
+    }
+
     private void scroll(boolean up, float percent, boolean smooth, boolean keyUsed) {
         if (scrollView == null) return;
 
         int viewHeight = scrollView.getHeight();
-        int yOffset = scrollView.getScrollY();
+        // turning pages quickly shouldn't lose a part of the page that is still moving
+        int yOffset = isPaging() ? pageTarget : scrollView.getScrollY();
 
         int newYOffset = yOffset;
         int step = (int) (viewHeight * percent / 100);
@@ -1257,6 +1303,10 @@ public class ReadArticleActivity extends AppCompatActivity {
         } else {
             newYOffset += step;
         }
+
+        pageTarget = Math.max(0, Math.min(newYOffset,
+                scrollView.getChildAt(0).getHeight() - viewHeight));
+        pageTurnedAt = SystemClock.uptimeMillis();
 
         if (newYOffset != yOffset) {
             if (smooth) {
@@ -1319,7 +1369,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         return position;
     }
 
-    private void restoreReadingPosition() {
+    void restoreReadingPosition() {
         Log.d(TAG, "restoreReadingPosition() articleProgress: " + articleProgress);
 
         if (articleProgress != null) {

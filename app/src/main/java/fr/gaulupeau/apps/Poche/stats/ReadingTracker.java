@@ -59,10 +59,17 @@ final class ReadingTracker {
     }
 
     int getWordsRead(int articleWords) {
+        return getWordsRead(articleWords, lastTime);
+    }
+
+    /** Includes the time since the last scroll. */
+    int getWordsRead(int articleWords, long now) {
         double wordsPerSlice = articleWords / (double) SLICES;
+        long elapsed = getElapsed(now);
 
         double words = 0;
-        for (double ms : sliceMs) {
+        for (int i = 0; i < SLICES; i++) {
+            double ms = sliceMs[i] + elapsed * getShareOfScreen(i);
             words += Math.min(wordsPerSlice, ms * MAX_WORDS_PER_MINUTE / 60_000);
         }
         return (int) Math.round(words);
@@ -74,19 +81,26 @@ final class ReadingTracker {
     }
 
     private void creditTime(long now) {
-        long elapsed = Math.min(Math.max(now - lastTime, 0), IDLE_LIMIT_MS);
+        long elapsed = getElapsed(now);
         lastTime = now;
         activeMs += elapsed;
 
-        double visible = bottom - top;
-        if (visible <= 0) return;
-
-        for (int i = (int) (top * SLICES); i < SLICES; i++) {
-            double overlap = Math.min(bottom, (i + 1.) / SLICES) - Math.max(top, i / (double) SLICES);
-            if (overlap <= 0) break;
-
-            sliceMs[i] += elapsed * overlap / visible;
+        for (int i = 0; i < SLICES; i++) {
+            sliceMs[i] += elapsed * getShareOfScreen(i);
         }
+    }
+
+    private long getElapsed(long now) {
+        return Math.min(Math.max(now - lastTime, 0), IDLE_LIMIT_MS);
+    }
+
+    private double getShareOfScreen(int slice) {
+        double visible = bottom - top;
+        if (visible <= 0) return 0;
+
+        double overlap = Math.min(bottom, (slice + 1.) / SLICES)
+                - Math.max(top, slice / (double) SLICES);
+        return Math.max(0, overlap) / visible;
     }
 
     private static double clamp(double value) {

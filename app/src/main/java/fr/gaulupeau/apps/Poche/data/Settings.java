@@ -23,7 +23,9 @@ import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.service.WallabagJobService;
 import fr.gaulupeau.apps.Poche.ui.HttpSchemeHandlerActivity;
 import fr.gaulupeau.apps.Poche.ui.Sortable;
+import fr.gaulupeau.apps.Poche.stats.ReadingStat;
 import fr.gaulupeau.apps.Poche.ui.Fonts;
+import fr.gaulupeau.apps.Poche.ui.ReaderStyle;
 import fr.gaulupeau.apps.Poche.ui.Themes;
 import fr.gaulupeau.apps.Poche.ui.preferences.ConnectionWizardActivity;
 
@@ -79,6 +81,7 @@ public class Settings {
         int prefVersion = getInt(R.string.pref_key_internal_preferencesVersion, -1);
 
         initNewLook(prefVersion);
+        initNewReader();
 
         if(prefVersion == PREFERENCES_VERSION) { // preferences are up to date
             return;
@@ -132,6 +135,16 @@ public class Settings {
                     context.getString(R.string.pref_key_ui_article_textAlignment_justify), false);
         }
         prefEditor.apply();
+    }
+
+    /** Tap zones and swiping used to be off by default. */
+    private void initNewReader() {
+        if (contains(R.string.pref_key_internal_newReader)) return;
+
+        pref.edit().putBoolean(context.getString(R.string.pref_key_internal_newReader), true)
+                .putBoolean(context.getString(R.string.pref_key_ui_tapToScroll_enabled), true)
+                .putBoolean(context.getString(R.string.pref_key_ui_swipeArticles), true)
+                .apply();
     }
 
     public SharedPreferences getSharedPreferences() {
@@ -406,7 +419,7 @@ public class Settings {
     }
 
     public boolean getSwipeArticles() {
-        return getBoolean(R.string.pref_key_ui_swipeArticles, false);
+        return getBoolean(R.string.pref_key_ui_swipeArticles, true);
     }
 
     public void setSwipeArticles(boolean swipeArticles) {
@@ -455,19 +468,82 @@ public class Settings {
     }
 
     public Fonts.Font getTitleFont() {
-        return getFont(R.string.pref_key_ui_titleFont, Fonts.Font.CASLON);
+        return getEnum(R.string.pref_key_ui_titleFont, Fonts.Font.class, Fonts.Font.CASLON);
     }
 
     public Fonts.Font getBodyFont() {
-        return getFont(R.string.pref_key_ui_bodyFont, Fonts.Font.SOURCE_SERIF);
+        return getEnum(R.string.pref_key_ui_bodyFont, Fonts.Font.class, Fonts.Font.SOURCE_SERIF);
     }
 
-    private Fonts.Font getFont(int keyResourceID, Fonts.Font defaultFont) {
+    public void setBodyFont(Fonts.Font font) {
+        setString(R.string.pref_key_ui_bodyFont, font.toString());
+    }
+
+    public ReaderStyle.Spacing getLineSpacing() {
+        return getEnum(R.string.pref_key_ui_reader_spacing, ReaderStyle.Spacing.class, ReaderStyle.Spacing.NORMAL);
+    }
+
+    public void setLineSpacing(ReaderStyle.Spacing value) {
+        setString(R.string.pref_key_ui_reader_spacing, value.toString());
+    }
+
+    public ReaderStyle.Margins getMargins() {
+        return getEnum(R.string.pref_key_ui_reader_margins, ReaderStyle.Margins.class, ReaderStyle.Margins.NORMAL);
+    }
+
+    public void setMargins(ReaderStyle.Margins value) {
+        setString(R.string.pref_key_ui_reader_margins, value.toString());
+    }
+
+    private <T extends Enum<T>> T getEnum(int keyResourceID, Class<T> type, T defaultValue) {
         try {
-            return Fonts.Font.valueOf(getString(keyResourceID, ""));
+            return Enum.valueOf(type, getString(keyResourceID, ""));
         } catch(IllegalArgumentException e) {
-            return defaultFont;
+            return defaultValue;
         }
+    }
+
+    /** @return the stat to show in the footer, or null for none */
+    public ReadingStat getFooterStat(boolean first) {
+        String key = context.getString(first
+                ? R.string.pref_key_ui_reader_footerFirst : R.string.pref_key_ui_reader_footerSecond);
+        String name = getString(key, (first
+                ? ReadingStat.ARTICLES_TODAY : ReadingStat.ARTICLES_THIS_YEAR).toString());
+        try {
+            return ReadingStat.valueOf(name);
+        } catch(IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** What the footer shows: 0 the first stat, 1 the second one, 2 the footer is hidden. */
+    public int getFooterState() {
+        return getInt(R.string.pref_key_ui_reader_footerState, 0);
+    }
+
+    public void setFooterState(int state) {
+        setInt(R.string.pref_key_ui_reader_footerState, state);
+    }
+
+    public boolean isAutoReadEnabled() {
+        return getBoolean(R.string.pref_key_ui_reader_autoRead, true);
+    }
+
+    /** @return the part of the screen a swipe has to cover to open another article */
+    public float getSwipeDistance() {
+        try {
+            return Integer.parseInt(getString(R.string.pref_key_ui_reader_swipeDistance, "50")) / 100f;
+        } catch(NumberFormatException e) {
+            return 0.5f;
+        }
+    }
+
+    public String getThemeName() {
+        return getString(R.string.pref_key_ui_theme);
+    }
+
+    public void setThemeName(String name) {
+        setString(R.string.pref_key_ui_theme, name);
     }
 
     public String getCustomFontName() {
@@ -568,7 +644,7 @@ public class Settings {
     }
 
     public boolean isTapToScrollEnabled() {
-        return getBoolean(R.string.pref_key_ui_tapToScroll_enabled, false);
+        return getBoolean(R.string.pref_key_ui_tapToScroll_enabled, true);
     }
 
     public void setTapToScrollEnabled(boolean value) {

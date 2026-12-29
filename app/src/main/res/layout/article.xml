@@ -23,90 +23,107 @@
             app:popupTheme="?attr/popupOverlayTheme"
             app:layout_scrollFlags="scroll|enterAlways|snap|enterAlwaysCollapsed" />
 
+        <View
+            android:id="@+id/app_bar_line"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorLine"
+            android:visibility="gone"/>
+
     </com.google.android.material.appbar.AppBarLayout>
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
+    <fr.gaulupeau.apps.Poche.ui.ReaderFrame
+        android:id="@+id/reader_frame"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:ignore="UselessParent">
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            tools:ignore="WebViewLayout">
-
-            <WebView
-                android:id="@+id/webViewContent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+            android:layout_height="match_parent"
+            tools:ignore="UselessParent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingLeft="15dp"
-                android:paddingRight="15dp">
+                tools:ignore="WebViewLayout">
 
-                <View
-                    android:id="@+id/view1"
+                <WebView
+                    android:id="@+id/webViewContent"
                     android:layout_width="match_parent"
-                    android:layout_height="1dip"
-                    android:layout_marginBottom="5dp"
-                    android:layout_marginTop="5dp"
-                    android:background="#000000"
-                    android:visibility="gone"/>
+                    android:layout_height="wrap_content"/>
 
-                <TextView
-                    android:id="@+id/tv_loading_article"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:textAppearance="?android:attr/textAppearanceLarge"
-                    android:text="@string/loading_article_text"/>
+                <include layout="@layout/reader_next"/>
 
                 <LinearLayout
-                    android:id="@+id/bottomTools"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
-                    <ImageButton
-                        android:id="@+id/btnGoPrevious"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/menuPrevious"
-                        android:src="@drawable/ic_action_previous_item"
-                        android:layout_weight="1"/>
-                    <Button
-                        android:id="@+id/btnMarkRead"
+                    android:orientation="vertical"
+                    android:paddingLeft="15dp"
+                    android:paddingRight="15dp">
+
+                    <View
+                        android:id="@+id/view1"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:text="@string/btnMarkRead"
-                        android:layout_weight="6"/>
-                    <Button
-                        android:id="@+id/btnMarkUnread"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:text="@string/btnMarkUnread"
-                        android:layout_weight="6"
+                        android:layout_height="1dip"
+                        android:layout_marginBottom="5dp"
+                        android:layout_marginTop="5dp"
+                        android:background="#000000"
                         android:visibility="gone"/>
-                    <ImageButton
-                        android:id="@+id/btnGoNext"
+
+                    <TextView
+                        android:id="@+id/tv_loading_article"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/menuNext"
-                        android:src="@drawable/ic_action_next_item"
-                        android:layout_weight="1"/>
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:textAppearance="?android:attr/textAppearanceLarge"
+                        android:text="@string/loading_article_text"/>
+
+                    <LinearLayout
+                        android:id="@+id/bottomTools"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+                        <ImageButton
+                            android:id="@+id/btnGoPrevious"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/menuPrevious"
+                            android:src="@drawable/ic_action_previous_item"
+                            android:layout_weight="1"/>
+                        <Button
+                            android:id="@+id/btnMarkRead"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:text="@string/btnMarkRead"
+                            android:layout_weight="6"/>
+                        <Button
+                            android:id="@+id/btnMarkUnread"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:text="@string/btnMarkUnread"
+                            android:layout_weight="6"
+                            android:visibility="gone"/>
+                        <ImageButton
+                            android:id="@+id/btnGoNext"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/menuNext"
+                            android:src="@drawable/ic_action_next_item"
+                            android:layout_weight="1"/>
+                    </LinearLayout>
+
                 </LinearLayout>
 
             </LinearLayout>
 
-        </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </fr.gaulupeau.apps.Poche.ui.ReaderFrame>
 
-    </androidx.core.widget.NestedScrollView>
+    <include layout="@layout/reader_footer"/>
 
     <FrameLayout
         android:id="@+id/tts_container"
@@ -115,5 +132,9 @@
         android:layout_gravity="bottom"
         android:background="?android:attr/windowBackground"
         android:elevation="8dp"/>
+
+    <include layout="@layout/reader_panel"/>
+
+    <include layout="@layout/reader_preview"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -120,12 +120,12 @@ public class Fonts {
                 ? Typeface.SANS_SERIF : Typeface.SERIF, Typeface.BOLD);
     }
 
-    /** The style element that puts the chosen fonts into the article page. */
-    public static String getHtmlStyle(Context context) {
+    /** The CSS that puts the chosen fonts into the article page. */
+    static String getCss(Context context) {
         Font title = App.getSettings().getTitleFont();
         Font text = App.getSettings().getBodyFont();
 
-        StringBuilder sb = new StringBuilder("\n\t\t<style>");
+        StringBuilder sb = new StringBuilder();
         if (title.titleFile != null) {
             appendFontFace(sb, "Title Font", "100 900", "normal", getAssetUrl(title.titleFile));
         }
@@ -143,8 +143,7 @@ public class Fonts {
             }
         }
         sb.append("body {font-family: 'Text Font', ").append(getFallback(text)).append(";}")
-                .append("header.mbm h1 {font-family: 'Title Font', ").append(getFallback(title)).append(";}")
-                .append("</style>");
+                .append("header.mbm h1 {font-family: 'Title Font', ").append(getFallback(title)).append(";}");
 
         return sb.toString();
     }
