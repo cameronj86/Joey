@@ -1,0 +1,53 @@
+package fr.gaulupeau.apps.Poche.data;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+
+import fr.gaulupeau.apps.InThePoche.R;
+import fr.gaulupeau.apps.Poche.App;
+import fr.gaulupeau.apps.Poche.ui.Themes;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+@ConscryptMode(ConscryptMode.Mode.OFF)
+public class SettingsTest {
+
+    private final Settings settings = App.getSettings();
+
+    @After
+    public void tearDown() {
+        settings.setString(R.string.pref_key_ui_theme, Themes.FOLLOW_SYSTEM);
+    }
+
+    @Test
+    public void oldDefaultThemeIsReplacedOnce() {
+        settings.setTheme(Themes.Theme.LIGHT);
+        settings.setArticleTextAlignmentJustify(true);
+        settings.remove(App.getInstance().getString(R.string.pref_key_internal_newLook));
+
+        settings.initPreferences();
+        assertEquals(Themes.Theme.WHITE, settings.getTheme());
+        assertFalse(settings.isArticleTextAlignmentJustify());
+
+        settings.setTheme(Themes.Theme.LIGHT);
+        settings.initPreferences();
+        assertEquals(Themes.Theme.LIGHT, settings.getTheme());
+    }
+
+    @Test
+    public void chosenThemeIsKept() {
+        settings.setTheme(Themes.Theme.SOLARIZED);
+        settings.remove(App.getInstance().getString(R.string.pref_key_internal_newLook));
+
+        settings.initPreferences();
+        assertEquals(Themes.Theme.SOLARIZED, settings.getTheme());
+    }
+
+}

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="StartTheme" parent="LightTheme.NoActionBar">
+        <item name="android:windowBackground">@color/start_background</item>
+    </style>
+
+    <style name="WhiteTheme" parent="LightTheme">
+        <item name="colorPrimary">#ffffff</item>
+        <item name="colorPrimaryDark">#ffffff</item>
+        <item name="colorAccent">@color/white_ink</item>
+        <item name="colorControlNormal">@color/white_ink</item>
+        <item name="android:colorBackground">#ffffff</item>
+        <item name="colorBackgroundFloating">#ffffff</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:textColorPrimary">@color/white_ink</item>
+        <item name="android:textColorSecondary">@color/white_muted</item>
+        <item name="fontFamily">@font/libre_franklin</item>
+        <item name="android:fontFamily" tools:targetApi="26">@font/libre_franklin</item>
+        <item name="appBarLayoutStyle">@style/FlatAppBar</item>
+        <item name="navigationViewStyle">@style/PlainNavigationView</item>
+        <item name="actionBarTheme">@style/WhiteTheme.AppBarOverlay</item>
+        <item name="actionBarPopupTheme">@style/WhiteTheme.PopupOverlay</item>
+        <item name="actionBarStyle">@style/FlatActionBar.Light</item>
+        <item name="appBarOverlayTheme">@style/WhiteTheme.AppBarOverlay</item>
+        <item name="popupOverlayTheme">@style/WhiteTheme.PopupOverlay</item>
+        <item name="colorMuted">@color/white_muted</item>
+        <item name="colorLine">@color/white_line</item>
+        <item name="colorCard">@color/white_card</item>
+        <item name="colorSelected">#ffffff</item>
+        <item name="colorTile">@color/white_tile</item>
+        <item name="colorHighlight">@color/white_highlight</item>
+        <item name="colorOnHighlight">#ffffff</item>
+        <item name="icon_favorite">@drawable/ic_star_border_black_24dp</item>
+        <item name="icon_favorite_undo">@drawable/ic_star_black_24dp</item>
+        <item name="icon_read">@drawable/ic_done_black_24dp</item>
+        <item name="icon_read_undo">@drawable/ic_undo_black_24dp</item>
+        <item name="icon_search">@drawable/ic_line_search</item>
+        <item name="icon_sort">@drawable/ic_line_tune</item>
+    </style>
+    <style name="WhiteTheme.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+    <style name="WhiteTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.ActionBar"/>
+    <style name="WhiteTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light">
+        <item name="android:colorBackground">#ffffff</item>
+    </style>
+
+    <style name="BlackTheme" parent="DarkTheme">
+        <item name="colorPrimary">#000000</item>
+        <item name="colorPrimaryDark">#000000</item>
+        <item name="colorAccent">@color/black_ink</item>
+        <item name="colorControlNormal">@color/black_ink</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorBackgroundFloating">@color/black_floating</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:textColorPrimary">@color/black_ink</item>
+        <item name="android:textColorSecondary">@color/black_muted</item>
+        <item name="fontFamily">@font/libre_franklin</item>
+        <item name="android:fontFamily" tools:targetApi="26">@font/libre_franklin</item>
+        <item name="appBarLayoutStyle">@style/FlatAppBar</item>
+        <item name="navigationViewStyle">@style/PlainNavigationView</item>
+        <item name="actionBarStyle">@style/FlatActionBar</item>
+        <item name="appBarOverlayTheme">@style/BlackTheme.AppBarOverlay</item>
+        <item name="popupOverlayTheme">@style/BlackTheme.PopupOverlay</item>
+        <item name="colorMuted">@color/black_muted</item>
+        <item name="colorLine">@color/black_line</item>
+        <item name="colorCard">@color/black_card</item>
+        <item name="colorSelected">@color/black_selected</item>
+        <item name="colorTile">@color/black_tile</item>
+        <item name="colorHighlight">@color/black_highlight</item>
+        <item name="colorOnHighlight">#14110a</item>
+        <item name="icon_search">@drawable/ic_line_search</item>
+        <item name="icon_sort">@drawable/ic_line_tune</item>
+    </style>
+    <style name="BlackTheme.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+    <style name="BlackTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.ActionBar"/>
+    <style name="BlackTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark">
+        <item name="android:colorBackground">@color/black_floating</item>
+    </style>
+
+    <style name="FlatActionBar" parent="Widget.AppCompat.ActionBar.Solid">
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="FlatActionBar.Light" parent="Widget.AppCompat.Light.ActionBar.Solid">
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="ScreenTitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="FlatAppBar" parent="Widget.Design.AppBarLayout">
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="PlainNavigationView" parent="Widget.Design.NavigationView">
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="itemTextColor">?android:attr/textColorPrimary</item>
+        <item name="itemIconTint">?attr/colorMuted</item>
+    </style>
+
+    <style name="LibraryTab" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:textSize">15sp</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="AboutOverlay" parent="">
+        <!-- the page has material buttons, which need these -->
+        <item name="textAppearanceButton">@style/TextAppearance.MaterialComponents.Button</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MaterialComponents.SmallComponent</item>
+        <item name="colorPrimaryVariant">?attr/colorPrimary</item>
+        <item name="colorOnPrimary">?android:attr/textColorPrimary</item>
+        <item name="colorSecondary">?attr/colorAccent</item>
+        <item name="colorSurface">?attr/colorCard</item>
+        <item name="colorOnSurface">?android:attr/textColorPrimary</item>
+        <item name="about_libraries_window_background">?android:attr/colorBackground</item>
+        <item name="about_libraries_card">?attr/colorCard</item>
+        <item name="about_libraries_title_openSource">?android:attr/textColorPrimary</item>
+        <item name="about_libraries_text_openSource">?attr/colorMuted</item>
+        <item name="about_libraries_special_button_openSource">?android:attr/textColorPrimary</item>
+        <item name="about_libraries_dividerDark_openSource">?attr/colorLine</item>
+        <item name="about_libraries_dividerLight_openSource">?attr/colorLine</item>
+    </style>
+
+    <style name="SelectionAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="SelectionChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- a tab layout that looks like one control with a raised selected part -->
+    <style name="Segments" parent="Widget.Design.TabLayout">
+        <item name="android:background">@drawable/bg_segments</item>
+        <item name="tabGravity">fill</item>
+        <item name="tabIndicator">@drawable/bg_segment_selected</item>
+        <item name="tabIndicatorColor">?attr/colorSelected</item>
+        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorGravity">stretch</item>
+        <item name="tabMaxWidth">0dp</item>
+        <item name="tabMode">fixed</item>
+        <item name="tabPaddingStart">4dp</item>
+        <item name="tabPaddingEnd">4dp</item>
+        <item name="tabRippleColor">@android:color/transparent</item>
+        <item name="tabSelectedTextColor">?android:attr/textColorPrimary</item>
+        <item name="tabTextAppearance">@style/LibraryTab</item>
+        <item name="tabTextColor">?attr/colorMuted</item>
+    </style>
+</resources>

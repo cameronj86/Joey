@@ -100,7 +100,12 @@ public abstract class EndlessRecyclerViewScrollListener extends RecyclerView.OnS
 
     // Call this method whenever performing new searches
     public void resetState() {
-        this.currentPage = this.startingPageIndex;
+        resetState(startingPageIndex);
+    }
+
+    // Call this method after reloading everything up to and including the given page
+    public void resetState(int lastLoadedPage) {
+        this.currentPage = lastLoadedPage;
         this.previousTotalItemCount = 0;
         this.loading = true;
     }

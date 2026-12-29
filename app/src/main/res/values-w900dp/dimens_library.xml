@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="library_thumbnail">116dp</dimen>
+    <dimen name="library_title">23sp</dimen>
+    <integer name="library_columns">2</integer>
+</resources>

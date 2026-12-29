@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import androidx.preference.PreferenceManager;
@@ -22,10 +23,14 @@ import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.service.WallabagJobService;
 import fr.gaulupeau.apps.Poche.ui.HttpSchemeHandlerActivity;
 import fr.gaulupeau.apps.Poche.ui.Sortable;
+import fr.gaulupeau.apps.Poche.ui.Fonts;
 import fr.gaulupeau.apps.Poche.ui.Themes;
 import fr.gaulupeau.apps.Poche.ui.preferences.ConnectionWizardActivity;
 
 public class Settings {
+
+    /** What an article row in a list shows. */
+    public enum ListDisplay { TITLE, TEXT, IMAGE }
 
     private static final String TAG = Settings.class.getSimpleName();
 
@@ -73,6 +78,8 @@ public class Settings {
     public void initPreferences() {
         int prefVersion = getInt(R.string.pref_key_internal_preferencesVersion, -1);
 
+        initNewLook(prefVersion);
+
         if(prefVersion == PREFERENCES_VERSION) { // preferences are up to date
             return;
         }
@@ -88,8 +95,9 @@ public class Settings {
             } else { // preferences are not migrated -- set some default values
                 boolean isOnyxDevice = Build.MANUFACTURER.equals("Onyx");
                 boolean isEreader = isOnyxDevice || Build.MODEL.equals("NOOK");
-                Themes.Theme theme = isEreader ? Themes.Theme.E_INK : Themes.Theme.LIGHT;
-                prefEditor.putString(context.getString(R.string.pref_key_ui_theme), theme.toString());
+                Themes.Theme theme = isEreader ? Themes.Theme.E_INK : null;
+                prefEditor.putString(context.getString(R.string.pref_key_ui_theme),
+                        theme != null ? theme.toString() : Themes.FOLLOW_SYSTEM);
                 prefEditor.putBoolean(context.getString(R.string.pref_key_ui_onyxworkaround_enabled), isOnyxDevice);
             }
 
@@ -107,6 +115,22 @@ public class Settings {
         prefEditor.putInt(context.getString(R.string.pref_key_internal_preferencesVersion),
                 PREFERENCES_VERSION);
 
+        prefEditor.apply();
+    }
+
+    /** Moves installs that still have the old defaults to the new ones, once. */
+    private void initNewLook(int prefVersion) {
+        if (contains(R.string.pref_key_internal_newLook)) return;
+
+        SharedPreferences.Editor prefEditor = pref.edit()
+                .putBoolean(context.getString(R.string.pref_key_internal_newLook), true);
+        if (prefVersion != -1) {
+            if (Themes.Theme.LIGHT.toString().equals(getString(R.string.pref_key_ui_theme))) {
+                prefEditor.putString(context.getString(R.string.pref_key_ui_theme), Themes.FOLLOW_SYSTEM);
+            }
+            prefEditor.putBoolean(
+                    context.getString(R.string.pref_key_ui_article_textAlignment_justify), false);
+        }
         prefEditor.apply();
     }
 
@@ -333,16 +357,8 @@ public class Settings {
         setInt(R.string.pref_key_ui_article_fontSize, fontSize);
     }
 
-    public boolean isArticleFontSerif() {
-        return getBoolean(R.string.pref_key_ui_article_fontSerif, false);
-    }
-
-    public void setArticleFontSerif(boolean value) {
-        setBoolean(R.string.pref_key_ui_article_fontSerif, value);
-    }
-
     public boolean isArticleTextAlignmentJustify() {
-        return getBoolean(R.string.pref_key_ui_article_textAlignment_justify, true);
+        return getBoolean(R.string.pref_key_ui_article_textAlignment_justify, false);
     }
 
     public void setArticleTextAlignmentJustify(boolean value) {
@@ -414,6 +430,54 @@ public class Settings {
         setString(R.string.pref_key_ui_lists_sortOrder, sortOrder.toString());
     }
 
+    public ListDisplay getListDisplay() {
+        try {
+            return ListDisplay.valueOf(getString(R.string.pref_key_ui_lists_show, ""));
+        } catch(IllegalArgumentException e) {
+            return ListDisplay.IMAGE;
+        }
+    }
+
+    public void setListDisplay(ListDisplay value) {
+        setString(R.string.pref_key_ui_lists_show, value.toString());
+    }
+
+    public boolean isListImageFit() {
+        return getBoolean(R.string.pref_key_ui_lists_imageFit, false);
+    }
+
+    public void setListImageFit(boolean value) {
+        setBoolean(R.string.pref_key_ui_lists_imageFit, value);
+    }
+
+    public boolean isDoubleTapFavoriteEnabled() {
+        return getBoolean(R.string.pref_key_ui_doubleTapFavorite, true);
+    }
+
+    public Fonts.Font getTitleFont() {
+        return getFont(R.string.pref_key_ui_titleFont, Fonts.Font.CASLON);
+    }
+
+    public Fonts.Font getBodyFont() {
+        return getFont(R.string.pref_key_ui_bodyFont, Fonts.Font.SOURCE_SERIF);
+    }
+
+    private Fonts.Font getFont(int keyResourceID, Fonts.Font defaultFont) {
+        try {
+            return Fonts.Font.valueOf(getString(keyResourceID, ""));
+        } catch(IllegalArgumentException e) {
+            return defaultFont;
+        }
+    }
+
+    public String getCustomFontName() {
+        return getString(R.string.pref_key_ui_customFont);
+    }
+
+    public void setCustomFontName(String name) {
+        setString(R.string.pref_key_ui_customFont, name);
+    }
+
     public Sortable.SortOrder getTagListSortOrder() {
         String sortOrderParam = getString(R.string.pref_key_ui_tagList_sortOrder);
 
@@ -441,7 +505,12 @@ public class Settings {
             } catch(IllegalArgumentException ignored) {}
         }
 
-        return theme != null ? theme : Themes.Theme.LIGHT;
+        if(theme != null) return theme;
+
+        int nightMode = context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMode == Configuration.UI_MODE_NIGHT_YES
+                ? Themes.Theme.BLACK : Themes.Theme.WHITE;
     }
 
     public void setTheme(Themes.Theme theme) {

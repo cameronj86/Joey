@@ -43,6 +43,12 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
     protected boolean active = false; // TODO: check: doesn't work as expected in PagerAdapter
     protected boolean invalidList = true;
 
+    private int loadedPages = 1;
+
+    private final Runnable checkListRunnable = () -> {
+        if (active) checkList();
+    };
+
     public RecyclerViewListFragment() {}
 
     @Override
@@ -75,7 +81,7 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
 
         recyclerView = view.findViewById(getRecyclerViewResID());
 
-        recyclerViewLayoutManager = new LinearLayoutManager(getActivity());
+        recyclerViewLayoutManager = createLayoutManager();
         recyclerView.setLayoutManager(recyclerViewLayoutManager);
 
         scrollListener = new EndlessRecyclerViewScrollListener(recyclerViewLayoutManager) {
@@ -131,7 +137,7 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
         Sortable.SortOrder oldSortOrder = this.sortOrder;
         this.sortOrder = sortOrder;
 
-        if (sortOrder != oldSortOrder) invalidateList();
+        if (sortOrder != oldSortOrder) reloadFromTop();
     }
 
     @Override
@@ -139,13 +145,32 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
         String oldSearchQuery = this.searchQuery;
         this.searchQuery = searchQuery;
 
-        if (!TextUtils.equals(oldSearchQuery, searchQuery)) invalidateList();
+        if (!TextUtils.equals(oldSearchQuery, searchQuery)) reloadFromTop();
+    }
+
+    /** For changes after which the old position in the list means nothing. */
+    protected void reloadFromTop() {
+        loadedPages = 1;
+        invalidList = true;
+
+        if (active) {
+            checkList();
+            if (recyclerView != null) recyclerView.scrollToPosition(0);
+        }
     }
 
     public void invalidateList() {
         invalidList = true;
 
-        if (active) checkList();
+        if (!active) return;
+
+        if (recyclerView != null) {
+            // changes often come in bursts: one reload is enough for those
+            recyclerView.removeCallbacks(checkListRunnable);
+            recyclerView.postDelayed(checkListRunnable, 80);
+        } else {
+            checkList();
+        }
     }
 
     protected void checkList() {
@@ -168,10 +193,22 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
         return R.id.list_swipeContainer;
     }
 
+    protected LinearLayoutManager createLayoutManager() {
+        return new LinearLayoutManager(getActivity());
+    }
+
     protected abstract V createListAdapter(List<T> list);
 
     protected void resetContent() {
-        List<T> items = getItems(0);
+        List<T> items = new ArrayList<>();
+        int pages = 0;
+        while (pages < loadedPages) {
+            List<T> page = getItems(pages);
+            if (page.isEmpty() && pages > 0) break;
+            items.addAll(page);
+            pages++;
+        }
+        loadedPages = pages;
 
         boolean scrollToTop = false;
         if (recyclerViewLayoutManager != null) {
@@ -185,7 +222,7 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
 
         diffResult.dispatchUpdatesTo(listAdapter);
 
-        if (scrollListener != null) scrollListener.resetState();
+        resetScrollListener();
 
         if (scrollToTop && recyclerView != null) {
             recyclerView.scrollToPosition(0);
@@ -195,12 +232,22 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
     protected void loadMore(int page, final int totalItemsCount) {
         Log.d(TAG, String.format("loadMore(page: %d, totalItemsCount: %d)", page, totalItemsCount));
 
-        List<T> items = getItems(page);
-        final int addedItemsCount = items.size();
+        // the list can't be changed while it is scrolling
+        recyclerView.post(() -> {
+            if (page != loadedPages) return; // the list was reloaded in the meantime
 
-        itemList.addAll(items);
+            List<T> items = getItems(page);
+            if (items.isEmpty()) return;
 
-        recyclerView.post(() -> listAdapter.notifyItemRangeInserted(totalItemsCount, addedItemsCount));
+            int position = itemList.size();
+            itemList.addAll(items);
+            loadedPages++;
+            listAdapter.notifyItemRangeInserted(position, items.size());
+        });
+    }
+
+    protected void resetScrollListener() {
+        if (scrollListener != null) scrollListener.resetState(loadedPages - 1);
     }
 
     protected abstract List<T> getItems(int page);

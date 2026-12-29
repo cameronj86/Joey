@@ -79,22 +79,37 @@
                 android:key="@string/pref_key_ui_theme"
                 android:title="@string/pref_name_ui_theme"
                 android:dialogTitle="@string/pref_name_ui_theme"
-                android:defaultValue="LIGHT"/>
+                android:defaultValue="SYSTEM"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.IntEditTextPreference
                 android:key="@string/pref_key_ui_article_fontSize"
                 android:title="@string/pref_name_ui_article_fontSize"
                 android:inputType="number"
                 android:defaultValue="100"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_titleFont"
+                android:title="@string/pref_name_ui_titleFont"
+                android:dialogTitle="@string/pref_name_ui_titleFont"
+                android:defaultValue="CASLON"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_bodyFont"
+                android:title="@string/pref_name_ui_bodyFont"
+                android:dialogTitle="@string/pref_name_ui_bodyFont"
+                android:defaultValue="SOURCE_SERIF"/>
+            <Preference
+                android:key="@string/pref_key_ui_customFont"
+                android:title="@string/pref_name_ui_customFont"
+                android:summary="@string/pref_desc_ui_customFont"
+                android:persistent="false"/>
             <CheckBoxPreference
-                android:key="@string/pref_key_ui_article_fontSerif"
-                android:title="@string/pref_name_ui_article_fontSerif"
-                android:summary="@string/pref_desc_ui_article_fontSerif"
-                android:defaultValue="false"/>
+                android:key="@string/pref_key_ui_doubleTapFavorite"
+                android:title="@string/pref_name_ui_doubleTapFavorite"
+                android:summary="@string/pref_desc_ui_doubleTapFavorite"
+                android:defaultValue="true"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_article_textAlignment_justify"
                 android:title="@string/pref_name_ui_article_textAlignment_justify"
                 android:summary="@string/pref_desc_ui_article_textAlignment_justify"
-                android:defaultValue="true"/>
+                android:defaultValue="false"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_onyxworkaround_enabled"
                 android:title="@string/pref_name_ui_onyxworkaround_enabled"

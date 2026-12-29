@@ -40,7 +40,6 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.navigation.NavigationView;
-import com.mikepenz.aboutlibraries.Libs;
 import com.mikepenz.aboutlibraries.LibsBuilder;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -131,6 +130,7 @@ public class MainActivity extends AppCompatActivity
         WindowInsetsControllerCompat windowInsetsController =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         windowInsetsController.setAppearanceLightStatusBars(Themes.getCurrentTheme() == Themes.Theme.LIGHT
+                || Themes.getCurrentTheme() == Themes.Theme.WHITE
                 || Themes.getCurrentTheme() == Themes.Theme.LIGHT_CONTRAST
                 || Themes.getCurrentTheme() == Themes.Theme.SOLARIZED);
 
@@ -446,6 +446,10 @@ public class MainActivity extends AppCompatActivity
         }
         checkPendingSearchUI();
 
+        if (!FRAGMENT_TAG_LIST.equals(currentFragmentType)) {
+            menu.findItem(R.id.menu_main_changeSortOrder).setTitle(R.string.display_title);
+        }
+
         if (!offlineQueuePending) {
             MenuItem menuItem = menu.findItem(R.id.menu_main_syncQueue);
             if (menuItem != null) {
@@ -460,7 +464,11 @@ public class MainActivity extends AppCompatActivity
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case R.id.menu_main_changeSortOrder:
-                switchSortOrder();
+                if (currentFragment instanceof ArticleListsFragment) {
+                    ((ArticleListsFragment) currentFragment).showDisplayOptions(this::setListSortOrder);
+                } else {
+                    switchSortOrder();
+                }
                 return true;
 
             case R.id.menu_main_syncQueue:
@@ -499,37 +507,22 @@ public class MainActivity extends AppCompatActivity
                 break;
 
             case R.id.nav_about:
-                Libs.ActivityStyle style;
-                switch (Themes.getCurrentTheme()) {
-                    case DARK:
-                    case DARK_CONTRAST:
-                        style = Libs.ActivityStyle.DARK;
-                        break;
-
-                    default:
-                        style = Libs.ActivityStyle.LIGHT_DARK_TOOLBAR;
-                        break;
-                }
                 CharSequence aboutCharSequence = getText(R.string.aboutText);
                 String aboutString = aboutCharSequence instanceof Spanned
                         ? Html.toHtml((Spanned) aboutCharSequence)
                         : aboutCharSequence.toString();
-                new LibsBuilder()
-                        .withActivityStyle(style)
+                startActivity(new LibsBuilder()
+                        .withActivityTheme(Themes.getCurrentTheme().getNoActionBarResId())
+                        .withActivityTitle(getString(R.string.nav_other_about))
                         .withAboutIconShown(true)
                         .withAboutVersionShown(true)
                         .withAboutDescription(aboutString)
-                        .start(this);
+                        .intent(this, AboutActivity.class));
                 break;
         }
 
         this.<DrawerLayout>findViewById(R.id.drawer_layout).closeDrawer(GravityCompat.START);
         return true;
-    }
-
-    @Override
-    public boolean onContextItemSelected(MenuItem item) {
-        return handleContextMenuItemInFragment(item) || super.onContextItemSelected(item);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN, priority = -1)
@@ -661,6 +654,28 @@ public class MainActivity extends AppCompatActivity
         setSearchQueryOnFragment(fragment, searchQuery);
     }
 
+    /** The end of the content is only on the screen when the toolbar is pinned or scrolled away. */
+    void setToolbarPinned(boolean pinned) {
+        View toolbarLayout = findViewById(R.id.toolbar_layout);
+        AppBarLayout.LayoutParams params
+                = (AppBarLayout.LayoutParams) toolbarLayout.getLayoutParams();
+        int flags = pinned ? AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL
+                : AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP;
+        if (params.getScrollFlags() == flags) return;
+
+        params.setScrollFlags(flags);
+        toolbarLayout.setLayoutParams(params);
+        this.<AppBarLayout>findViewById(R.id.app_bar).setExpanded(true, false);
+    }
+
+    private void setListSortOrder(Sortable.SortOrder sortOrder) {
+        this.sortOrder = sortOrder;
+        settings.setListSortOrder(sortOrder);
+        setSortOrder(currentFragment);
+    }
+
     private void switchSortOrder() {
         if (FRAGMENT_TAG_LIST.equals(currentFragmentType)) {
             tagsSortOrder = tagsSortOrder == Sortable.SortOrder.DESC
@@ -669,11 +684,10 @@ public class MainActivity extends AppCompatActivity
 
             settings.setTagListSortOrder(tagsSortOrder);
         } else {
-            sortOrder = sortOrder == Sortable.SortOrder.DESC
+            setListSortOrder(sortOrder == Sortable.SortOrder.DESC
                     ? Sortable.SortOrder.ASC
-                    : Sortable.SortOrder.DESC;
-
-            settings.setListSortOrder(sortOrder);
+                    : Sortable.SortOrder.DESC);
+            return;
         }
 
         setSortOrder(currentFragment);
@@ -701,11 +715,6 @@ public class MainActivity extends AppCompatActivity
         if (fragment instanceof Searchable) {
             ((Searchable) fragment).setSearchQuery(searchQuery);
         }
-    }
-
-    private boolean handleContextMenuItemInFragment(MenuItem item) {
-        return currentFragment instanceof ContextMenuItemHandler
-                && ((ContextMenuItemHandler) currentFragment).handleContextItemSelected(this, item);
     }
 
     private void setCurrentFragment(String type) {

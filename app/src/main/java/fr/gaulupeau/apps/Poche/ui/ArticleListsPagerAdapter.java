@@ -15,9 +15,9 @@ class ArticleListsPagerAdapter extends CachingPagerAdapter {
 
     // TODO: private; configurable
     static int[] PAGES = {
-            LIST_TYPE_FAVORITES,
             LIST_TYPE_UNREAD,
-            LIST_TYPE_ARCHIVED
+            LIST_TYPE_ARCHIVED,
+            LIST_TYPE_FAVORITES
     };
 
     private String tag;

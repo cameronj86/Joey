@@ -94,6 +94,13 @@
     <string name="pref_key_misc_localQueue_removeFirstItem" translatable="false">misc.localQueue.removeFirstItem</string>
     <string name="pref_key_misc_logging_logcatToFile" translatable="false">misc.logging.logcatToFile</string>
 
+    <string name="pref_key_ui_titleFont" translatable="false">ui.titleFont</string>
+    <string name="pref_key_ui_bodyFont" translatable="false">ui.bodyFont</string>
+    <string name="pref_key_ui_customFont" translatable="false">ui.customFont</string>
+    <string name="pref_key_ui_doubleTapFavorite" translatable="false">ui.doubleTapFavorite</string>
+    <string name="pref_key_ui_lists_show" translatable="false">ui.lists.show</string>
+    <string name="pref_key_ui_lists_imageFit" translatable="false">ui.lists.imageFit</string>
+    <string name="pref_key_internal_newLook" translatable="false">internal.newLook</string>
     <string name="pref_key_internal_preferencesVersion" translatable="false">internal.preferencesVersion</string>
     <string name="pref_key_internal_firstRun" translatable="false">internal.firstRun</string>
     <string name="pref_key_internal_configurationIsOk" translatable="false">internal.configurationIsOk</string>

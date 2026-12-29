@@ -12,6 +12,9 @@ import fr.gaulupeau.apps.Poche.App;
 
 public class Themes {
 
+    /** Stored instead of a theme name to switch between WHITE and BLACK with the system. */
+    public static final String FOLLOW_SYSTEM = "SYSTEM";
+
     private static Theme theme;
 
     private static Map<Activity, Theme> appliedThemes = new WeakHashMap<>();
@@ -33,11 +36,13 @@ public class Themes {
     }
 
     public static void applyTheme(Activity activity, boolean actionBar) {
+        init(); // the system may have switched between day and night
         activity.setTheme(actionBar ? theme.getResId() : theme.getNoActionBarResId());
         appliedThemes.put(activity, theme);
     }
 
     public static void applyDialogTheme(Activity activity) {
+        init();
         activity.setTheme(theme.getDialogResId());
         appliedThemes.put(activity, theme);
     }
@@ -48,6 +53,20 @@ public class Themes {
     }
 
     public enum Theme {
+        WHITE(
+                R.string.themeName_white,
+                R.style.WhiteTheme,
+                R.style.WhiteTheme_NoActionBar,
+                R.style.DialogTheme
+        ),
+
+        BLACK(
+                R.string.themeName_black,
+                R.style.BlackTheme,
+                R.style.BlackTheme_NoActionBar,
+                R.style.DialogThemeDark
+        ),
+
         LIGHT(
                 R.string.themeName_light,
                 R.style.LightTheme,

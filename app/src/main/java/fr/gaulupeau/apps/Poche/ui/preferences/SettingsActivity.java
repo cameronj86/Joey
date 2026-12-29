@@ -57,6 +57,7 @@ import fr.gaulupeau.apps.Poche.service.AlarmHelper;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.ui.BaseActionBarActivity;
+import fr.gaulupeau.apps.Poche.ui.Fonts;
 import fr.gaulupeau.apps.Poche.ui.Themes;
 import fr.gaulupeau.apps.Poche.utils.LoggingUtils;
 
@@ -122,6 +123,8 @@ public class SettingsActivity extends BaseActionBarActivity implements
                 R.string.pref_key_connection_api_clientID,
                 R.string.pref_key_connection_api_clientSecret,
                 R.string.pref_key_ui_theme,
+                R.string.pref_key_ui_titleFont,
+                R.string.pref_key_ui_bodyFont,
                 R.string.pref_key_ui_article_fontSize,
                 R.string.pref_key_ui_screenScrolling_percent,
                 R.string.pref_key_autoSync_interval,
@@ -163,6 +166,10 @@ public class SettingsActivity extends BaseActionBarActivity implements
                 new ActivityResultContracts.CreateDocument("application/json"),
                 this::exportReadingHistory);
 
+        private final ActivityResultLauncher<String[]> fontPickerLauncher
+                = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(), this::addCustomFont);
+
         public SettingsFragment() {}
 
         @Override
@@ -175,6 +182,7 @@ public class SettingsActivity extends BaseActionBarActivity implements
             setOnClickListener(R.string.pref_key_connection_autofill);
             setOnClickListener(R.string.pref_key_sync_syncTypes_description);
             setOnClickListener(R.string.pref_key_ui_disableTouch_keyCode);
+            setOnClickListener(R.string.pref_key_ui_customFont);
             setOnClickListener(R.string.pref_key_misc_wipeDB);
             setOnClickListener(R.string.pref_key_misc_readingHistory_export);
             setOnClickListener(R.string.pref_key_misc_readingHistory_delete);
@@ -186,16 +194,20 @@ public class SettingsActivity extends BaseActionBarActivity implements
                     getString(R.string.pref_key_ui_theme));
             if(themeListPreference != null) {
                 Themes.Theme[] themes = Themes.Theme.values();
-                String[] themeEntries = new String[themes.length];
-                String[] themeEntryValues = new String[themes.length];
+                String[] themeEntries = new String[themes.length + 1];
+                String[] themeEntryValues = new String[themes.length + 1];
+                themeEntries[0] = getString(R.string.themeName_system);
+                themeEntryValues[0] = Themes.FOLLOW_SYSTEM;
                 for(int i = 0; i < themes.length; i++) {
-                    themeEntries[i] = getString(themes[i].getNameId());
-                    themeEntryValues[i] = themes[i].toString();
+                    themeEntries[i + 1] = getString(themes[i].getNameId());
+                    themeEntryValues[i + 1] = themes[i].toString();
                 }
 
                 themeListPreference.setEntries(themeEntries);
                 themeListPreference.setEntryValues(themeEntryValues);
             }
+
+            initFontPreferences();
 
             ListPreference autoSyncIntervalListPreference = findPreference(
                     getString(R.string.pref_key_autoSync_interval));
@@ -551,6 +563,11 @@ public class SettingsActivity extends BaseActionBarActivity implements
                     showDisableTouchSetKeyCodeDialog();
                     return true;
                 }
+                case R.string.pref_key_ui_customFont: {
+                    // font MIME types aren't reliable, the file is checked after picking
+                    fontPickerLauncher.launch(new String[] {"*/*"});
+                    return true;
+                }
                 case R.string.pref_key_misc_wipeDB: {
                     Activity activity = getActivity();
                     if(activity != null) {
@@ -603,6 +620,40 @@ public class SettingsActivity extends BaseActionBarActivity implements
             }
 
             return false;
+        }
+
+        private void initFontPreferences() {
+            initFontPreference(R.string.pref_key_ui_titleFont, Fonts.getTitleFonts(), settings.getTitleFont());
+            initFontPreference(R.string.pref_key_ui_bodyFont, Fonts.getBodyFonts(), settings.getBodyFont());
+        }
+
+        private void initFontPreference(int keyID, List<Fonts.Font> fonts, Fonts.Font current) {
+            ListPreference preference = findPreference(getString(keyID));
+            if (preference == null) return;
+
+            String[] entries = new String[fonts.size()];
+            String[] values = new String[fonts.size()];
+            for (int i = 0; i < fonts.size(); i++) {
+                entries[i] = Fonts.getName(requireContext(), fonts.get(i));
+                values[i] = fonts.get(i).toString();
+            }
+            preference.setEntries(entries);
+            preference.setEntryValues(values);
+            preference.setValue(current.toString());
+        }
+
+        private void addCustomFont(@Nullable Uri uri) {
+            if (uri == null) return; // cancelled
+
+            boolean added = Fonts.addCustomFont(requireContext(), uri);
+            if (added) {
+                initFontPreferences();
+                updateSummary(R.string.pref_key_ui_titleFont);
+                updateSummary(R.string.pref_key_ui_bodyFont);
+            }
+            Toast.makeText(requireContext(),
+                    added ? R.string.customFont_added : R.string.customFont_error,
+                    Toast.LENGTH_LONG).show();
         }
 
         private void exportReadingHistory(@Nullable Uri uri) {
@@ -800,6 +851,8 @@ public class SettingsActivity extends BaseActionBarActivity implements
                     setEditTextSummaryFromContent(key);
                     break;
 
+                case R.string.pref_key_ui_titleFont:
+                case R.string.pref_key_ui_bodyFont:
                 case R.string.pref_key_ui_theme:
                 case R.string.pref_key_autoSync_interval:
                 case R.string.pref_key_autoSync_type:

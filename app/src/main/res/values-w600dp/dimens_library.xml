@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="library_margin">32dp</dimen>
+    <dimen name="library_row_padding">14dp</dimen>
+    <dimen name="library_thumbnail">132dp</dimen>
+    <dimen name="library_title">26sp</dimen>
+    <dimen name="library_text">16sp</dimen>
+    <dimen name="library_meta">14sp</dimen>
+    <integer name="library_excerpt_lines">3</integer>
+</resources>

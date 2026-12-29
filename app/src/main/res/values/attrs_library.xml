@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="colorMuted" format="color"/>
+    <attr name="colorLine" format="color"/>
+    <attr name="colorCard" format="color"/>
+    <attr name="colorSelected" format="color"/>
+    <attr name="colorTile" format="color"/>
+    <attr name="colorHighlight" format="color"/>
+    <attr name="colorOnHighlight" format="color"/>
+</resources>

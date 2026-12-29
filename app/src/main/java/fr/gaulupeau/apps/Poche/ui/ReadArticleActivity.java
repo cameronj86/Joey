@@ -2,6 +2,7 @@ package fr.gaulupeau.apps.Poche.ui;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -661,6 +662,9 @@ public class ReadArticleActivity extends AppCompatActivity {
         WebSettings webViewSettings = webViewContent.getSettings();
         webViewSettings.setJavaScriptEnabled(true);
 
+        // shows the theme's background instead of white until the article is loaded
+        webViewContent.setBackgroundColor(Color.TRANSPARENT);
+
         boolean needsFileAccess = settings.isImageCacheEnabled();
         if (webViewSettings.getAllowFileAccess() != needsFileAccess) {
             Log.d(TAG, "initWebView() setting WebView file access to " + needsFileAccess);
@@ -882,7 +886,14 @@ public class ReadArticleActivity extends AppCompatActivity {
         String cssName;
         boolean highContrast = false;
         boolean weightedFont = false;
+        boolean night = false;
         switch (Themes.getCurrentTheme()) {
+            case BLACK:
+                night = true;
+            case WHITE:
+                cssName = "clean";
+                break;
+
             case E_INK:
                 weightedFont = true;
             case LIGHT_CONTRAST:
@@ -907,7 +918,7 @@ public class ReadArticleActivity extends AppCompatActivity {
         List<String> additionalClasses = new ArrayList<>();
         if (highContrast) additionalClasses.add("high-contrast");
         if (weightedFont) additionalClasses.add("weighted-font");
-        if (settings.isArticleFontSerif()) additionalClasses.add("serif-font");
+        if (night) additionalClasses.add("night");
         if (settings.isArticleTextAlignmentJustify()) additionalClasses.add("text-align-justify");
         additionalClasses.add(settings.getHandlePreformattedTextOption());
 
@@ -943,7 +954,7 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private String getExtraHead() {
-        String extra = "";
+        String extra = Fonts.getHtmlStyle(this);
 
         if (annotationsEnabled) {
             extra += "\n" +

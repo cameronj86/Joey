@@ -13,7 +13,7 @@
         android:title="@string/menu_lists_changeSortOrder"
         android:icon="?attr/icon_sort"
         android:orderInCategory="10"
-        app:showAsAction="ifRoom"/>
+        app:showAsAction="always"/>
     <item
         android:id="@+id/menu_main_syncQueue"
         android:title="@string/menu_syncLocalChanges"

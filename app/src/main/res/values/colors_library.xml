@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white_ink">#1a1a1a</color>
+    <color name="white_muted">#63615d</color>
+    <color name="white_line">#e2e0db</color>
+    <color name="white_card">#f0efec</color>
+    <color name="white_tile">#eceae5</color>
+    <color name="white_highlight">#55524d</color>
+    <color name="black_ink">#dcdad5</color>
+    <color name="black_muted">#97958f</color>
+    <color name="black_line">#262626</color>
+    <color name="black_card">#141414</color>
+    <color name="black_selected">#2b2b2a</color>
+    <color name="black_tile">#1a1a1a</color>
+    <color name="black_floating">#1f1f1e</color>
+    <color name="black_highlight">#bfbcb5</color>
+    <!-- shown for a moment while the app starts, before the theme is applied -->
+    <color name="start_background">#ffffff</color>
+</resources>

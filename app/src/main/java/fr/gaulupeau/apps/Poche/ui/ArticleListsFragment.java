@@ -1,15 +1,22 @@
 package fr.gaulupeau.apps.Poche.ui;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
+import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -17,14 +24,21 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.google.android.material.tabs.TabLayout;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 
 import fr.gaulupeau.apps.InThePoche.R;
+import fr.gaulupeau.apps.Poche.App;
+import fr.gaulupeau.apps.Poche.data.ListTypes;
+import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.events.ArticlesChangedEvent;
 import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
+import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 
 public class ArticleListsFragment extends Fragment
-        implements Sortable, Searchable, ContextMenuItemHandler {
+        implements Sortable, Searchable, ArticleListFragment.SelectionListener {
 
     private static final String TAG = ArticleListsFragment.class.getSimpleName();
 
@@ -44,6 +58,8 @@ public class ArticleListsFragment extends Fragment
             ArticlesChangedEvent.ChangeType.CREATED_DATE_CHANGED,
             ArticlesChangedEvent.ChangeType.TITLE_CHANGED,
             ArticlesChangedEvent.ChangeType.DOMAIN_CHANGED,
+            ArticlesChangedEvent.ChangeType.PREVIEW_PICTURE_URL_CHANGED,
+            ArticlesChangedEvent.ChangeType.PROGRESS_CHANGED,
             ArticlesChangedEvent.ChangeType.ESTIMATED_READING_TIME_CHANGED);
 
     private static final EnumSet<ArticlesChangedEvent.ChangeType> CHANGE_SET_FORCE_CONTENT_UPDATE
@@ -54,6 +70,16 @@ public class ArticleListsFragment extends Fragment
 
     private Sortable.SortOrder sortOrder;
     private String searchQuery;
+    private ArticleListFragment.ReadingTime readingTime = ArticleListFragment.ReadingTime.ANY;
+
+    private final ArticleActionsHelper articleActionsHelper = new ArticleActionsHelper();
+
+    private final OnBackPressedCallback stopSelectionCallback = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            stopSelection();
+        }
+    };
 
     public static ArticleListsFragment newInstance(String tag) {
         ArticleListsFragment fragment = new ArticleListsFragment();
@@ -118,9 +144,201 @@ public class ArticleListsFragment extends Fragment
         TabLayout tabLayout = view.findViewById(R.id.articles_list_tab_layout);
         tabLayout.setupWithViewPager(viewPager);
 
-        viewPager.setCurrentItem(1);
+        view.<TabSwipeLayout>findViewById(R.id.articles_list_tab_swipe).setOnSwipeListener(next ->
+                viewPager.setCurrentItem(viewPager.getCurrentItem() + (next ? 1 : -1)));
+
+        initSelectionViews(view);
 
         return view;
+    }
+
+    private void initSelectionViews(View view) {
+        view.findViewById(R.id.selection_close).setOnClickListener(v -> stopSelection());
+
+        initQuickPick(view, R.id.selection_all, ArticleListFragment.QuickPick.ALL);
+        initQuickPick(view, R.id.selection_old, ArticleListFragment.QuickPick.OLD);
+        initQuickPick(view, R.id.selection_sameSite, ArticleListFragment.QuickPick.SAME_SITE);
+        initQuickPick(view, R.id.selection_neverOpened, ArticleListFragment.QuickPick.NEVER_OPENED);
+
+        view.findViewById(R.id.selection_read).setOnClickListener(v -> archiveSelection());
+        view.findViewById(R.id.selection_favorite).setOnClickListener(v -> favoriteSelection());
+        view.findViewById(R.id.selection_delete).setOnClickListener(v -> deleteSelection());
+        view.findViewById(R.id.selection_more).setOnClickListener(this::showSelectionMenu);
+
+        requireActivity().getOnBackPressedDispatcher()
+                .addCallback(getViewLifecycleOwner(), stopSelectionCallback);
+    }
+
+    private void initQuickPick(View view, @IdRes int id, ArticleListFragment.QuickPick quickPick) {
+        view.findViewById(id).setOnClickListener(v -> {
+            ArticleListFragment fragment = getCurrentFragment();
+            if (fragment != null) fragment.select(quickPick);
+        });
+    }
+
+    @Override
+    public void onSelectionChanged(ArticleListFragment fragment) {
+        View view = getView();
+        if (view == null || fragment != getCurrentFragment()) return;
+
+        boolean selecting = fragment.isSelecting();
+        List<Article> articles = fragment.getSelection();
+        int count = articles.size();
+
+        stopSelectionCallback.setEnabled(selecting);
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).setToolbarPinned(selecting);
+        }
+        view.findViewById(R.id.articles_list_tab_swipe)
+                .setVisibility(selecting ? View.INVISIBLE : View.VISIBLE);
+        view.findViewById(R.id.selection_bar).setVisibility(selecting ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.selection_actions).setVisibility(selecting ? View.VISIBLE : View.GONE);
+        if (!selecting) return;
+
+        view.<TextView>findViewById(R.id.selection_count).setText(
+                getResources().getQuantityString(R.plurals.selection_count, count, count));
+
+        TextView read = view.findViewById(R.id.selection_read);
+        boolean archive = shouldArchive(articles);
+        read.setText(archive ? R.string.action_read : R.string.action_unread);
+        setTopIcon(read, archive ? R.drawable.ic_line_check : R.drawable.ic_line_undo);
+        view.<TextView>findViewById(R.id.selection_favorite).setText(shouldFavorite(articles)
+                ? R.string.action_favorite : R.string.action_unfavorite);
+
+        setEnabled(view, R.id.selection_sameSite, count > 0);
+        setEnabled(view, R.id.selection_read, count > 0);
+        setEnabled(view, R.id.selection_favorite, count > 0);
+        setEnabled(view, R.id.selection_delete, count > 0);
+        setEnabled(view, R.id.selection_more, count == 1);
+    }
+
+    private void setTopIcon(TextView view, @DrawableRes int icon) {
+        view.setCompoundDrawablesWithIntrinsicBounds(
+                null, AppCompatResources.getDrawable(requireContext(), icon), null, null);
+    }
+
+    private void setEnabled(View parent, @IdRes int id, boolean enabled) {
+        View view = parent.findViewById(id);
+        view.setEnabled(enabled);
+        view.setAlpha(enabled ? 1 : 0.4f);
+    }
+
+    private boolean shouldArchive(List<Article> articles) {
+        ArticleListFragment fragment = getCurrentFragment();
+        if (fragment != null && fragment.getListType() == ListTypes.LIST_TYPE_ARCHIVED) return false;
+
+        for (Article article : articles) {
+            if (!Boolean.TRUE.equals(article.getArchive())) return true;
+        }
+        return articles.isEmpty();
+    }
+
+    private boolean shouldFavorite(List<Article> articles) {
+        for (Article article : articles) {
+            if (!Boolean.TRUE.equals(article.getFavorite())) return true;
+        }
+        return articles.isEmpty();
+    }
+
+    private List<Article> getSelection() {
+        ArticleListFragment fragment = getCurrentFragment();
+        return fragment != null ? fragment.getSelection() : Collections.emptyList();
+    }
+
+    private void stopSelection() {
+        ArticleListFragment fragment = getCurrentFragment();
+        if (fragment != null) fragment.stopSelection();
+    }
+
+    private void archiveSelection() {
+        List<Article> articles = getSelection();
+        boolean archive = shouldArchive(articles);
+
+        List<Integer> ids = new ArrayList<>();
+        for (Article article : articles) {
+            if (!Boolean.valueOf(archive).equals(article.getArchive())) ids.add(article.getArticleId());
+        }
+
+        changeSelection(archive ? R.string.snackbar_markedRead : R.string.snackbar_markedUnread,
+                () -> OperationsHelper.archiveArticles(App.getInstance(), ids, archive),
+                () -> OperationsHelper.archiveArticles(App.getInstance(), ids, !archive));
+    }
+
+    private void favoriteSelection() {
+        List<Article> articles = getSelection();
+        boolean favorite = shouldFavorite(articles);
+
+        List<Integer> ids = new ArrayList<>();
+        for (Article article : articles) {
+            if (!Boolean.valueOf(favorite).equals(article.getFavorite())) ids.add(article.getArticleId());
+        }
+
+        changeSelection(favorite ? R.string.snackbar_favorited : R.string.snackbar_unfavorited,
+                () -> OperationsHelper.favoriteArticles(App.getInstance(), ids, favorite),
+                () -> OperationsHelper.favoriteArticles(App.getInstance(), ids, !favorite));
+    }
+
+    private void changeSelection(@StringRes int message, Runnable change, Runnable undo) {
+        ArticleListFragment fragment = getCurrentFragment();
+        if (fragment == null) return;
+
+        change.run();
+        fragment.stopSelection();
+        fragment.showUndo(message, undo);
+    }
+
+    private void deleteSelection() {
+        List<Integer> ids = new ArrayList<>();
+        for (Article article : getSelection()) ids.add(article.getArticleId());
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.d_deleteArticle_title)
+                .setMessage(getResources().getQuantityString(
+                        R.plurals.selection_delete_confirm, ids.size(), ids.size()))
+                .setPositiveButton(R.string.menuDelete, (dialog, which) -> {
+                    OperationsHelper.deleteArticles(App.getInstance(), ids);
+                    stopSelection();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showSelectionMenu(View anchor) {
+        List<Article> articles = getSelection();
+        if (articles.size() != 1) return;
+        Article article = articles.get(0);
+
+        PopupMenu popupMenu = new PopupMenu(requireContext(), anchor);
+        popupMenu.inflate(R.menu.article_list_context_menu);
+        Menu menu = popupMenu.getMenu();
+        // these have their own buttons
+        menu.removeItem(R.id.menuArticleMarkAsRead);
+        menu.removeItem(R.id.menuArticleMarkAsUnread);
+        menu.removeItem(R.id.menuArticleFavorite);
+        menu.removeItem(R.id.menuArticleUnfavorite);
+        menu.removeItem(R.id.menuDelete);
+        popupMenu.setOnMenuItemClickListener(item -> {
+            boolean handled = articleActionsHelper
+                    .handleContextItemSelected(requireActivity(), article, item);
+            stopSelection();
+            return handled;
+        });
+        popupMenu.show();
+    }
+
+    public void showDisplayOptions(DisplayOptionsDialog.SortListener sortListener) {
+        DisplayOptionsDialog.show(requireContext(), sortOrder, readingTime, sortListener,
+                readingTime -> {
+                    this.readingTime = readingTime;
+                    ArticleListFragment fragment = getCurrentFragment();
+                    if (fragment != null) fragment.setReadingTime(readingTime);
+                },
+                () -> {
+                    for (int i = 0; i < ArticleListsPagerAdapter.PAGES.length; i++) {
+                        ArticleListFragment fragment = getFragment(i);
+                        if (fragment != null) fragment.refreshRows();
+                    }
+                });
     }
 
     @Override
@@ -147,12 +365,6 @@ public class ArticleListsFragment extends Fragment
         setSearchQueryOnFragment(getCurrentFragment(), searchQuery);
     }
 
-    @Override
-    public boolean handleContextItemSelected(Activity activity, MenuItem item) {
-        ArticleListFragment fragment = getCurrentFragment();
-        return fragment != null && fragment.handleContextItemSelected(activity, item);
-    }
-
     public void onFeedsChangedEvent(FeedsChangedEvent event) {
         Log.d(TAG, "onFeedsChangedEvent()");
 
@@ -165,6 +377,7 @@ public class ArticleListsFragment extends Fragment
 
         setSortOrder(fragment, sortOrder);
         setSearchQueryOnFragment(fragment, searchQuery);
+        fragment.setReadingTime(readingTime);
     }
 
     private void setSortOrder(ArticleListFragment fragment,

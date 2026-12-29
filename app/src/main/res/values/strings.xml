@@ -85,7 +85,7 @@
     <string name="wrongUsernameOrPassword_errorMessage">Couldn\'t log in. Maybe the username or password is wrong?</string>
     <string name="previousUpdateNotFinished">Previous update not finished yet</string>
     <string name="feedName_favorites">Favorites</string>
-    <string name="feedName_archived">Archived</string>
+    <string name="feedName_archived">Read</string>
     <string name="feedName_unread">Unread</string>
     <string name="articleList_favoriteMark">Favorite mark</string>
     <string name="articleList_ArchivedMark">Archived mark</string>
@@ -93,6 +93,9 @@
     <string name="scrolledOverBottom">Scroll %d more time(s) past the bottom to mark article as read</string>
     <string name="markedAsRead"> Article marked as read</string>
     <string name="noNextArticle">No more articles in current list</string>
+    <string name="themeName_system">Follow system (white or black)</string>
+    <string name="themeName_white">White</string>
+    <string name="themeName_black">Black</string>
     <string name="themeName_light">Light</string>
     <string name="themeName_light_contrast">Light (high contrast)</string>
     <string name="themeName_eink">For e-ink displays</string>
@@ -157,7 +160,7 @@
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
 
-    <string name="nav_main_articles">Articles</string>
+    <string name="nav_main_articles">Library</string>
     <string name="nav_main_tags">Tags</string>
     <string name="nav_main_tagged_articles">Tagged articles</string>
 
@@ -398,4 +401,62 @@
     <string name="notification_action_media_play">Play</string>
     <string name="notification_action_media_fastforward">Fast Forward</string>
     <string name="notification_action_media_next">Next</string>
+
+    <string name="listItem_siteAndTime">%1$s · %2$s</string>
+    <string name="listItem_shortReadingTime">under 1 min</string>
+    <string name="action_read">Read</string>
+    <string name="action_unread">Unread</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Unfavorite</string>
+    <string name="action_undo">Undo</string>
+    <string name="snackbar_markedUnread">Marked as unread</string>
+    <string name="snackbar_favorited">Added to favorites</string>
+    <string name="snackbar_unfavorited">Removed from favorites</string>
+    <string name="selection_cancel">Cancel selection</string>
+    <string name="menu_lists_select">Select articles</string>
+    <string name="selection_more">More</string>
+    <string name="selection_all">Select all</string>
+    <string name="selection_old">Older than 6 months</string>
+    <string name="selection_sameSite">Same site</string>
+    <string name="selection_neverOpened">Never opened</string>
+    <string name="snackbar_markedRead">Marked as read</string>
+    <string name="selection_noneFound">No articles like that here</string>
+    <plurals name="selection_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Delete %d article from this device and your wallabag server?</item>
+        <item quantity="other">Delete %d articles from this device and your wallabag server?</item>
+    </plurals>
+    <string name="list_empty">Nothing here</string>
+    <string name="list_empty_filtered">No articles with this reading time</string>
+    <string name="display_title">Display options</string>
+    <string name="display_show">Show</string>
+    <string name="display_show_title">Title</string>
+    <string name="display_show_text">Title and text</string>
+    <string name="display_show_image">With image</string>
+    <string name="display_image">Image</string>
+    <string name="display_image_crop">Crop to square</string>
+    <string name="display_image_fit">Fit whole image</string>
+    <string name="display_time">Reading time</string>
+    <string name="display_time_any">Any</string>
+    <string name="display_time_short">Under 10</string>
+    <string name="display_time_medium">10 to 20</string>
+    <string name="display_time_long">Over 20</string>
+    <string name="display_sort">Sort by</string>
+    <string name="display_sort_newest">Newest</string>
+    <string name="display_sort_oldest">Oldest</string>
+    <string name="display_sort_shortest">Shortest</string>
+    <string name="pref_name_ui_titleFont">Title font</string>
+    <string name="pref_name_ui_bodyFont">Article font</string>
+    <string name="pref_name_ui_customFont">Add your own font</string>
+    <string name="pref_desc_ui_customFont">Pick a TTF or OTF file. The app keeps a copy, then lists it with the other fonts</string>
+    <string name="customFont_name">Your font: %s</string>
+    <string name="customFont_added">Font added. Pick it under Title font or Article font</string>
+    <string name="customFont_error">That file isn\'t a font Android can use</string>
+    <string name="font_systemSerif">Device serif</string>
+    <string name="font_systemSans">Device sans</string>
+    <string name="pref_name_ui_doubleTapFavorite">Double tap to favorite</string>
+    <string name="pref_desc_ui_doubleTapFavorite">In the Library. Articles open slightly faster with this off</string>
 </resources>

@@ -214,6 +214,8 @@ public class OperationsWorker extends BaseWorker {
         article.setArticleProgress(progress);
         article.update();
 
+        notifyAboutArticleChange(article, ArticlesChangedEvent.ChangeType.PROGRESS_CHANGED);
+
         Log.d(TAG, "setArticleProgress() finished");
     }
 
