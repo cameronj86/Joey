@@ -1,20 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context="fr.gaulupeau.apps.Poche.ui.MainActivity">
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/articles_list_tab_layout"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize" />
+        android:layout_height="64dp"
+        android:paddingStart="@dimen/library_margin"
+        android:paddingEnd="@dimen/library_margin">
 
-    <androidx.viewpager.widget.ViewPager
+        <fr.gaulupeau.apps.Poche.ui.TabSwipeLayout
+            android:id="@+id/articles_list_tab_swipe"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingTop="6dp"
+            android:paddingBottom="10dp">
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/articles_list_tab_layout"
+                style="@style/Segments"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"/>
+        </fr.gaulupeau.apps.Poche.ui.TabSwipeLayout>
+
+        <LinearLayout
+            android:id="@+id/selection_bar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:attr/windowBackground"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/selection_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="-12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/selection_cancel"
+                app:srcCompat="@drawable/ic_line_close"/>
+
+            <TextView
+                android:id="@+id/selection_count"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="19sp"/>
+
+            <TextView
+                android:id="@+id/selection_all"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="0dp"
+                android:text="@string/selection_all"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="15sp"/>
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/auto_delete_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/library_margin"
+        android:layout_marginEnd="@dimen/library_margin"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_segments"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/auto_delete_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="10dp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/library_meta"/>
+
+        <TextView
+            android:id="@+id/auto_delete_change"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="@font/libre_franklin_medium"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/autoDelete_change"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/library_meta"/>
+    </LinearLayout>
+
+    <fr.gaulupeau.apps.Poche.ui.StillViewPager
         android:id="@+id/articles_list_pager"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
 
+    <LinearLayout
+        android:id="@+id/selection_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorCard"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/library_margin"
+            android:paddingEnd="@dimen/library_margin"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="12dp">
+
+                <TextView
+                    android:id="@+id/selection_old"
+                    style="@style/SelectionChip"
+                    android:text="@string/selection_old"/>
+                <TextView
+                    android:id="@+id/selection_sameSite"
+                    style="@style/SelectionChip"
+                    android:text="@string/selection_sameSite"/>
+                <TextView
+                    android:id="@+id/selection_neverOpened"
+                    style="@style/SelectionChip"
+                    android:text="@string/selection_neverOpened"/>
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="68dp">
+
+            <TextView
+                android:id="@+id/selection_read"
+                style="@style/SelectionAction"
+                app:drawableTopCompat="@drawable/ic_line_check"/>
+            <TextView
+                android:id="@+id/selection_favorite"
+                style="@style/SelectionAction"
+                app:drawableTopCompat="@drawable/ic_line_star"/>
+            <TextView
+                android:id="@+id/selection_tag"
+                style="@style/SelectionAction"
+                android:text="@string/action_tag"
+                app:drawableTopCompat="@drawable/ic_line_tag"/>
+            <TextView
+                android:id="@+id/selection_delete"
+                style="@style/SelectionAction"
+                android:text="@string/menuDelete"
+                app:drawableTopCompat="@drawable/ic_line_trash"/>
+            <TextView
+                android:id="@+id/selection_more"
+                style="@style/SelectionAction"
+                android:text="@string/selection_more"
+                app:drawableTopCompat="@drawable/ic_more"/>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

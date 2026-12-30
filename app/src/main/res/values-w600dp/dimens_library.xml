@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="library_margin">32dp</dimen>
+    <dimen name="library_row_padding">14dp</dimen>
+    <dimen name="library_thumbnail">132dp</dimen>
+    <dimen name="library_title">26sp</dimen>
+    <dimen name="library_text">16sp</dimen>
+    <dimen name="library_meta">14sp</dimen>
+    <integer name="library_excerpt_lines">3</integer>
+    <dimen name="reader_footer_height">40dp</dimen>
+    <dimen name="reader_panel_width">560dp</dimen>
+    <dimen name="reader_preview_image">400dp</dimen>
+    <dimen name="reader_preview_title">42sp</dimen>
+    <dimen name="home_card">196dp</dimen>
+    <dimen name="home_card_site">26sp</dimen>
+    <dimen name="home_row_title">21sp</dimen>
+    <dimen name="stats_heading">32sp</dimen>
+    <dimen name="stats_text">20sp</dimen>
+    <dimen name="stats_streak_width">210dp</dimen>
+</resources>

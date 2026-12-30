@@ -199,7 +199,8 @@ public class ImageCacheUtils {
                 imageURL = getWallabagUrl() + imageURL;
             }
 
-            HttpUrl url = HttpUrl.parse(imageURL);
+            // the address comes from HTML
+            HttpUrl url = HttpUrl.parse(imageURL.replace("&amp;", "&"));
             if(url == null) {
                 Log.w(TAG, "cacheImages: skipping unexpected URL: " + imageURL);
                 continue;
@@ -247,17 +248,12 @@ public class ImageCacheUtils {
 
     public static String getCacheImageName(String imageURL) {
         Log.d(TAG, "getCacheImageName: imageURL=" + imageURL);
-        int fileExt = imageURL.lastIndexOf(".");
+        if(imageURL.startsWith("data:")) return null; // the page already has it
 
-        if(fileExt < 0) {
-            Log.d(TAG, "getCacheImageName: no valid file extension found, returning null");
-            return null;
-        }
-        String fileExtName = imageURL.substring(fileExt);
-        if(fileExtName.contains("/") || fileExtName.length() > MAXIMUM_FILE_EXT_LENGTH) {
-            Log.d(TAG, "getCacheImageName: suspicious file extension in image URL " + imageURL
-                    + ", returning null");
-            return null;
+        // many addresses have no extension, or something after it. The image works without one
+        String fileExtName = imageURL.substring(Math.max(imageURL.lastIndexOf('.'), 0));
+        if(!fileExtName.matches("\\.[A-Za-z0-9]{1," + (MAXIMUM_FILE_EXT_LENGTH - 1) + "}")) {
+            fileExtName = "";
         }
 
         String localImageName = ImageCacheUtils.md5(imageURL) + fileExtName;
@@ -301,6 +297,12 @@ public class ImageCacheUtils {
             return false;
         }
 
+        if(!response.isSuccessful()) {
+            Log.d(TAG, "downloadImageToCache: got " + response.code() + " for imageURL=" + imageURL);
+            response.close();
+            return false;
+        }
+
         File downloadFile = new File(destination);
 
         boolean success = false;
@@ -332,6 +334,8 @@ public class ImageCacheUtils {
                 } catch(IOException ignored) {}
             }
         }
+
+        if(!success) downloadFile.delete(); // a part of an image
 
         Log.d(TAG, "downloadImageToCache: function finished for imageURL=" + imageURL
                 + " destination=" + destination);

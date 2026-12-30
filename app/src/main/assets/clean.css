@@ -1,0 +1,284 @@
+/* The black and white themes */
+
+@font-face {
+  font-family: 'UI Font';
+  font-weight: 400;
+  src: url('fonts/LibreFranklin-Regular.ttf');
+}
+
+@font-face {
+  font-family: 'UI Font';
+  font-weight: 500 700;
+  src: url('fonts/LibreFranklin-Medium.ttf');
+}
+
+body {
+  --background: #ffffff;
+  --ink: #1a1a1a;
+  --muted: #63615d;
+  --rule: #a9a69f;
+  --line: #e2e0db;
+  --soft: #f4f3f0;
+  --mark: var(--rule);
+  background: var(--background);
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+body.night {
+  --background: #000000;
+  --ink: #dcdad5;
+  --muted: #97958f;
+  --rule: #55534f;
+  --line: #262626;
+  --soft: #161616;
+  color-scheme: dark;
+}
+
+/* ratatouille.css comes later, hence the ids */
+#content {
+  --side: 1.3em;
+  --pad: calc(var(--side) * var(--side-scale, 1));
+  --top: 1.2em;
+  max-width: none;
+  margin: 0 auto;
+  padding: var(--top) var(--pad) 1em;
+  font-size: 1.1em;
+  line-height: 1.55;
+}
+
+@media (min-width: 600px) {
+  #content {
+    --side: 3.4em;
+    --top: 2em;
+    line-height: 1.6;
+  }
+}
+
+/* a tablet on its side: such long lines would be hard to follow */
+@media (min-width: 1000px) {
+  #content {
+    max-width: 44em;
+  }
+}
+
+.text-align-justify article {
+  text-align: justify;
+  hyphens: auto;
+}
+
+::selection {
+  background: var(--rule);
+}
+
+/* Header */
+
+#content header.mbm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 1.6em;
+}
+
+#content header.mbm h1 {
+  font-size: 2.1em;
+  font-weight: 600;
+  line-height: 1.08;
+  margin: 0;
+  padding-bottom: 0.3em;
+  text-wrap: balance;
+}
+
+#content .stats, #content .tags {
+  color: var(--muted);
+  font-family: 'UI Font', sans-serif;
+  font-size: 0.75em;
+}
+
+#content header .material-icons {
+  display: none;
+}
+
+#content header.mbm div.tools ul.stats {
+  margin: 0;
+  padding: 0;
+}
+
+#content ul.stats li {
+  display: inline;
+  padding: 0;
+  white-space: normal;
+}
+
+#content ul.stats li + li::before {
+  content: " · ";
+}
+
+#content ul.stats em, #content ul.stats a {
+  color: inherit;
+  font-style: normal;
+  text-decoration: none;
+}
+
+#content div.tags {
+  padding: 0.5em 0 0;
+}
+
+#content div.tag {
+  display: inline-block;
+  margin: 0 0.4em 0.4em 0;
+  padding: 0.15em 0.7em;
+  border-radius: 1em;
+  background: var(--soft);
+}
+
+/* the preview picture goes on top, up to the edges */
+#content header.mbm > img {
+  order: -1;
+  width: calc(100% + 2 * var(--pad));
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  margin: calc(-1 * var(--top)) calc(-1 * var(--pad)) 1.3em;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+/* Text */
+
+#content a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+#content article p, #content article ul, #content article ol, #content article dl {
+  margin: 0 0 1em;
+}
+
+#content article h1, #content article h2, #content article h3,
+#content article h4, #content article h5, #content article h6 {
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1.7em 0 0.5em;
+}
+
+#content article h1, #content article h2 {
+  font-size: 1.2em;
+}
+
+#content article h3 {
+  font-size: 1.08em;
+}
+
+#content article ul, #content article ol {
+  padding-left: 1.6em;
+}
+
+#content article li {
+  margin-bottom: 0.4em;
+}
+
+#content article li::marker {
+  color: var(--muted);
+}
+
+#content article blockquote {
+  margin: 1.3em 0;
+  padding: 0 0 0 1.1em;
+  border-left: 2px solid var(--mark);
+}
+
+#content article blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+#content article blockquote > p:nth-last-child(2) {
+  margin-bottom: 0.4em;
+}
+
+#content article cite, #content article figcaption, #content article caption, #content article small {
+  color: var(--muted);
+  font-family: 'UI Font', sans-serif;
+  font-size: 0.75em;
+  font-style: normal;
+  line-height: 1.45;
+}
+
+#content article figure {
+  margin: 1.6em 0;
+}
+
+#content article figcaption {
+  display: block;
+  margin-top: 0.6em;
+}
+
+#content img, #content video, #content iframe {
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+#content article hr {
+  width: 4em;
+  margin: 2em auto;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+#content sup, #content sub {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+/* Code and tables */
+
+#content code, #content kbd, #content samp, #content pre {
+  font-family: monospace;
+  font-size: 0.85em;
+}
+
+#content pre {
+  margin: 1.3em 0;
+  padding: 0.9em 1.1em;
+  border-radius: 8px;
+  background: var(--soft);
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre;
+}
+
+#content pre code {
+  font-size: 1em;
+}
+
+.pre-overflow #content pre {
+  overflow: auto;
+}
+
+.pre-prewrap #content pre {
+  white-space: pre-wrap;
+}
+
+#content table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-family: 'UI Font', sans-serif;
+  font-size: 0.82em;
+  line-height: 1.4;
+  text-align: left;
+}
+
+#content th, #content td {
+  padding: 0.65em 0.8em 0.65em 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+#content th {
+  color: var(--muted);
+  font-weight: 400;
+}

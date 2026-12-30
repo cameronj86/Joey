@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="@string/pref_key_main"
     android:title="@string/nav_other_settings"
     android:persistent="false">
@@ -75,26 +76,40 @@
             android:key="@string/pref_key_ui_category"
             android:title="@string/pref_categoryName_ui"
             android:persistent="false">
-            <ListPreference
+            <Preference
                 android:key="@string/pref_key_ui_theme"
                 android:title="@string/pref_name_ui_theme"
-                android:dialogTitle="@string/pref_name_ui_theme"
-                android:defaultValue="LIGHT"/>
+                android:persistent="false"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.IntEditTextPreference
                 android:key="@string/pref_key_ui_article_fontSize"
                 android:title="@string/pref_name_ui_article_fontSize"
                 android:inputType="number"
                 android:defaultValue="100"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_titleFont"
+                android:title="@string/pref_name_ui_titleFont"
+                android:dialogTitle="@string/pref_name_ui_titleFont"
+                android:defaultValue="CASLON"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_bodyFont"
+                android:title="@string/pref_name_ui_bodyFont"
+                android:dialogTitle="@string/pref_name_ui_bodyFont"
+                android:defaultValue="SOURCE_SERIF"/>
+            <Preference
+                android:key="@string/pref_key_ui_customFont"
+                android:title="@string/pref_name_ui_customFont"
+                android:summary="@string/pref_desc_ui_customFont"
+                android:persistent="false"/>
             <CheckBoxPreference
-                android:key="@string/pref_key_ui_article_fontSerif"
-                android:title="@string/pref_name_ui_article_fontSerif"
-                android:summary="@string/pref_desc_ui_article_fontSerif"
-                android:defaultValue="false"/>
+                android:key="@string/pref_key_ui_doubleTapFavorite"
+                android:title="@string/pref_name_ui_doubleTapFavorite"
+                android:summary="@string/pref_desc_ui_doubleTapFavorite"
+                android:defaultValue="true"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_article_textAlignment_justify"
                 android:title="@string/pref_name_ui_article_textAlignment_justify"
                 android:summary="@string/pref_desc_ui_article_textAlignment_justify"
-                android:defaultValue="true"/>
+                android:defaultValue="false"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_onyxworkaround_enabled"
                 android:title="@string/pref_name_ui_onyxworkaround_enabled"
@@ -123,17 +138,56 @@
                 android:defaultValue="false"/>
         </PreferenceCategory>
         <PreferenceCategory
+            android:key="@string/pref_key_ui_reader_category"
+            android:title="@string/pref_categoryName_ui_reader"
+            android:persistent="false">
+            <CheckBoxPreference
+                android:key="@string/pref_key_ui_tapToScroll_enabled"
+                android:title="@string/pref_name_ui_tapToScroll_enabled"
+                android:summary="@string/pref_desc_ui_tapToScroll_enabled"
+                android:defaultValue="true"/>
+            <CheckBoxPreference
+                android:key="@string/pref_key_ui_swipeArticles"
+                android:title="@string/pref_name_ui_swipeArticles"
+                android:summary="@string/pref_desc_ui_swipeArticles"
+                android:defaultValue="true"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_reader_swipeDistance"
+                android:title="@string/pref_name_ui_reader_swipeDistance"
+                android:dialogTitle="@string/pref_name_ui_reader_swipeDistance"
+                android:entries="@array/pref_option_swipeDistance"
+                android:entryValues="@array/pref_option_swipeDistance_values"
+                android:defaultValue="50"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_reader_footerFirst"
+                android:title="@string/pref_name_ui_reader_footerFirst"
+                android:dialogTitle="@string/pref_name_ui_reader_footerFirst"
+                android:entries="@array/pref_option_footerStat"
+                android:entryValues="@array/pref_option_footerStat_values"
+                android:defaultValue="ARTICLES_TODAY"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                android:key="@string/pref_key_ui_reader_footerSecond"
+                android:title="@string/pref_name_ui_reader_footerSecond"
+                android:dialogTitle="@string/pref_name_ui_reader_footerSecond"
+                android:entries="@array/pref_option_footerStat"
+                android:entryValues="@array/pref_option_footerStat_values"
+                android:defaultValue="ARTICLES_THIS_YEAR"
+                app:useSimpleSummaryProvider="true"/>
+            <CheckBoxPreference
+                android:key="@string/pref_key_ui_reader_autoRead"
+                android:title="@string/pref_name_ui_reader_autoRead"
+                android:summary="@string/pref_desc_ui_reader_autoRead"
+                android:defaultValue="true"/>
+        </PreferenceCategory>
+        <PreferenceCategory
             android:key="@string/pref_key_ui_screenScrolling"
             android:title="@string/pref_categoryName_ui_screenScrolling"
             android:persistent="false">
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_volumeButtonsScrolling_enabled"
                 android:title="@string/pref_name_ui_volumeButtonsScrolling_enabled"
-                android:defaultValue="false"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_ui_tapToScroll_enabled"
-                android:title="@string/pref_name_ui_tapToScroll_enabled"
-                android:summary="@string/pref_desc_ui_tapToScroll_enabled"
                 android:defaultValue="false"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.FloatEditTextPreference
                 android:key="@string/pref_key_ui_screenScrolling_percent"
@@ -175,11 +229,6 @@
                 android:summary="@string/pref_desc_ui_scrollOverBottom"
                 android:inputType="number"
                 android:defaultValue="3"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_ui_swipeArticles"
-                android:title="@string/pref_name_ui_swipeArticles"
-                android:summary="@string/pref_desc_ui_swipeArticles"
-                android:defaultValue="false"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_ui_previewImage_enabled"
                 android:title="@string/pref_name_ui_previewImage_enabled"
@@ -252,19 +301,24 @@
             android:persistent="false">
             <Preference
                 android:key="@string/pref_key_sync_syncTypes_description"
-                android:title="@string/pref_name_sync_syncTypes"
-                android:summary="@string/pref_desc_sync_syncTypes"
+                android:title="@string/pref_name_sync_about"
+                android:summary="@string/pref_desc_sync_about"
+                android:selectable="false"
                 android:persistent="false"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_sync_sweepingAfterFastSync_enabled"
-                android:title="@string/pref_name_sync_sweepingAfterFastSync_enabled"
-                android:summary="@string/pref_desc_sync_sweepingAfterFastSync_enabled"
-                android:defaultValue="false"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_imageCache_enabled"
                 android:title="@string/pref_name_imageCache_enabled"
                 android:summary="@string/pref_desc_imageCache_enabled"
-                android:defaultValue="false"/>
+                android:defaultValue="true"/>
+            <Preference
+                android:key="@string/pref_key_autoDelete_days"
+                android:title="@string/autoDelete_title"
+                android:persistent="false"/>
+            <Preference
+                android:key="@string/pref_key_sync_rebuild"
+                android:title="@string/pref_name_sync_rebuild"
+                android:summary="@string/pref_desc_sync_rebuild"
+                android:persistent="false"/>
         </PreferenceCategory>
         <PreferenceCategory
             android:key="@string/pref_key_autoSync_category"
@@ -272,33 +326,20 @@
             android:persistent="false">
             <CheckBoxPreference
                 android:key="@string/pref_key_autoSync_onStartup_enabled"
-                android:title="@string/pref_name_autoSync_onStartup_enabled"
-                android:summary="@string/pref_decs_autoSync_onStartup_enabled"
+                android:title="@string/pref_name_sync_onOpen"
+                android:summary="@string/pref_desc_sync_onOpen"
                 android:defaultValue="true"/>
             <CheckBoxPreference
                 android:key="@string/pref_key_autoSync_enabled"
-                android:title="@string/pref_name_autoSync_enabled"
-                android:summary="@string/pref_desc_autoSync_enabled"
+                android:title="@string/pref_name_sync_background"
+                android:summary="@string/pref_desc_sync_background"
                 android:defaultValue="false"/>
             <fr.gaulupeau.apps.Poche.ui.preferences.LongListPreference
                 android:dependency="@string/pref_key_autoSync_enabled"
                 android:key="@string/pref_key_autoSync_interval"
-                android:title="@string/pref_name_autoSync_interval"
-                android:dialogTitle="@string/pref_name_autoSync_interval"
+                android:title="@string/pref_name_sync_interval"
+                android:dialogTitle="@string/pref_name_sync_interval"
                 android:defaultValue="86400000"/>
-            <fr.gaulupeau.apps.Poche.ui.preferences.IntListPreference
-                android:dependency="@string/pref_key_autoSync_enabled"
-                android:key="@string/pref_key_autoSync_type"
-                android:title="@string/pref_name_autoSync_type"
-                android:dialogTitle="@string/pref_name_autoSync_type"
-                android:entries="@array/pref_option_autoSync_type"
-                android:entryValues="@array/pref_option_autoSync_type_values"
-                android:defaultValue="0"/>
-            <CheckBoxPreference
-                android:key="@string/pref_key_autoSyncQueue_enabled"
-                android:title="@string/pref_name_autoSyncQueue_enabled"
-                android:summary="@string/pref_desc_autoSyncQueue_enabled"
-                android:defaultValue="false"/>
         </PreferenceCategory>
     </PreferenceScreen>
     <PreferenceScreen
@@ -339,6 +380,16 @@
                 android:key="@string/pref_key_misc_wipeDB"
                 android:title="@string/pref_name_misc_wipeDB"
                 android:summary="@string/pref_desc_misc_wipeDB"
+                android:persistent="false"/>
+            <Preference
+                android:key="@string/pref_key_misc_readingHistory_export"
+                android:title="@string/pref_name_misc_readingHistory_export"
+                android:summary="@string/pref_desc_misc_readingHistory_export"
+                android:persistent="false"/>
+            <Preference
+                android:key="@string/pref_key_misc_readingHistory_delete"
+                android:title="@string/pref_name_misc_readingHistory_delete"
+                android:summary="@string/pref_desc_misc_readingHistory_delete"
                 android:persistent="false"/>
             <PreferenceScreen
                 android:key="@string/pref_key_misc_localQueue"

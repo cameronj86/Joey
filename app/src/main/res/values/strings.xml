@@ -85,7 +85,7 @@
     <string name="wrongUsernameOrPassword_errorMessage">Couldn\'t log in. Maybe the username or password is wrong?</string>
     <string name="previousUpdateNotFinished">Previous update not finished yet</string>
     <string name="feedName_favorites">Favorites</string>
-    <string name="feedName_archived">Archived</string>
+    <string name="feedName_archived">Read</string>
     <string name="feedName_unread">Unread</string>
     <string name="articleList_favoriteMark">Favorite mark</string>
     <string name="articleList_ArchivedMark">Archived mark</string>
@@ -93,6 +93,9 @@
     <string name="scrolledOverBottom">Scroll %d more time(s) past the bottom to mark article as read</string>
     <string name="markedAsRead"> Article marked as read</string>
     <string name="noNextArticle">No more articles in current list</string>
+    <string name="themeName_system">Follow system</string>
+    <string name="themeName_white">White</string>
+    <string name="themeName_black">AMOLED</string>
     <string name="themeName_light">Light</string>
     <string name="themeName_light_contrast">Light (high contrast)</string>
     <string name="themeName_eink">For e-ink displays</string>
@@ -157,7 +160,8 @@
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
 
-    <string name="nav_main_articles">Articles</string>
+    <string name="nav_main_home">Home</string>
+    <string name="nav_main_articles">Library</string>
     <string name="nav_main_tags">Tags</string>
     <string name="nav_main_tagged_articles">Tagged articles</string>
 
@@ -224,8 +228,8 @@
     <string name="pref_desc_ui_keepScreenOn">Don\'t let the screen turn off while reading an article</string>
     <string name="pref_categoryName_ui_screenScrolling">Screen scrolling</string>
     <string name="pref_name_ui_volumeButtonsScrolling_enabled">Go up and down using the volume buttons</string>
-    <string name="pref_name_ui_tapToScroll_enabled">Tap-to-scroll</string>
-    <string name="pref_desc_ui_tapToScroll_enabled">Go up and down by tapping the left and right screen sides</string>
+    <string name="pref_name_ui_tapToScroll_enabled">Tap zones</string>
+    <string name="pref_desc_ui_tapToScroll_enabled">Tap an article at the top for its settings, left or right in the middle to turn the page, below that for the layout, and at the very bottom for the footer</string>
     <string name="pref_name_ui_screenScrolling_percent">Percent of screen height to scroll</string>
     <string name="pref_name_ui_screenScrolling_smooth">Smooth scrolling</string>
     <string name="pref_categoryName_ui_misc">Misc</string>
@@ -235,8 +239,8 @@
     <string name="pref_desc_ui_disableTouch_keyCode">Select a button to turn on and off touch input</string>
     <string name="pref_name_ui_scrollOverBottom">Scroll past bottom to mark as read</string>
     <string name="pref_desc_ui_scrollOverBottom">Set how many times scrolling past the bottom marks an article as read</string>
-    <string name="pref_name_ui_swipeArticles">Swipe Articles</string>
-    <string name="pref_desc_ui_swipeArticles">Swipe ← or → inside an article to go to previous or next article</string>
+    <string name="pref_name_ui_swipeArticles">Swipe between articles</string>
+    <string name="pref_desc_ui_swipeArticles">Swipe left for the next article, right for the previous one</string>
     <string name="pref_name_ui_previewImage_enabled">Preview Image</string>
     <string name="pref_desc_ui_previewImage_enabled">Display the preview image before the article</string>
     <string name="pref_name_ui_annotations_enabled">Annotation support</string>
@@ -308,6 +312,17 @@
     <string name="pref_desc_misc_wipeDB">Deletes articles and all unsynced local changes and URLs from the local database</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Clear Database?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Are you sure you want to clear the database?</string>
+    <string name="d_localNetwork_title">Can\'t reach your server</string>
+    <string name="d_localNetwork_message">Your wallabag server is on your local network, and Android blocks access to it unless you allow the \"Nearby devices\" permission.</string>
+    <string name="d_localNetwork_openSettings">Open settings</string>
+    <string name="pref_name_misc_readingHistory_export">Export reading history</string>
+    <string name="pref_desc_misc_readingHistory_export">Saves what you read and when to a JSON file. The history is never sent to your server</string>
+    <string name="misc_readingHistory_export_done">Reading history exported</string>
+    <string name="misc_readingHistory_export_error">Couldn\'t export reading history</string>
+    <string name="pref_name_misc_readingHistory_delete">Delete reading history</string>
+    <string name="pref_desc_misc_readingHistory_delete">Your articles are not affected</string>
+    <string name="misc_readingHistory_delete_confirmTitle">Delete reading history?</string>
+    <string name="misc_readingHistory_delete_confirmMessage">This can\'t be undone, and the server has no copy.</string>
     <string name="pref_categoryName_misc_localQueue">Local changes</string>
     <string name="pref_name_misc_localQueue_notice">Warning</string>
     <string name="pref_desc_misc_localQueue_notice">Don\'t do anything here unless you know what you\'re doing!</string>
@@ -387,4 +402,276 @@
     <string name="notification_action_media_play">Play</string>
     <string name="notification_action_media_fastforward">Fast Forward</string>
     <string name="notification_action_media_next">Next</string>
+
+    <string name="listItem_siteAndTime">%1$s · %2$s</string>
+    <string name="listItem_shortReadingTime">under 1 min</string>
+    <string name="action_read">Read</string>
+    <string name="action_unread">Unread</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Unfavorite</string>
+    <string name="action_undo">Undo</string>
+    <string name="snackbar_markedUnread">Marked as unread</string>
+    <string name="snackbar_favorited">Added to favorites</string>
+    <string name="snackbar_unfavorited">Removed from favorites</string>
+    <string name="selection_cancel">Cancel selection</string>
+    <string name="menu_lists_select">Select articles</string>
+    <string name="selection_more">More</string>
+    <string name="selection_all">Select all</string>
+    <string name="selection_old">Older than 6 months</string>
+    <string name="selection_sameSite">Same site</string>
+    <string name="selection_neverOpened">Never opened</string>
+    <string name="snackbar_markedRead">Marked as read</string>
+    <string name="selection_noneFound">No articles like that here</string>
+    <plurals name="selection_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Delete %d article from this device and your wallabag server?</item>
+        <item quantity="other">Delete %d articles from this device and your wallabag server?</item>
+    </plurals>
+    <string name="list_empty">Nothing here</string>
+    <string name="list_empty_filtered">No articles with this reading time</string>
+    <string name="display_title">Display options</string>
+    <string name="display_show">Show</string>
+    <string name="display_show_title">Title</string>
+    <string name="display_show_text">Title and text</string>
+    <string name="display_show_image">With image</string>
+    <string name="display_image">Image</string>
+    <string name="display_image_crop">Crop to square</string>
+    <string name="display_image_fit">Fit whole image</string>
+    <string name="display_time">Reading time</string>
+    <string name="display_time_any">Any</string>
+    <string name="display_time_short">Under 10</string>
+    <string name="display_time_medium">10 to 20</string>
+    <string name="display_time_long">Over 20</string>
+    <string name="display_sort">Sort by</string>
+    <string name="display_sort_newest">Newest</string>
+    <string name="display_sort_oldest">Oldest</string>
+    <string name="display_sort_shortest">Shortest</string>
+    <string name="pref_name_ui_titleFont">Title font</string>
+    <string name="pref_name_ui_bodyFont">Article font</string>
+    <string name="pref_name_ui_customFont">Add your own font</string>
+    <string name="pref_desc_ui_customFont">Pick a TTF or OTF file. The app keeps a copy, then lists it with the other fonts</string>
+    <string name="customFont_name">Your font: %s</string>
+    <string name="customFont_added">Font added. Pick it under Title font or Article font</string>
+    <string name="customFont_error">That file isn\'t a font Android can use</string>
+    <string name="font_systemSerif">Device serif</string>
+    <string name="font_systemSans">Device sans</string>
+    <string name="pref_name_ui_doubleTapFavorite">Double tap to favorite</string>
+    <string name="pref_desc_ui_doubleTapFavorite">In the Library. Articles open slightly faster with this off</string>
+
+    <string name="reader_progress">%1$d%% · %2$d min left</string>
+    <string name="reader_progressDone">%d%%</string>
+    <string name="reader_minutes">%d min</string>
+    <string name="reader_next">Next</string>
+    <string name="reader_previous">Previous</string>
+    <string name="reader_keepSwiping">Keep swiping to open</string>
+    <string name="reader_release">Release to open</string>
+    <string name="reader_font">Font</string>
+    <string name="reader_size">Size</string>
+    <string name="reader_spacing">Spacing</string>
+    <string name="reader_spacing_tight">Tight</string>
+    <string name="reader_spacing_normal">Normal</string>
+    <string name="reader_spacing_loose">Loose</string>
+    <string name="reader_margins">Margins</string>
+    <string name="reader_margins_narrow">Narrow</string>
+    <string name="reader_margins_normal">Normal</string>
+    <string name="reader_margins_wide">Wide</string>
+    <string name="reader_theme">Theme</string>
+    <string name="reader_theme_system">System</string>
+    <string name="reader_theme_day">Day</string>
+    <string name="reader_theme_night">Night</string>
+    <string name="stat_articlesToday">%s today</string>
+    <string name="stat_articlesThisWeek">%s this week</string>
+    <string name="stat_articlesThisYear">%s this year</string>
+    <string name="stat_minutesToday">%s min today</string>
+    <string name="stat_wordsToday">%s words today</string>
+    <string name="pref_categoryName_ui_reader">Reader</string>
+    <string name="pref_name_ui_reader_footerFirst">Footer: first stat</string>
+    <string name="pref_name_ui_reader_footerSecond">Footer: second stat</string>
+    <string name="pref_name_ui_reader_autoRead">Mark as read automatically</string>
+    <string name="pref_desc_ui_reader_autoRead">When you get to the end and have spent enough time to read at least half of the words</string>
+    <string name="pref_name_ui_reader_swipeDistance">How far to swipe</string>
+    <string-array name="pref_option_footerStat">
+        <item>Articles read today</item>
+        <item>Articles read this week</item>
+        <item>Articles read this year</item>
+        <item>Minutes read today</item>
+        <item>Words read today</item>
+        <item>None</item>
+    </string-array>
+    <string-array name="pref_option_footerStat_values" translatable="false">
+        <item>ARTICLES_TODAY</item>
+        <item>ARTICLES_THIS_WEEK</item>
+        <item>ARTICLES_THIS_YEAR</item>
+        <item>MINUTES_TODAY</item>
+        <item>WORDS_TODAY</item>
+        <item>NONE</item>
+    </string-array>
+    <string-array name="pref_option_swipeDistance">
+        <item>A third of the screen</item>
+        <item>Half of the screen</item>
+        <item>Two thirds of the screen</item>
+    </string-array>
+    <string-array name="pref_option_swipeDistance_values" translatable="false">
+        <item>33</item>
+        <item>50</item>
+        <item>67</item>
+    </string-array>
+
+    <string name="failedSave_site">the site</string>
+    <string name="failedSave_notFetched">wallabag couldn\'t get the text of this page from %s.</string>
+    <string name="failedSave_blocked">It looks like %s asked wallabag to prove it\'s human. It couldn\'t.</string>
+    <string name="failedSave_empty">wallabag saved this page from %s, but found no text in it.</string>
+    <string name="failedSave_openHere">Open here</string>
+    <string name="failedSave_showSaved">Show what was saved</string>
+    <string name="failedSave_excerpt">The text couldn\'t be saved. Tap for other ways to read it.</string>
+    <!-- One for each picture: a wallaby with an error on its computer, a broken printer, an unplugged cable -->
+    <string-array name="failedSave_headlines">
+        <item>That didn\'t compute</item>
+        <item>This story got jammed</item>
+        <item>We lost the connection</item>
+    </string-array>
+
+    <string name="home_started">Continue reading</string>
+    <string name="home_newest">New</string>
+    <string name="home_picks">Picked for %s</string>
+    <string name="home_picks_note">Same picks until midnight</string>
+    <string name="home_empty">Nothing to read. Articles you save show up here after a sync.</string>
+    <string name="home_sync">Sync</string>
+    <string name="home_saved">saved %s</string>
+    <string name="home_minutesLeft">%d min left</string>
+
+    <string name="pref_name_sync_about">What a sync does</string>
+    <string name="pref_desc_sync_about">Sends your changes, gets new and changed articles, and removes ones that were deleted on the server. Changes you make are also sent right away, or once you are online again.</string>
+    <string name="pref_name_sync_onOpen">Sync when the app opens</string>
+    <string name="pref_desc_sync_onOpen">If the last sync was more than 5 minutes ago</string>
+    <string name="pref_name_sync_background">Sync in the background</string>
+    <string name="pref_desc_sync_background">New articles are there before you open the app</string>
+    <string name="pref_name_sync_interval">How often</string>
+    <string name="pref_name_sync_rebuild">Rebuild local library</string>
+    <string name="pref_desc_sync_rebuild">Downloads everything again. Only needed if something looks wrong.</string>
+    <string name="sync_rebuild_confirmTitle">Rebuild local library?</string>
+    <string name="sync_rebuild_confirmMessage">This replaces all articles on this device with the ones on your server, which can take a while. Your changes are sent first, and your reading history stays.</string>
+    <string name="sync_rebuild_confirm">Rebuild</string>
+    <string name="sync_rebuild_started">Rebuilding the library</string>
+
+    <string name="nav_main_stats">Stats</string>
+    <string name="stats_week">Week</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_year">Year</string>
+    <string name="stats_earlier">Earlier</string>
+    <string name="stats_later">Later</string>
+    <string name="stats_thisWeek">This week in reading</string>
+    <string name="stats_yearTitle">Your %s in reading</string>
+    <string name="stats_days">%1$s to %2$s</string>
+    <string name="stats_empty">Nothing to count yet. Read something for a minute, then come back.</string>
+    <string name="stats_amount">%1$s, or about %2$s</string>
+    <string name="stats_oneBook">1 book</string>
+    <string name="stats_books">%s books</string>
+    <string name="stats_words">%1$s words in %2$s, counting %3$s to a book</string>
+    <string name="stats_bestStreak">Best is %s</string>
+    <string name="stats_perDay">Articles read per day</string>
+    <string name="stats_perMonth">Articles read per month</string>
+    <string name="stats_readingDays">You read on %s</string>
+    <string name="stats_tapDay">Tap a day for details</string>
+    <string name="stats_dayDetails">%1$s: %2$s, %3$s finished</string>
+    <string name="stats_legendLow">No reading</string>
+    <string name="stats_legendHigh">1 hour or more a day</string>
+    <string name="stats_longest">Longest article</string>
+    <string name="stats_mostInADay">Most in a day</string>
+    <string name="stats_topSite">You read %s the most</string>
+    <string name="stats_sitesNote">Articles read, from %s</string>
+    <string name="stats_skipped">Saved, then skipped</string>
+    <string name="stats_skippedNote" formatted="false">Deleted or marked as read before reading 10%</string>
+    <string name="stats_skippedOf">%1$d of %2$d</string>
+    <string name="stats_failed">Didn\'t save properly</string>
+    <string name="stats_failedNote">Failed saves in your whole library</string>
+    <string name="stats_tags">What you kept coming back to</string>
+    <string name="stats_tagsNote">Articles read, by your tags</string>
+    <string name="stats_hours">%1$s h %2$d min</string>
+    <string name="stats_since">Counting since %s. Only reading in this app is counted.</string>
+    <plurals name="stats_articles">
+        <item quantity="one">%s article</item>
+        <item quantity="other">%s articles</item>
+    </plurals>
+    <plurals name="stats_wordCount">
+        <item quantity="one">%s word</item>
+        <item quantity="other">%s words</item>
+    </plurals>
+    <plurals name="stats_days">
+        <item quantity="one">%s day</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <plurals name="stats_sites">
+        <item quantity="one">%s site</item>
+        <item quantity="other">%s different sites</item>
+    </plurals>
+    <plurals name="stats_streak">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
+
+    <string name="autoDelete_title">Delete read articles</string>
+    <string name="autoDelete_never">Never</string>
+    <string name="autoDelete_turnOn">Turn on</string>
+    <string name="autoDelete_change">Change</string>
+    <string name="autoDelete_kept">kept</string>
+    <string name="autoDelete_nextSync">deletes at the next sync</string>
+    <string name="action_tag">Tag</string>
+    <string name="bulkTag_new">New tags, separated by commas</string>
+    <string name="bulkTag_apply">Apply</string>
+    <string name="bulkTag_some">%1$s (on %2$d of %3$d)</string>
+    <plurals name="autoDelete_after">
+        <item quantity="one">After %d day</item>
+        <item quantity="other">After %d days</item>
+    </plurals>
+    <plurals name="autoDelete_confirm">
+        <item quantity="one">Read articles will be deleted %d day after you read them, from this device and your wallabag server. This can\'t be undone.\n\nFavorites and articles with highlights stay. For articles you have already read, the time starts now.</item>
+        <item quantity="other">Read articles will be deleted %d days after you read them, from this device and your wallabag server. This can\'t be undone.\n\nFavorites and articles with highlights stay. For articles you have already read, the time starts now.</item>
+    </plurals>
+    <plurals name="autoDelete_summary">
+        <item quantity="one">Read articles are deleted after %d day. Favorites and articles with highlights stay.</item>
+        <item quantity="other">Read articles are deleted after %d days. Favorites and articles with highlights stay.</item>
+    </plurals>
+    <plurals name="autoDelete_in">
+        <item quantity="one">deletes in %d day</item>
+        <item quantity="other">deletes in %d days</item>
+    </plurals>
+    <plurals name="bulkTag_title">
+        <item quantity="one">Tags of %d article</item>
+        <item quantity="other">Tags of %d articles</item>
+    </plurals>
+
+    <string name="themeName_paper">Paper</string>
+    <string name="themeName_light_gray">Light Gray</string>
+    <string name="themeName_sepia">Sepia</string>
+    <string name="themeName_solarized_light">Solarized Light</string>
+    <string name="themeName_gruvbox_light">Gruvbox Light</string>
+    <string name="themeName_mist">Mist</string>
+    <string name="themeName_terminal_light">Terminal Light</string>
+    <string name="themeName_navy">Navy</string>
+    <string name="themeName_graphite">Graphite</string>
+    <string name="themeName_ember">Ember</string>
+    <string name="themeName_solarized_dark">Solarized Dark</string>
+    <string name="themeName_gruvbox_dark">Gruvbox Dark</string>
+    <string name="themeName_nord">Nord</string>
+    <string name="themeName_terminal">Terminal</string>
+    <string name="theme_sample" translatable="false">Aa</string>
+    <string name="theme_day">Day</string>
+    <string name="theme_night">Night</string>
+    <string name="theme_alwaysDay">Always day</string>
+    <string name="theme_alwaysNight">Always night</string>
+    <string name="theme_older">Older themes</string>
+    <string name="theme_older_desc">The ones from the original app</string>
+    <string name="theme_accent">Accent color</string>
+    <string name="theme_accent_desc">For progress, favorites, links and charts. Without it, they are shades of the text color.</string>
+    <string name="theme_summary_system">Follow system: %1$s, %2$s</string>
+    <string name="accent_gold">Gold</string>
+    <string name="accent_clay">Clay</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_green">Green</string>
 </resources>

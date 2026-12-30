@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.Future;
 
@@ -59,6 +60,35 @@ public class OperationsHelper {
 
     public static void favoriteArticle(Context context, int articleId, boolean favorite) {
         enqueueSimpleServiceTask(context, ArticleChangeTask.newFavoriteTask(articleId, favorite));
+    }
+
+    public static void archiveArticles(Context context, Collection<Integer> articleIds, boolean archive) {
+        enqueueServiceTask(context, ctx -> {
+            OperationsWorker worker = new OperationsWorker(ctx);
+            for (int articleId : articleIds) worker.archiveArticle(articleId, archive);
+        }, null);
+    }
+
+    public static void favoriteArticles(Context context, Collection<Integer> articleIds, boolean favorite) {
+        enqueueServiceTask(context, ctx -> {
+            OperationsWorker worker = new OperationsWorker(ctx);
+            for (int articleId : articleIds) worker.favoriteArticle(articleId, favorite);
+        }, null);
+    }
+
+    public static void changeTags(Context context, Collection<Integer> articleIds,
+                                  Collection<String> add, Collection<String> remove) {
+        enqueueServiceTask(context, ctx -> {
+            OperationsWorker worker = new OperationsWorker(ctx);
+            for (int articleId : articleIds) worker.changeTags(articleId, add, remove);
+        }, null);
+    }
+
+    public static void deleteArticles(Context context, Collection<Integer> articleIds) {
+        enqueueServiceTask(context, ctx -> {
+            OperationsWorker worker = new OperationsWorker(ctx);
+            for (int articleId : articleIds) worker.deleteArticle(articleId);
+        }, null);
     }
 
     public static void changeArticleTitle(Context context, int articleId, String title) {

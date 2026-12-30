@@ -30,6 +30,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -40,7 +41,6 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.navigation.NavigationView;
-import com.mikepenz.aboutlibraries.Libs;
 import com.mikepenz.aboutlibraries.LibsBuilder;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -58,7 +58,6 @@ import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.EventHelper;
 import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
-import fr.gaulupeau.apps.Poche.events.OfflineQueueChangedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesFinishedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesProgressEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesStartedEvent;
@@ -83,6 +82,8 @@ public class MainActivity extends AppCompatActivity
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_TAG = "selected_tag";
 
+    private static final String FRAGMENT_HOME = "fragment_home";
+    private static final String FRAGMENT_STATS = "fragment_stats";
     private static final String FRAGMENT_ARTICLE_LISTS = "fragment_article_lists";
     private static final String FRAGMENT_TAG_LIST = "fragment_tag_list";
     private static final String FRAGMENT_TAGGED_ARTICLE_LISTS = "fragment_tagged_article_lists";
@@ -104,7 +105,6 @@ public class MainActivity extends AppCompatActivity
     private boolean firstSyncDone;
     private boolean tryToUpdateOnResume;
 
-    private boolean offlineQueuePending;
 
     private boolean updateRunning;
 
@@ -130,9 +130,7 @@ public class MainActivity extends AppCompatActivity
 
         WindowInsetsControllerCompat windowInsetsController =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        windowInsetsController.setAppearanceLightStatusBars(Themes.getCurrentTheme() == Themes.Theme.LIGHT
-                || Themes.getCurrentTheme() == Themes.Theme.LIGHT_CONTRAST
-                || Themes.getCurrentTheme() == Themes.Theme.SOLARIZED);
+        windowInsetsController.setAppearanceLightStatusBars(!Themes.getCurrentTheme().isNight());
 
         setDefaultKeyMode(DEFAULT_KEYS_SEARCH_LOCAL);
 
@@ -144,6 +142,8 @@ public class MainActivity extends AppCompatActivity
                 DrawerLayout drawer = findViewById(R.id.drawer_layout);
                 if (drawer.isDrawerOpen(GravityCompat.START)) {
                     drawer.closeDrawer(GravityCompat.START);
+                } else if (!FRAGMENT_HOME.equals(currentFragmentType)) {
+                    setCurrentFragment(FRAGMENT_HOME);
                 } else {
                     this.setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
@@ -227,9 +227,13 @@ public class MainActivity extends AppCompatActivity
 
         progressBar = findViewById(R.id.progressBar);
 
+        findViewById(R.id.bottom_bar_home).setOnClickListener(v -> setCurrentFragment(FRAGMENT_HOME));
+        findViewById(R.id.bottom_bar_stats).setOnClickListener(v -> setCurrentFragment(FRAGMENT_STATS));
+        findViewById(R.id.bottom_bar_library).setOnClickListener(
+                v -> setCurrentFragment(FRAGMENT_ARTICLE_LISTS));
+
         firstSyncDone = settings.isFirstSyncDone();
 
-        offlineQueuePending = settings.isOfflineQueuePending();
 
         sortOrder = settings.getListSortOrder();
         tagsSortOrder = settings.getTagListSortOrder();
@@ -269,7 +273,9 @@ public class MainActivity extends AppCompatActivity
         if (searchQuery == null) searchQuery = "";
         performSearch(searchQuery);
 
-        if (currentFragmentType == null) currentFragmentType = FRAGMENT_ARTICLE_LISTS;
+        if (currentFragmentType == null) {
+            currentFragmentType = TextUtils.isEmpty(searchQuery) ? FRAGMENT_HOME : FRAGMENT_ARTICLE_LISTS;
+        }
 
         if (savedInstanceState == null) {
             setCurrentFragment(currentFragmentType);
@@ -446,11 +452,8 @@ public class MainActivity extends AppCompatActivity
         }
         checkPendingSearchUI();
 
-        if (!offlineQueuePending) {
-            MenuItem menuItem = menu.findItem(R.id.menu_main_syncQueue);
-            if (menuItem != null) {
-                menuItem.setVisible(false);
-            }
+        if (!FRAGMENT_TAG_LIST.equals(currentFragmentType)) {
+            menu.findItem(R.id.menu_main_changeSortOrder).setTitle(R.string.display_title);
         }
 
         return true;
@@ -460,19 +463,15 @@ public class MainActivity extends AppCompatActivity
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case R.id.menu_main_changeSortOrder:
-                switchSortOrder();
+                if (currentFragment instanceof ArticleListsFragment) {
+                    ((ArticleListsFragment) currentFragment).showDisplayOptions(this::setListSortOrder);
+                } else {
+                    switchSortOrder();
+                }
                 return true;
 
-            case R.id.menu_main_syncQueue:
-                syncQueue();
-                return true;
-
-            case R.id.menu_main_sweepDeletedArticles:
-                sweepDeletedArticles();
-                return true;
-
-            case R.id.menu_main_fullUpdate:
-                fullUpdate(true);
+            case R.id.menu_main_sync:
+                onRecyclerViewListSwipeUpdate();
                 return true;
         }
 
@@ -482,6 +481,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         switch (item.getItemId()) {
+            case R.id.nav_home:
+                setCurrentFragment(FRAGMENT_HOME);
+                break;
+
+            case R.id.nav_stats:
+                setCurrentFragment(FRAGMENT_STATS);
+                break;
+
             case R.id.nav_mainLists:
                 setCurrentFragment(FRAGMENT_ARTICLE_LISTS);
                 break;
@@ -499,54 +506,22 @@ public class MainActivity extends AppCompatActivity
                 break;
 
             case R.id.nav_about:
-                Libs.ActivityStyle style;
-                switch (Themes.getCurrentTheme()) {
-                    case DARK:
-                    case DARK_CONTRAST:
-                        style = Libs.ActivityStyle.DARK;
-                        break;
-
-                    default:
-                        style = Libs.ActivityStyle.LIGHT_DARK_TOOLBAR;
-                        break;
-                }
                 CharSequence aboutCharSequence = getText(R.string.aboutText);
                 String aboutString = aboutCharSequence instanceof Spanned
                         ? Html.toHtml((Spanned) aboutCharSequence)
                         : aboutCharSequence.toString();
-                new LibsBuilder()
-                        .withActivityStyle(style)
+                startActivity(new LibsBuilder()
+                        .withActivityTheme(Themes.getCurrentTheme().getNoActionBarResId())
+                        .withActivityTitle(getString(R.string.nav_other_about))
                         .withAboutIconShown(true)
                         .withAboutVersionShown(true)
                         .withAboutDescription(aboutString)
-                        .start(this);
+                        .intent(this, AboutActivity.class));
                 break;
         }
 
         this.<DrawerLayout>findViewById(R.id.drawer_layout).closeDrawer(GravityCompat.START);
         return true;
-    }
-
-    @Override
-    public boolean onContextItemSelected(MenuItem item) {
-        return handleContextMenuItemInFragment(item) || super.onContextItemSelected(item);
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN, priority = -1)
-    public void onOfflineQueueChangedEvent(OfflineQueueChangedEvent event) {
-        Log.d(TAG, "onOfflineQueueChangedEvent()");
-
-        Long queueLength = event.getQueueLength();
-
-        boolean prevValue = offlineQueuePending;
-        offlineQueuePending = queueLength == null || queueLength > 0;
-
-        Log.d(TAG, "onOfflineQueueChangedEvent() offlineQueuePending: " + offlineQueuePending);
-
-        if (prevValue != offlineQueuePending) {
-            Log.d(TAG, "onOfflineQueueChangedEvent() invalidating options menu");
-            invalidateOptionsMenu();
-        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -561,6 +536,8 @@ public class MainActivity extends AppCompatActivity
             ((ArticleListsFragment) currentFragment).onFeedsChangedEvent(event);
         } else if (currentFragment instanceof RecyclerViewListFragment) {
             ((RecyclerViewListFragment) currentFragment).invalidateList();
+        } else if (currentFragment instanceof HomeFragment) {
+            ((HomeFragment) currentFragment).refresh();
         }
     }
 
@@ -615,6 +592,10 @@ public class MainActivity extends AppCompatActivity
 
         updateRunning = started;
 
+        if (currentFragment instanceof HomeFragment) {
+            ((HomeFragment) currentFragment).setSyncing(started);
+        }
+
         if (progressBar != null) {
             progressBar.setVisibility(started ? View.VISIBLE : View.GONE);
             progressBar.setIndeterminate(true);
@@ -625,6 +606,10 @@ public class MainActivity extends AppCompatActivity
         setSearchQuery(query);
 
         if (TextUtils.isEmpty(query)) return;
+
+        if (FRAGMENT_HOME.equals(currentFragmentType) || FRAGMENT_STATS.equals(currentFragmentType)) {
+            setCurrentFragment(FRAGMENT_ARTICLE_LISTS);
+        }
 
         searchUIPending = true;
         checkPendingSearchUI();
@@ -659,6 +644,30 @@ public class MainActivity extends AppCompatActivity
 
         setSortOrder(fragment);
         setSearchQueryOnFragment(fragment, searchQuery);
+        if (fragment instanceof HomeFragment) ((HomeFragment) fragment).setSyncing(updateRunning);
+    }
+
+    /** The end of the content is only on the screen when the toolbar is pinned or scrolled away. */
+    void setToolbarPinned(boolean pinned) {
+        View toolbarLayout = findViewById(R.id.toolbar_layout);
+        AppBarLayout.LayoutParams params
+                = (AppBarLayout.LayoutParams) toolbarLayout.getLayoutParams();
+        int flags = pinned ? AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL
+                : AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP;
+        findViewById(R.id.bottom_bar).setVisibility(pinned ? View.GONE : View.VISIBLE);
+        if (params.getScrollFlags() == flags) return;
+
+        params.setScrollFlags(flags);
+        toolbarLayout.setLayoutParams(params);
+        this.<AppBarLayout>findViewById(R.id.app_bar).setExpanded(true, false);
+    }
+
+    private void setListSortOrder(Sortable.SortOrder sortOrder) {
+        this.sortOrder = sortOrder;
+        settings.setListSortOrder(sortOrder);
+        setSortOrder(currentFragment);
     }
 
     private void switchSortOrder() {
@@ -669,11 +678,10 @@ public class MainActivity extends AppCompatActivity
 
             settings.setTagListSortOrder(tagsSortOrder);
         } else {
-            sortOrder = sortOrder == Sortable.SortOrder.DESC
+            setListSortOrder(sortOrder == Sortable.SortOrder.DESC
                     ? Sortable.SortOrder.ASC
-                    : Sortable.SortOrder.DESC;
-
-            settings.setListSortOrder(sortOrder);
+                    : Sortable.SortOrder.DESC);
+            return;
         }
 
         setSortOrder(currentFragment);
@@ -701,11 +709,6 @@ public class MainActivity extends AppCompatActivity
         if (fragment instanceof Searchable) {
             ((Searchable) fragment).setSearchQuery(searchQuery);
         }
-    }
-
-    private boolean handleContextMenuItemInFragment(MenuItem item) {
-        return currentFragment instanceof ContextMenuItemHandler
-                && ((ContextMenuItemHandler) currentFragment).handleContextItemSelected(this, item);
     }
 
     private void setCurrentFragment(String type) {
@@ -753,6 +756,14 @@ public class MainActivity extends AppCompatActivity
             Log.d(TAG, "getFragment() creating new instance");
 
             switch (type) {
+                case FRAGMENT_HOME:
+                    fragment = new HomeFragment();
+                    break;
+
+                case FRAGMENT_STATS:
+                    fragment = new StatsFragment();
+                    break;
+
                 case FRAGMENT_ARTICLE_LISTS:
                     fragment = ArticleListsFragment.newInstance(null);
                     break;
@@ -811,9 +822,24 @@ public class MainActivity extends AppCompatActivity
             }
         }
 
+        boolean home = FRAGMENT_HOME.equals(type);
+        boolean stats = FRAGMENT_STATS.equals(type);
+        showToolbar(!home && !stats);
+        findViewById(R.id.bottom_bar_home).setSelected(home);
+        findViewById(R.id.bottom_bar_stats).setSelected(stats);
+        findViewById(R.id.bottom_bar_library).setSelected(FRAGMENT_ARTICLE_LISTS.equals(type));
+
         CharSequence title = null;
         @IdRes int itemID = 0;
         switch (type) {
+            case FRAGMENT_HOME:
+                itemID = R.id.nav_home;
+                break;
+
+            case FRAGMENT_STATS:
+                itemID = R.id.nav_stats;
+                break;
+
             case FRAGMENT_ARTICLE_LISTS:
                 itemID = R.id.nav_mainLists;
                 break;
@@ -853,6 +879,19 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    /** The home and stats pages have their own buttons. */
+    private void showToolbar(boolean show) {
+        findViewById(R.id.app_bar).setVisibility(show ? View.VISIBLE : View.GONE);
+        View content = findViewById(R.id.main_content_frame);
+        ((CoordinatorLayout.LayoutParams) content.getLayoutParams())
+                .setBehavior(show ? new AppBarLayout.ScrollingViewBehavior() : null);
+        content.requestLayout();
+    }
+
+    void openDrawer() {
+        this.<DrawerLayout>findViewById(R.id.drawer_layout).openDrawer(GravityCompat.START);
+    }
+
     @Override
     public void onTagSelected(Tag tag) {
         openTag(tag.getLabel());
@@ -867,24 +906,6 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onRecyclerViewListSwipeUpdate() {
         updateArticles(true, ArticleUpdater.UpdateType.FAST);
-    }
-
-    private void syncQueue() {
-        if (!WallabagConnection.isNetworkAvailable()) {
-            Toast.makeText(this, getString(R.string.txtNetOffline), Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        OperationsHelper.syncQueue(this);
-    }
-
-    private void sweepDeletedArticles() {
-        if (!WallabagConnection.isNetworkAvailable()) {
-            Toast.makeText(this, getString(R.string.txtNetOffline), Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        OperationsHelper.sweepDeletedArticles(this);
     }
 
     private void updateAllFeedsIfDbIsEmpty() {
@@ -916,7 +937,12 @@ public class MainActivity extends AppCompatActivity
                 Toast.makeText(this, getString(R.string.txtConfigNotSet), Toast.LENGTH_SHORT).show();
             }
         } else if (WallabagConnection.isNetworkAvailable()) {
-            OperationsHelper.syncAndUpdate(this, settings, updateType, false);
+            Runnable update = () -> OperationsHelper.syncAndUpdate(this, settings, updateType, false);
+            if (showErrors) {
+                LocalNetworkPermission.ensure(this, settings.getUrl(), update, () -> {});
+            } else {
+                update.run();
+            }
         } else {
             if (showErrors) {
                 Toast.makeText(this, getString(R.string.txtNetOffline), Toast.LENGTH_SHORT).show();

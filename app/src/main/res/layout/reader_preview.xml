@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/reader_preview"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorCard"
+    android:elevation="16dp"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <FrameLayout
+        android:id="@+id/reader_preview_imageFrame"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/reader_preview_image"
+        android:background="?attr/colorTile">
+
+        <ImageView
+            android:id="@+id/reader_preview_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"/>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/reader_preview_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/library_margin"
+        android:layout_marginTop="28dp"
+        android:layout_marginEnd="@dimen/library_margin"
+        android:textColor="?attr/colorMuted"
+        android:textSize="@dimen/library_text"/>
+
+    <TextView
+        android:id="@+id/reader_preview_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/library_margin"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="@dimen/library_margin"
+        android:ellipsize="end"
+        android:lineSpacingMultiplier="0.92"
+        android:maxLines="6"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="@dimen/reader_preview_title"/>
+
+    <TextView
+        android:id="@+id/reader_preview_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/library_margin"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="@dimen/library_margin"
+        android:textColor="?attr/colorMuted"
+        android:textSize="@dimen/library_text"/>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <TextView
+        android:id="@+id/reader_preview_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/library_margin"
+        android:layout_marginEnd="@dimen/library_margin"
+        android:layout_marginBottom="56dp"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="16sp"/>
+</LinearLayout>

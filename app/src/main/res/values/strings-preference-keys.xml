@@ -28,6 +28,10 @@
     <string name="pref_key_ui_lists_sortOrder" translatable="false">ui.lists.sortOrder</string>
     <string name="pref_key_ui_tagList_sortOrder" translatable="false">ui.tagList.sortOrder</string>
     <string name="pref_key_ui_theme" translatable="false">ui.theme</string>
+    <string name="pref_key_ui_dayTheme" translatable="false">ui.theme.day</string>
+    <string name="pref_key_ui_nightTheme" translatable="false">ui.theme.night</string>
+    <string name="pref_key_ui_accent" translatable="false">ui.accent</string>
+    <string name="pref_key_ui_accent_enabled" translatable="false">ui.accent.enabled</string>
     <string name="pref_key_ui_volumeButtonsScrolling_enabled" translatable="false">ui.volumeButtonsScrolling.enabled</string>
     <string name="pref_key_ui_tapToScroll_enabled" translatable="false">ui.tapToScroll.enabled</string>
     <string name="pref_key_ui_screenScrolling" translatable="false">ui.screenScrolling</string>
@@ -85,6 +89,8 @@
     <string name="pref_key_misc_handleHttpScheme" translatable="false">misc.handleHttpScheme</string>
     <string name="pref_key_misc_ftsIcuTokenizer_enabled" translatable="false">misc.ftsIcuTokenizer.enabled</string>
     <string name="pref_key_misc_wipeDB" translatable="false">misc.wipeDB</string>
+    <string name="pref_key_misc_readingHistory_export" translatable="false">misc.readingHistory.export</string>
+    <string name="pref_key_misc_readingHistory_delete" translatable="false">misc.readingHistory.delete</string>
     <string name="pref_key_misc_localQueue" translatable="false">misc.localQueue</string>
     <string name="pref_key_misc_localQueue_category" translatable="false">misc.localQueue.category</string>
     <string name="pref_key_misc_localQueue_notice" translatable="false">misc.localQueue.notice</string>
@@ -92,6 +98,26 @@
     <string name="pref_key_misc_localQueue_removeFirstItem" translatable="false">misc.localQueue.removeFirstItem</string>
     <string name="pref_key_misc_logging_logcatToFile" translatable="false">misc.logging.logcatToFile</string>
 
+    <string name="pref_key_ui_titleFont" translatable="false">ui.titleFont</string>
+    <string name="pref_key_ui_bodyFont" translatable="false">ui.bodyFont</string>
+    <string name="pref_key_ui_customFont" translatable="false">ui.customFont</string>
+    <string name="pref_key_ui_doubleTapFavorite" translatable="false">ui.doubleTapFavorite</string>
+    <string name="pref_key_ui_lists_show" translatable="false">ui.lists.show</string>
+    <string name="pref_key_ui_lists_imageFit" translatable="false">ui.lists.imageFit</string>
+    <string name="pref_key_ui_reader_category" translatable="false">ui.reader.category</string>
+    <string name="pref_key_ui_reader_spacing" translatable="false">ui.reader.spacing</string>
+    <string name="pref_key_ui_reader_margins" translatable="false">ui.reader.margins</string>
+    <string name="pref_key_ui_reader_footerFirst" translatable="false">ui.reader.footerFirst</string>
+    <string name="pref_key_ui_reader_footerSecond" translatable="false">ui.reader.footerSecond</string>
+    <string name="pref_key_ui_reader_footerState" translatable="false">ui.reader.footerState</string>
+    <string name="pref_key_ui_reader_autoRead" translatable="false">ui.reader.autoRead</string>
+    <string name="pref_key_ui_reader_swipeDistance" translatable="false">ui.reader.swipeDistance</string>
+    <string name="pref_key_internal_simpleSync" translatable="false">internal.simpleSync</string>
+    <string name="pref_key_autoDelete_days" translatable="false">autoDelete.days</string>
+    <string name="pref_key_autoDelete_start" translatable="false">autoDelete.start</string>
+    <string name="pref_key_sync_rebuild" translatable="false">sync.rebuild</string>
+    <string name="pref_key_internal_newReader" translatable="false">internal.newReader</string>
+    <string name="pref_key_internal_newLook" translatable="false">internal.newLook</string>
     <string name="pref_key_internal_preferencesVersion" translatable="false">internal.preferencesVersion</string>
     <string name="pref_key_internal_firstRun" translatable="false">internal.firstRun</string>
     <string name="pref_key_internal_configurationIsOk" translatable="false">internal.configurationIsOk</string>

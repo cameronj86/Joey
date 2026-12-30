@@ -11,22 +11,42 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
+import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.greenrobot.greendao.query.LazyList;
 import org.greenrobot.greendao.query.QueryBuilder;
 import org.greenrobot.greendao.query.WhereCondition;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
+import java.util.Set;
 
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.data.DbConnection;
+import fr.gaulupeau.apps.Poche.data.Excerpts;
 import fr.gaulupeau.apps.Poche.data.ListAdapter;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleTagsJoinDao;
@@ -35,14 +55,25 @@ import fr.gaulupeau.apps.Poche.data.dao.FtsDao;
 import fr.gaulupeau.apps.Poche.data.dao.TagDao;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleTagsJoin;
+import fr.gaulupeau.apps.Poche.stats.FailedSave;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
+import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 
 import static fr.gaulupeau.apps.Poche.data.ListTypes.LIST_TYPE_ARCHIVED;
 import static fr.gaulupeau.apps.Poche.data.ListTypes.LIST_TYPE_FAVORITES;
 import static fr.gaulupeau.apps.Poche.data.ListTypes.LIST_TYPE_UNREAD;
 
 public class ArticleListFragment extends RecyclerViewListFragment<Article, ListAdapter>
-        implements ContextMenuItemHandler {
+        implements ListAdapter.Callback {
+
+    /** Implemented by the parent fragment. */
+    interface SelectionListener {
+        void onSelectionChanged(ArticleListFragment fragment);
+    }
+
+    enum ReadingTime { ANY, SHORT, MEDIUM, LONG }
+
+    enum QuickPick { ALL, OLD, SAME_SITE, NEVER_OPENED }
 
     public interface OnFragmentInteractionListener {
         void onRecyclerViewListSwipeUpdate();
@@ -66,6 +97,13 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
     private TagDao tagDao;
 
     private boolean forceContentUpdate;
+
+    private ReadingTime readingTime = ReadingTime.ANY;
+
+    private final Map<Long, String> excerpts = new HashMap<>();
+
+    private boolean selecting;
+    private final Map<Integer, Article> selection = new LinkedHashMap<>();
 
     public static ArticleListFragment newInstance(int listType, String tag) {
         ArticleListFragment fragment = new ArticleListFragment();
@@ -97,6 +135,42 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         setHasOptionsMenu(true);
 
         super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+
+        // the list isn't the direct child of the refresh layout
+        refreshLayout.setOnChildScrollUpCallback(
+                (parent, child) -> recyclerView.canScrollVertically(-1));
+
+        new ItemTouchHelper(new RowSwipeCallback(requireContext(), new RowSwipeCallback.Listener() {
+            @Override
+            public boolean canSwipe() {
+                return !selecting;
+            }
+
+            @Override
+            public void onSwiped(Article article) {
+                toggleRead(article);
+            }
+        })).attachToRecyclerView(recyclerView);
+
+        return view;
+    }
+
+    @Override
+    protected LinearLayoutManager createLayoutManager() {
+        int columns = getResources().getInteger(R.integer.library_columns);
+        return new GridLayoutManager(getActivity(), columns);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+
+        listAdapter.cancelPendingClick();
     }
 
     @Override
@@ -132,6 +206,11 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
     public boolean onOptionsItemSelected(MenuItem item) {
         Log.v(TAG, "Fragment " + listType + " onOptionsItemSelected()");
 
+        if (item.getItemId() == R.id.menu_list_select) {
+            startSelection(null);
+            return true;
+        }
+
         if (item.getItemId() == R.id.menu_list_openRandomArticle) {
             openRandomArticle();
             return true;
@@ -140,19 +219,216 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public boolean handleContextItemSelected(Activity activity, MenuItem item) {
-        return listAdapter.handleContextItemSelected(activity, item);
-    }
-
     public void forceContentUpdate() {
         forceContentUpdate = true;
     }
 
     @Override
     protected ListAdapter createListAdapter(List<Article> list) {
-        return new ListAdapter(App.getInstance(), App.getSettings(),
-                list, position -> openArticle(itemList.get(position).getId()), listType);
+        return new ListAdapter(App.getSettings(), list, this, listType);
+    }
+
+    @Override
+    public void onArticleClick(Article article) {
+        if (!selecting) {
+            openArticle(article.getId());
+            return;
+        }
+
+        if (selection.remove(article.getArticleId()) == null) {
+            selection.put(article.getArticleId(), article);
+        }
+        notifyArticleChanged(article);
+        notifySelectionChanged();
+    }
+
+    @Override
+    public void onArticleDoubleClick(Article article) {
+        boolean favorite = !Boolean.TRUE.equals(article.getFavorite());
+        OperationsHelper.favoriteArticle(App.getInstance(), article.getArticleId(), favorite);
+
+        article.setFavorite(favorite);
+        if (listType == LIST_TYPE_FAVORITES && !favorite) {
+            removeArticle(article);
+        } else {
+            notifyArticleChanged(article);
+        }
+
+        showUndo(favorite ? R.string.snackbar_favorited : R.string.snackbar_unfavorited,
+                () -> OperationsHelper.favoriteArticle(App.getInstance(), article.getArticleId(), !favorite));
+    }
+
+    @Override
+    public void onArticleLongClick(Article article) {
+        if (selecting) {
+            onArticleClick(article);
+        } else {
+            startSelection(article);
+        }
+    }
+
+    @Override
+    public boolean isSelecting() {
+        return selecting;
+    }
+
+    @Override
+    public boolean isSelected(Article article) {
+        return selection.containsKey(article.getArticleId());
+    }
+
+    @Override
+    public String getExcerpt(Article article) {
+        String excerpt = excerpts.get(article.getId());
+        return FailedSave.isFailed(article, excerpt) ? getString(R.string.failedSave_excerpt) : excerpt;
+    }
+
+    private void toggleRead(Article article) {
+        boolean archive = !Boolean.TRUE.equals(article.getArchive());
+        OperationsHelper.archiveArticle(App.getInstance(), article.getArticleId(), archive);
+
+        article.setArchive(archive);
+        if (listType == LIST_TYPE_FAVORITES) {
+            notifyArticleChanged(article);
+        } else {
+            removeArticle(article);
+        }
+
+        showUndo(archive ? R.string.snackbar_markedRead : R.string.snackbar_markedUnread,
+                () -> OperationsHelper.archiveArticle(App.getInstance(), article.getArticleId(), !archive));
+    }
+
+    private int getPosition(Article article) {
+        for (int i = 0; i < itemList.size(); i++) {
+            if (itemList.get(i).getArticleId().equals(article.getArticleId())) return i;
+        }
+        return -1;
+    }
+
+    private void notifyArticleChanged(Article article) {
+        int position = getPosition(article);
+        if (position != -1) listAdapter.notifyItemChanged(position);
+    }
+
+    /** Doesn't wait for the database, which is changed in the background. */
+    private void removeArticle(Article article) {
+        int position = getPosition(article);
+        if (position == -1) return;
+
+        itemList.remove(position);
+        listAdapter.notifyItemRemoved(position);
+        resetScrollListener();
+        updateEmptyView();
+    }
+
+    void showUndo(@StringRes int message, Runnable undo) {
+        showUndo(getString(message), undo);
+    }
+
+    void showUndo(String message, Runnable undo) {
+        View view = getView();
+        if (view == null) return;
+
+        int color = MaterialColors.getColor(view, R.attr.colorOnHighlight);
+        Snackbar.make(view, message, Snackbar.LENGTH_LONG)
+                .setBackgroundTint(MaterialColors.getColor(view, R.attr.colorHighlight))
+                .setTextColor(color)
+                .setActionTextColor(color)
+                .setAction(R.string.action_undo, v -> undo.run())
+                .show();
+    }
+
+    /** @param article the first selected article, or null to start with none */
+    private void startSelection(Article article) {
+        selecting = true;
+        if (article != null) selection.put(article.getArticleId(), article);
+        listAdapter.cancelPendingClick();
+        listAdapter.notifyItemRangeChanged(0, itemList.size());
+        notifySelectionChanged();
+    }
+
+    void stopSelection() {
+        if (!selecting) return;
+
+        selecting = false;
+        selection.clear();
+        listAdapter.notifyItemRangeChanged(0, itemList.size());
+        notifySelectionChanged();
+    }
+
+    List<Article> getSelection() {
+        return new ArrayList<>(selection.values());
+    }
+
+    int getListType() {
+        return listType;
+    }
+
+    /** Replaces the selection with matching articles from the whole list, loaded or not. */
+    void select(QuickPick quickPick) {
+        QueryBuilder<Article> qb = getQueryBuilder();
+        switch (quickPick) {
+            case OLD:
+                Calendar calendar = Calendar.getInstance();
+                calendar.add(Calendar.MONTH, -6);
+                qb.where(ArticleDao.Properties.CreationDate.lt(calendar.getTime()));
+                break;
+
+            case SAME_SITE:
+                Set<String> sites = new HashSet<>();
+                for (Article article : selection.values()) sites.add(article.getDomain());
+                qb.where(ArticleDao.Properties.Domain.in(sites));
+                break;
+
+            case NEVER_OPENED:
+                qb.whereOr(ArticleDao.Properties.ArticleProgress.isNull(),
+                        ArticleDao.Properties.ArticleProgress.le(0));
+                break;
+        }
+
+        selection.clear();
+        for (Article article : list(qb)) selection.put(article.getArticleId(), article);
+
+        listAdapter.notifyItemRangeChanged(0, itemList.size());
+        notifySelectionChanged();
+        if (selection.isEmpty()) {
+            Toast.makeText(getActivity(), R.string.selection_noneFound, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void notifySelectionChanged() {
+        Fragment parent = getParentFragment();
+        if (parent instanceof SelectionListener) {
+            ((SelectionListener) parent).onSelectionChanged(this);
+        }
+    }
+
+    void setReadingTime(ReadingTime readingTime) {
+        if (this.readingTime == readingTime) return;
+
+        this.readingTime = readingTime;
+        reloadFromTop();
+    }
+
+    void refreshRows() {
+        if (listAdapter != null) listAdapter.notifyItemRangeChanged(0, itemList.size());
+    }
+
+    @Override
+    protected void reloadFromTop() {
+        stopSelection(); // it could contain articles that aren't in the list anymore
+
+        super.reloadFromTop();
+    }
+
+    private void updateEmptyView() {
+        View view = getView();
+        if (view == null) return;
+
+        TextView emptyView = view.findViewById(R.id.list_empty);
+        emptyView.setVisibility(itemList.isEmpty() ? View.VISIBLE : View.GONE);
+        emptyView.setText(readingTime == ReadingTime.ANY
+                ? R.string.list_empty : R.string.list_empty_filtered);
     }
 
     @Override
@@ -174,9 +450,13 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
             }
         }
 
+        if (forceContentUpdate) excerpts.clear();
+
         super.resetContent();
 
         forceContentUpdate = false;
+
+        updateEmptyView();
     }
 
     @Override
@@ -188,6 +468,20 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
             qb.offset(PER_PAGE_LIMIT * page);
         }
 
+        List<Article> articles = list(qb);
+        loadExcerpts(articles);
+        return articles;
+    }
+
+    private void loadExcerpts(List<Article> articles) {
+        List<Long> ids = new ArrayList<>();
+        for (Article article : articles) {
+            if (TextUtils.isEmpty(excerpts.get(article.getId()))) ids.add(article.getId());
+        }
+        excerpts.putAll(Excerpts.load(DbConnection.getSession().getDatabase(), ids));
+    }
+
+    private List<Article> list(QueryBuilder<Article> qb) {
         try {
             return detachObjects(qb.list());
         } catch (SQLException e) {
@@ -234,7 +528,22 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
                     FtsDao.getQueryString() + DatabaseUtils.sqlEscapeString(searchQuery) + ")"));
         }
 
+        if (readingTime != ReadingTime.ANY) {
+            // the same rounding as in Article.getEstimatedReadingTime()
+            String minutes = "ROUND(T.\"" + ArticleDao.Properties.EstimatedReadingTime.columnName
+                    + "\" * 200.0 / " + App.getSettings().getReadingSpeed() + ")";
+            qb.where(new WhereCondition.StringCondition(
+                    readingTime == ReadingTime.SHORT ? minutes + " < 10"
+                            : readingTime == ReadingTime.LONG ? minutes + " > 20"
+                            : minutes + " BETWEEN 10 AND 20"));
+        }
+
         switch (sortOrder) {
+            case SHORTEST:
+                qb.orderAsc(ArticleDao.Properties.EstimatedReadingTime)
+                        .orderDesc(ArticleDao.Properties.CreationDate, ArticleDao.Properties.ArticleId);
+                break;
+
             case ASC:
                 qb.orderAsc(ArticleDao.Properties.CreationDate, ArticleDao.Properties.ArticleId);
                 break;
@@ -346,7 +655,10 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
             return oldArticle.getArchive().equals(newArticle.getArchive())
                     && oldArticle.getFavorite().equals(newArticle.getFavorite())
                     && TextUtils.equals(oldArticle.getTitle(), newArticle.getTitle())
-                    && TextUtils.equals(oldArticle.getDomain(), newArticle.getDomain());
+                    && TextUtils.equals(oldArticle.getDomain(), newArticle.getDomain())
+                    && TextUtils.equals(oldArticle.getPreviewPictureURL(), newArticle.getPreviewPictureURL())
+                    && oldArticle.getEstimatedReadingTime() == newArticle.getEstimatedReadingTime()
+                    && Objects.equals(oldArticle.getArticleProgress(), newArticle.getArticleProgress());
         }
 
     }

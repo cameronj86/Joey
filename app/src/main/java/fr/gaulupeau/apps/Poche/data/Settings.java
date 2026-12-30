@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import androidx.preference.PreferenceManager;
@@ -22,10 +23,16 @@ import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.service.WallabagJobService;
 import fr.gaulupeau.apps.Poche.ui.HttpSchemeHandlerActivity;
 import fr.gaulupeau.apps.Poche.ui.Sortable;
+import fr.gaulupeau.apps.Poche.stats.ReadingStat;
+import fr.gaulupeau.apps.Poche.ui.Fonts;
+import fr.gaulupeau.apps.Poche.ui.ReaderStyle;
 import fr.gaulupeau.apps.Poche.ui.Themes;
 import fr.gaulupeau.apps.Poche.ui.preferences.ConnectionWizardActivity;
 
 public class Settings {
+
+    /** What an article row in a list shows. */
+    public enum ListDisplay { TITLE, TEXT, IMAGE }
 
     private static final String TAG = Settings.class.getSimpleName();
 
@@ -73,6 +80,10 @@ public class Settings {
     public void initPreferences() {
         int prefVersion = getInt(R.string.pref_key_internal_preferencesVersion, -1);
 
+        initNewLook(prefVersion);
+        initNewReader();
+        initSimpleSync();
+
         if(prefVersion == PREFERENCES_VERSION) { // preferences are up to date
             return;
         }
@@ -88,8 +99,9 @@ public class Settings {
             } else { // preferences are not migrated -- set some default values
                 boolean isOnyxDevice = Build.MANUFACTURER.equals("Onyx");
                 boolean isEreader = isOnyxDevice || Build.MODEL.equals("NOOK");
-                Themes.Theme theme = isEreader ? Themes.Theme.E_INK : Themes.Theme.LIGHT;
-                prefEditor.putString(context.getString(R.string.pref_key_ui_theme), theme.toString());
+                Themes.Theme theme = isEreader ? Themes.Theme.E_INK : null;
+                prefEditor.putString(context.getString(R.string.pref_key_ui_theme),
+                        theme != null ? theme.toString() : Themes.FOLLOW_SYSTEM);
                 prefEditor.putBoolean(context.getString(R.string.pref_key_ui_onyxworkaround_enabled), isOnyxDevice);
             }
 
@@ -108,6 +120,60 @@ public class Settings {
                 PREFERENCES_VERSION);
 
         prefEditor.apply();
+    }
+
+    /** Moves installs that still have the old defaults to the new ones, once. */
+    private void initNewLook(int prefVersion) {
+        if (contains(R.string.pref_key_internal_newLook)) return;
+
+        SharedPreferences.Editor prefEditor = pref.edit()
+                .putBoolean(context.getString(R.string.pref_key_internal_newLook), true);
+        if (prefVersion != -1) {
+            if (Themes.Theme.LIGHT.toString().equals(getString(R.string.pref_key_ui_theme))) {
+                prefEditor.putString(context.getString(R.string.pref_key_ui_theme), Themes.FOLLOW_SYSTEM);
+            }
+            prefEditor.putBoolean(
+                    context.getString(R.string.pref_key_ui_article_textAlignment_justify), false);
+        }
+        prefEditor.apply();
+    }
+
+    /** Tap zones, swiping and keeping images for offline reading used to be off by default. */
+    private void initNewReader() {
+        if (contains(R.string.pref_key_internal_newReader)) return;
+
+        pref.edit().putBoolean(context.getString(R.string.pref_key_internal_newReader), true)
+                .putBoolean(context.getString(R.string.pref_key_ui_tapToScroll_enabled), true)
+                .putBoolean(context.getString(R.string.pref_key_ui_swipeArticles), true)
+                .putBoolean(context.getString(R.string.pref_key_imageCache_enabled), true)
+                .apply();
+    }
+
+    /** @return after how many days read articles are deleted, 0 for never */
+    public int getAutoDeleteDays() {
+        return getInt(R.string.pref_key_autoDelete_days, 0);
+    }
+
+    /** Starts counting now, so that no article is deleted right away. */
+    public void setAutoDeleteDays(int days) {
+        pref.edit().putInt(context.getString(R.string.pref_key_autoDelete_days), days)
+                .putLong(context.getString(R.string.pref_key_autoDelete_start), System.currentTimeMillis())
+                .apply();
+    }
+
+    public long getAutoDeleteStart() {
+        return getLong(R.string.pref_key_autoDelete_start, Long.MAX_VALUE / 2);
+    }
+
+    /** There is only one kind of sync now, so the options that made others aren't in the settings. */
+    private void initSimpleSync() {
+        if (contains(R.string.pref_key_internal_simpleSync)) return;
+
+        pref.edit().putBoolean(context.getString(R.string.pref_key_internal_simpleSync), true)
+                .putBoolean(context.getString(R.string.pref_key_sync_sweepingAfterFastSync_enabled), true)
+                .putBoolean(context.getString(R.string.pref_key_autoSyncQueue_enabled), true)
+                .putInt(context.getString(R.string.pref_key_autoSync_type), 0)
+                .apply();
     }
 
     public SharedPreferences getSharedPreferences() {
@@ -333,16 +399,8 @@ public class Settings {
         setInt(R.string.pref_key_ui_article_fontSize, fontSize);
     }
 
-    public boolean isArticleFontSerif() {
-        return getBoolean(R.string.pref_key_ui_article_fontSerif, false);
-    }
-
-    public void setArticleFontSerif(boolean value) {
-        setBoolean(R.string.pref_key_ui_article_fontSerif, value);
-    }
-
     public boolean isArticleTextAlignmentJustify() {
-        return getBoolean(R.string.pref_key_ui_article_textAlignment_justify, true);
+        return getBoolean(R.string.pref_key_ui_article_textAlignment_justify, false);
     }
 
     public void setArticleTextAlignmentJustify(boolean value) {
@@ -390,7 +448,7 @@ public class Settings {
     }
 
     public boolean getSwipeArticles() {
-        return getBoolean(R.string.pref_key_ui_swipeArticles, false);
+        return getBoolean(R.string.pref_key_ui_swipeArticles, true);
     }
 
     public void setSwipeArticles(boolean swipeArticles) {
@@ -414,6 +472,122 @@ public class Settings {
         setString(R.string.pref_key_ui_lists_sortOrder, sortOrder.toString());
     }
 
+    public ListDisplay getListDisplay() {
+        try {
+            return ListDisplay.valueOf(getString(R.string.pref_key_ui_lists_show, ""));
+        } catch(IllegalArgumentException e) {
+            return ListDisplay.IMAGE;
+        }
+    }
+
+    public void setListDisplay(ListDisplay value) {
+        setString(R.string.pref_key_ui_lists_show, value.toString());
+    }
+
+    public boolean isListImageFit() {
+        return getBoolean(R.string.pref_key_ui_lists_imageFit, false);
+    }
+
+    public void setListImageFit(boolean value) {
+        setBoolean(R.string.pref_key_ui_lists_imageFit, value);
+    }
+
+    public boolean isDoubleTapFavoriteEnabled() {
+        return getBoolean(R.string.pref_key_ui_doubleTapFavorite, true);
+    }
+
+    public Fonts.Font getTitleFont() {
+        return getEnum(R.string.pref_key_ui_titleFont, Fonts.Font.class, Fonts.Font.CASLON);
+    }
+
+    public Fonts.Font getBodyFont() {
+        return getEnum(R.string.pref_key_ui_bodyFont, Fonts.Font.class, Fonts.Font.SOURCE_SERIF);
+    }
+
+    public void setBodyFont(Fonts.Font font) {
+        setString(R.string.pref_key_ui_bodyFont, font.toString());
+    }
+
+    public ReaderStyle.Spacing getLineSpacing() {
+        return getEnum(R.string.pref_key_ui_reader_spacing, ReaderStyle.Spacing.class, ReaderStyle.Spacing.NORMAL);
+    }
+
+    public void setLineSpacing(ReaderStyle.Spacing value) {
+        setString(R.string.pref_key_ui_reader_spacing, value.toString());
+    }
+
+    public ReaderStyle.Margins getMargins() {
+        return getEnum(R.string.pref_key_ui_reader_margins, ReaderStyle.Margins.class, ReaderStyle.Margins.NORMAL);
+    }
+
+    public void setMargins(ReaderStyle.Margins value) {
+        setString(R.string.pref_key_ui_reader_margins, value.toString());
+    }
+
+    private <T extends Enum<T>> T getEnum(int keyResourceID, Class<T> type, T defaultValue) {
+        try {
+            return Enum.valueOf(type, getString(keyResourceID, ""));
+        } catch(IllegalArgumentException e) {
+            return defaultValue;
+        }
+    }
+
+    /** @return the stat to show in the footer, or null for none */
+    public ReadingStat getFooterStat(boolean first) {
+        String key = context.getString(first
+                ? R.string.pref_key_ui_reader_footerFirst : R.string.pref_key_ui_reader_footerSecond);
+        String name = getString(key, (first
+                ? ReadingStat.ARTICLES_TODAY : ReadingStat.ARTICLES_THIS_YEAR).toString());
+        try {
+            return ReadingStat.valueOf(name);
+        } catch(IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** What the footer shows: 0 the first stat, 1 the second one, 2 the footer is hidden. */
+    public int getFooterState() {
+        return getInt(R.string.pref_key_ui_reader_footerState, 0);
+    }
+
+    public void setFooterState(int state) {
+        setInt(R.string.pref_key_ui_reader_footerState, state);
+    }
+
+    public boolean isAutoReadEnabled() {
+        return getBoolean(R.string.pref_key_ui_reader_autoRead, true);
+    }
+
+    /** @return the part of the screen a swipe has to cover to open another article */
+    public float getSwipeDistance() {
+        try {
+            return Integer.parseInt(getString(R.string.pref_key_ui_reader_swipeDistance, "50")) / 100f;
+        } catch(NumberFormatException e) {
+            return 0.5f;
+        }
+    }
+
+    /** @return one of the constants in Themes, or the name of an older theme */
+    public String getThemeName() {
+        String name = getString(R.string.pref_key_ui_theme);
+        // from when these were the only two
+        if (Themes.Theme.WHITE.toString().equals(name)) return Themes.DAY;
+        if (Themes.Theme.BLACK.toString().equals(name)) return Themes.NIGHT;
+        return name != null ? name : Themes.FOLLOW_SYSTEM;
+    }
+
+    public void setThemeName(String name) {
+        setString(R.string.pref_key_ui_theme, name);
+    }
+
+    public String getCustomFontName() {
+        return getString(R.string.pref_key_ui_customFont);
+    }
+
+    public void setCustomFontName(String name) {
+        setString(R.string.pref_key_ui_customFont, name);
+    }
+
     public Sortable.SortOrder getTagListSortOrder() {
         String sortOrderParam = getString(R.string.pref_key_ui_tagList_sortOrder);
 
@@ -432,16 +606,49 @@ public class Settings {
     }
 
     public Themes.Theme getTheme() {
-        String themeName = getString(R.string.pref_key_ui_theme);
+        String themeName = getThemeName();
+        if (Themes.DAY.equals(themeName)) return getDayTheme();
+        if (Themes.NIGHT.equals(themeName)) return getNightTheme();
 
-        Themes.Theme theme = null;
-        if(themeName != null) {
-            try {
-                theme = Themes.Theme.valueOf(themeName);
-            } catch(IllegalArgumentException ignored) {}
-        }
+        Themes.Theme theme = getEnum(R.string.pref_key_ui_theme, Themes.Theme.class, null);
+        if(theme != null) return theme;
 
-        return theme != null ? theme : Themes.Theme.LIGHT;
+        int nightMode = context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMode == Configuration.UI_MODE_NIGHT_YES
+                ? getNightTheme() : getDayTheme();
+    }
+
+    public Themes.Theme getDayTheme() {
+        return getEnum(R.string.pref_key_ui_dayTheme, Themes.Theme.class, Themes.Theme.WHITE);
+    }
+
+    public void setDayTheme(Themes.Theme theme) {
+        setString(R.string.pref_key_ui_dayTheme, theme.toString());
+    }
+
+    public Themes.Theme getNightTheme() {
+        return getEnum(R.string.pref_key_ui_nightTheme, Themes.Theme.class, Themes.Theme.BLACK);
+    }
+
+    public void setNightTheme(Themes.Theme theme) {
+        setString(R.string.pref_key_ui_nightTheme, theme.toString());
+    }
+
+    public boolean isAccentEnabled() {
+        return getBoolean(R.string.pref_key_ui_accent_enabled, false);
+    }
+
+    public void setAccentEnabled(boolean value) {
+        setBoolean(R.string.pref_key_ui_accent_enabled, value);
+    }
+
+    public Themes.Accent getAccent() {
+        return getEnum(R.string.pref_key_ui_accent, Themes.Accent.class, Themes.Accent.GOLD);
+    }
+
+    public void setAccent(Themes.Accent accent) {
+        setString(R.string.pref_key_ui_accent, accent.toString());
     }
 
     public void setTheme(Themes.Theme theme) {
@@ -499,7 +706,7 @@ public class Settings {
     }
 
     public boolean isTapToScrollEnabled() {
-        return getBoolean(R.string.pref_key_ui_tapToScroll_enabled, false);
+        return getBoolean(R.string.pref_key_ui_tapToScroll_enabled, true);
     }
 
     public void setTapToScrollEnabled(boolean value) {
@@ -707,7 +914,7 @@ public class Settings {
     }
 
     public boolean isImageCacheEnabled() {
-        return getBoolean(R.string.pref_key_imageCache_enabled, false);
+        return getBoolean(R.string.pref_key_imageCache_enabled, true);
     }
 
     public void setImageCacheEnabled(boolean value) {

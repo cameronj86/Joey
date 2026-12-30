@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reader_footer"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/reader_footer_height"
+    android:layout_gravity="bottom"
+    android:background="?android:attr/windowBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <ProgressBar
+        android:id="@+id/reader_footer_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:importantForAccessibility="no"
+        android:max="1000"
+        android:minHeight="0dp"
+        android:progressDrawable="@drawable/progress_article"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/library_margin"
+        android:paddingEnd="@dimen/library_margin">
+
+        <TextView
+            android:id="@+id/reader_footer_position"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="?attr/colorMuted"
+            android:textSize="@dimen/library_meta"/>
+
+        <TextView
+            android:id="@+id/reader_footer_stat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorMuted"
+            android:textSize="@dimen/library_meta"/>
+    </LinearLayout>
+</LinearLayout>
