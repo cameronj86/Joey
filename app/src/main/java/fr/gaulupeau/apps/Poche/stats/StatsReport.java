@@ -35,14 +35,15 @@ public class StatsReport {
     }
 
     static class Session {
-        int articleId;
+        /** Wallabag's ID in Joey, something else in other apps. */
+        String articleId;
         long startedAt;
         long activeMs;
         int wordsRead;
     }
 
     static class Event {
-        int articleId;
+        String articleId;
         ReadingLog.EventType type;
         long happenedAt;
         String title;
@@ -132,13 +133,13 @@ public class StatsReport {
         dayMinutes = new int[endDay - firstDay];
         dayArticles = new int[endDay - firstDay];
 
-        Map<Integer, Integer> wordsRead = addSessions(sessions);
+        Map<String, Integer> wordsRead = addSessions(sessions);
         addEvents(events, wordsRead);
         hasEarlier = since != 0 && getDay(since) < firstDay;
     }
 
-    private Map<Integer, Integer> addSessions(List<Session> sessions) {
-        Map<Integer, Integer> wordsRead = new HashMap<>();
+    private Map<String, Integer> addSessions(List<Session> sessions) {
+        Map<String, Integer> wordsRead = new HashMap<>();
         TreeMap<Integer, Long> activeMs = new TreeMap<>(); // by day
         long periodWords = 0;
 
@@ -175,10 +176,10 @@ public class StatsReport {
         return wordsRead;
     }
 
-    private void addEvents(List<Event> events, Map<Integer, Integer> wordsRead) {
-        Map<Integer, Event> read = new HashMap<>();
-        Map<Integer, Event> gone = new HashMap<>(); // marked as read or deleted
-        Map<Integer, Event> failedSaves = new HashMap<>();
+    private void addEvents(List<Event> events, Map<String, Integer> wordsRead) {
+        Map<String, Event> read = new HashMap<>();
+        Map<String, Event> gone = new HashMap<>(); // marked as read or deleted
+        Map<String, Event> failedSaves = new HashMap<>();
 
         for (Event event : events) {
             if (event.type == ReadingLog.EventType.SAVE_FAILED) {
@@ -271,7 +272,7 @@ public class StatsReport {
         return domain == null ? null : domain.startsWith("www.") ? domain.substring(4) : domain;
     }
 
-    private static void add(Map<Integer, Integer> map, int key, int value) {
+    private static void add(Map<String, Integer> map, String key, int value) {
         Integer before = map.get(key);
         map.put(key, (before == null ? 0 : before) + value);
     }
@@ -305,7 +306,7 @@ public class StatsReport {
                 + ReadingLogDbHelper.TABLE_SESSION, null)) {
             while (c.moveToNext()) {
                 Session session = new Session();
-                session.articleId = c.getInt(0);
+                session.articleId = c.getString(0);
                 session.startedAt = c.getLong(1);
                 session.activeMs = c.getLong(2);
                 session.wordsRead = c.getInt(3);
@@ -318,7 +319,7 @@ public class StatsReport {
                 + " FROM " + ReadingLogDbHelper.TABLE_EVENT + " ORDER BY _id", null)) {
             while (c.moveToNext()) {
                 Event event = new Event();
-                event.articleId = c.getInt(0);
+                event.articleId = c.getString(0);
                 event.type = ReadingLog.EventType.valueOf(c.getString(1));
                 event.happenedAt = c.getLong(2);
                 event.title = c.getString(3);

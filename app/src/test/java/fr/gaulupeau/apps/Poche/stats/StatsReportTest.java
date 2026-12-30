@@ -148,7 +148,7 @@ public class StatsReportTest {
 
     private void session(int id, long time, int minutes, int words) {
         StatsReport.Session session = new StatsReport.Session();
-        session.articleId = id;
+        session.articleId = String.valueOf(id);
         session.startedAt = time;
         session.activeMs = minutes * 60_000L;
         session.wordsRead = words;
@@ -157,7 +157,7 @@ public class StatsReportTest {
 
     private void event(int id, EventType type, String domain, int month, int day) {
         StatsReport.Event event = new StatsReport.Event();
-        event.articleId = id;
+        event.articleId = String.valueOf(id);
         event.type = type;
         event.happenedAt = at(month, day, 12);
         event.domain = domain;
