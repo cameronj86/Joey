@@ -36,6 +36,8 @@ class FailedSavePage {
 
     /** Each has a picture in the assets, and a joke in the string array at the same position. */
     private static final String[] PICTURES = {"computer", "printer", "cable"};
+    /** Two of them in a bare room: one asks questions, the other is part machine. */
+    private static final String PICTURE_BLOCKED = "interview";
 
     private static final Random RANDOM = new Random();
     private static int lastPicture = -1;
@@ -46,6 +48,14 @@ class FailedSavePage {
         // a different one each time
         lastPicture = lastPicture < 0 ? RANDOM.nextInt(PICTURES.length)
                 : (lastPicture + 1 + RANDOM.nextInt(PICTURES.length - 1)) % PICTURES.length;
+
+        String picture = PICTURES[lastPicture];
+        String headline = context.getResources()
+                .getStringArray(R.array.failedSave_headlines)[lastPicture];
+        if (kind == FailedSave.Kind.BLOCKED && RANDOM.nextBoolean()) {
+            picture = PICTURE_BLOCKED;
+            headline = context.getString(R.string.failedSave_headline_blocked);
+        }
 
         String site = article.getDomain();
         if (TextUtils.isEmpty(site)) site = context.getString(R.string.failedSave_site);
@@ -64,14 +74,13 @@ class FailedSavePage {
 
         StringBuilder sb = new StringBuilder();
         sb.append("<style>").append(CSS).append("</style><div class=\"failed\">")
-                .append("<img alt=\"\" src=\"failed-save/").append(PICTURES[lastPicture]).append(".svg\">")
-                .append("<h2>").append(escapeHtml(context.getResources()
-                        .getStringArray(R.array.failedSave_headlines)[lastPicture])).append("</h2>")
+                .append("<img alt=\"\" src=\"failed-save/").append(picture).append(".svg\">")
+                .append("<h2>").append(escapeHtml(headline)).append("</h2>")
                 .append("<p>").append(escapeHtml(context.getString(reason, site))).append("</p>")
                 .append("<p class=\"source\">").append(escapeHtml(article.getUrl())).append("</p>");
         appendLink(sb, "button", URL_OPEN_HERE, context.getString(R.string.failedSave_openHere));
         appendLink(sb, "button", URL_OPEN_IN_BROWSER, context.getString(R.string.d_urlAction_openInBrowser));
-        if (kind != FailedSave.Kind.EMPTY) {
+        if (kind != FailedSave.Kind.EMPTY || FailedSave.hasText(article)) {
             appendLink(sb, "saved", URL_SHOW_SAVED, context.getString(R.string.failedSave_showSaved));
         }
         return sb.append("</div>").toString();

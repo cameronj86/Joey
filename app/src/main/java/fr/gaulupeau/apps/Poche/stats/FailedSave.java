@@ -27,6 +27,9 @@ public class FailedSave {
     /** Pages that ask for a proof of being human are short. Articles about them aren't. */
     private static final int BLOCKED_MAX_WORDS = 120;
 
+    /** Fewer are what is left of a page, such as "Loading". Short posts can be very short. */
+    private static final int MIN_WORDS = 5;
+
     /** The default of wallabag.fetching_error_message, and the address it links to. */
     private static final Pattern NOT_FETCHED = Pattern.compile(
             "wallabag can.{1,8}t retrieve contents for this article|errors_during_fetching",
@@ -36,14 +39,20 @@ public class FailedSave {
             + "|just a moment|attention required|access denied|access to this page has been denied"
             + "|are you a robot|robot or human|security check|vercel security checkpoint"
             + "|human verification|verify(ing)? (that )?you are (a )?human|bot verification"
-            + "|pardon our interruption|ddos-guard|403 forbidden|request blocked|captcha\\W*$)",
+            + "|pardon our interruption|ddos-guard|403 forbidden|request blocked|captcha\\W*$"
+            + "|one moment|please wait\\W*$|checking your browser|you have been blocked|are you human"
+            + "|(please )?(verify|confirm) (that )?you('|’| a)re (a )?human"
+            + "|performing security verification|too many requests|429\\b|bot check|challenge validation"
+            + "|(human|captcha|browser|security) (challenge|verification|check)\\W*$)",
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern BLOCKED_TEXT = Pattern.compile(
             "enable javascript and cookies to continue|verify (that )?you('|’| a)re (a )?human"
             + "|(are|you're|you’re) not a robot|unusual traffic from your|checking your browser"
             + "|please enable js and disable any ad blocker|(solve|complete) (the|this) captcha"
-            + "|press (and|&) hold to confirm",
+            + "|press (and|&) hold to confirm|performing security verification|incapsula incident"
+            + "|cloudflare ray id|javascript is (disabled|not available)|please enable cookies"
+            + "|automated (access|requests|traffic)|prove (that )?you('|’| a)re (a )?human",
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern MEDIA = Pattern.compile("<(img|video|audio|iframe|embed|object|picture|svg)\\b",
@@ -60,7 +69,16 @@ public class FailedSave {
     public static Kind getKind(Article article) {
         String content = article.getContent();
         // null: too long to load, so there is something
-        return content == null ? null : getKind(article.getTitle(), content);
+        if (content == null) return null;
+
+        Kind kind = getKind(article.getTitle(), content);
+        return kind == null && WordCounter.count(content) < MIN_WORDS && !MEDIA.matcher(content).find()
+                ? Kind.EMPTY : kind;
+    }
+
+    public static boolean hasText(Article article) {
+        String content = article.getContent();
+        return content == null || WordCounter.count(content) > 0;
     }
 
     /** For lists: cheaper, but articles with pictures only are not checked. */

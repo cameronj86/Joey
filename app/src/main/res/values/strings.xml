@@ -523,10 +523,12 @@
     <string name="failedSave_site">the site</string>
     <string name="failedSave_notFetched">wallabag couldn\'t get the text of this page from %s.</string>
     <string name="failedSave_blocked">It looks like %s asked wallabag to prove it\'s human. It couldn\'t.</string>
-    <string name="failedSave_empty">wallabag saved this page from %s, but found no text in it.</string>
+    <string name="failedSave_empty">wallabag saved this page from %s, but found next to nothing in it.</string>
     <string name="failedSave_openHere">Open here</string>
     <string name="failedSave_showSaved">Show what was saved</string>
     <string name="failedSave_excerpt">The text couldn\'t be saved. Tap for other ways to read it.</string>
+    <!-- For a picture of a wallaby that shows a captcha to another one, which is half a robot -->
+    <string name="failedSave_headline_blocked">\"It doesn\'t look like anything to me\"</string>
     <!-- One for each picture: a wallaby with an error on its computer, a broken printer, an unplugged cable -->
     <string-array name="failedSave_headlines">
         <item>That didn\'t compute</item>

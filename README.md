@@ -5,6 +5,10 @@ This is a fork of [wallabag/android-app](https://github.com/wallabag/android-app
 > [!NOTE]
 > I made this for myself and share it as something to build on. There is no support, and I may not follow upstream. For the maintained app, use the original.
 
+## Get it
+
+Download the APK from the [releases page](https://github.com/cameronj86/wallabag-android-app/releases), or add this repository to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates. It installs next to the original app and has its own data, so you have to log in again.
+
 ## What's different from upstream
 
 <table>
@@ -16,7 +20,7 @@ This is a fork of [wallabag/android-app](https://github.com/wallabag/android-app
 <tr>
 <td width="33%" valign="top"><img src="/readme/fork/article.webp" alt="An article with a picture on top and a footer with progress"><br><b>Reader</b><br>Tap right or left for the next or previous screen, swipe for another article. The footer has the time left and your stats. Finished articles are marked as read, with undo.</td>
 <td width="33%" valign="top"><img src="/readme/fork/layout.webp" alt="Panel with font, size, spacing, margins and theme"><br><b>Layout panel</b><br>Font, size, spacing, margins and theme change on the spot. Ten fonts are included, and you can add your own.</td>
-<td width="33%" valign="top"><img src="/readme/fork/failed-save.webp" alt="A frustrated wallaby at a computer with an error message"><br><b>Failed saves</b><br>When a site only gave wallabag a captcha or an error, you get this page and can open the original.</td>
+<td width="33%" valign="top"><img src="/readme/fork/failed-save.webp" alt="Two wallabies face to face in a bare room, one of them half robot"><br><b>Failed saves</b><br>When a site only gave wallabag a captcha or an error, you get this page and can open the original.</td>
 </tr>
 </table>
 <table>
@@ -30,7 +34,7 @@ The screenshots are rendered from the app with made-up articles.
 
 **Also different**
 
-- **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. A full sync is now "Rebuild local library" in the settings.
+- **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. Pulling down ends with a short line on what changed. A full sync is now "Rebuild local library" in the settings.
 - **Auto-delete:** read articles can be deleted after 7 to 180 days, on the server too. It's off by default. Favorites and articles with highlights stay.
 - **Offline images** are on by default, and so are tap zones and swiping between articles.
 - **Reading history** is kept on the device in its own database, so it survives deleted articles and rebuilds. It never goes to the wallabag server, and you can export it as JSON.

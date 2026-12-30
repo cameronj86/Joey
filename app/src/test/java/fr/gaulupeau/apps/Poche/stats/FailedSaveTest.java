@@ -29,6 +29,18 @@ public class FailedSaveTest {
     }
 
     @Test
+    public void moreCaptchaPages() {
+        for (String title : new String[]{"Human Verification", "One moment, please...", "Please wait",
+                "Too Many Requests", "Browser check", "Verify you're human", "429 Too Many Requests"}) {
+            assertEquals(title, Kind.BLOCKED, FailedSave.getKind(title, "<p>A line of text.</p>"));
+        }
+        assertEquals(Kind.BLOCKED, FailedSave.getKind("tideline.example",
+                "<p>Performance and security by Cloudflare Ray ID: 8a</p>"));
+        assertNull(FailedSave.getKind("One moment", LONG_TEXT));
+        assertNull(FailedSave.getKind("Please wait for the ferry", "<p>A line of text about it.</p>"));
+    }
+
+    @Test
     public void emptyPages() {
         assertEquals(Kind.EMPTY, FailedSave.getKind("The late light", "<p> </p>"));
         assertNull(FailedSave.getKind("One photo", "<p><img src=\"a.jpg\"/></p>"));
