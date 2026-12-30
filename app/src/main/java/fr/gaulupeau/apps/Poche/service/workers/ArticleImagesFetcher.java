@@ -10,7 +10,9 @@ import org.greenrobot.greendao.query.QueryBuilder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import fr.gaulupeau.apps.Poche.data.StorageHelper;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
@@ -21,6 +23,7 @@ import fr.gaulupeau.apps.Poche.events.FetchImagesFinishedEvent;
 import fr.gaulupeau.apps.Poche.events.FetchImagesProgressEvent;
 import fr.gaulupeau.apps.Poche.events.FetchImagesStartedEvent;
 import fr.gaulupeau.apps.Poche.network.ImageCacheUtils;
+import fr.gaulupeau.apps.Poche.network.ImageCacheUtils.DownloadResult;
 import fr.gaulupeau.apps.Poche.service.ActionRequest;
 import fr.gaulupeau.apps.Poche.service.ActionResult;
 
@@ -31,6 +34,12 @@ import static fr.gaulupeau.apps.Poche.events.EventHelper.removeStickyEvent;
 public class ArticleImagesFetcher extends BaseNetworkWorker {
 
     private static final String TAG = ArticleImagesFetcher.class.getSimpleName();
+
+    /** Some sites are gone for good, so an article isn't tried forever. */
+    private static final int MAX_ATTEMPTS = 3;
+
+    /** Failed attempts by article ID. Starts over with the app. */
+    private static final Map<Integer, Integer> failedAttempts = new ConcurrentHashMap<>();
 
     public ArticleImagesFetcher(Context context) {
         super(context);
@@ -80,6 +89,7 @@ public class ArticleImagesFetcher extends BaseNetworkWorker {
 
         List<Integer> processedArticles = new ArrayList<>(totalNumber);
         Set<Integer> changedArticles = new HashSet<>(totalNumber);
+        Set<Integer> unfinishedArticles = new HashSet<>();
 
         int dbQuerySize = 50;
 
@@ -118,11 +128,18 @@ public class ArticleImagesFetcher extends BaseNetworkWorker {
                     content = "<img src=\"" + article.getPreviewPictureURL() + "\"/>" + content;
                 }
 
-                if (ImageCacheUtils.cacheImages(article.getArticleId().longValue(), content)) {
+                Set<DownloadResult> results = ImageCacheUtils.cacheImages(
+                        article.getArticleId().longValue(), content);
+                if (results.contains(DownloadResult.DOWNLOADED)) {
                     changedArticles.add(article.getArticleId());
                 }
 
                 processedArticles.add(article.getArticleId());
+                if (!results.contains(DownloadResult.FAILED_FOR_NOW)) {
+                    failedAttempts.remove(article.getArticleId());
+                } else if (canTryAgain(article)) {
+                    unfinishedArticles.add(article.getArticleId());
+                }
 
                 Log.d(TAG, "fetchImages() processing article " + article.getArticleId() + " finished");
             }
@@ -138,8 +155,10 @@ public class ArticleImagesFetcher extends BaseNetworkWorker {
                         .unique();
 
                 if (article != null) {
-                    article.setImagesDownloaded(true);
-                    articleDao.update(article);
+                    if (!unfinishedArticles.contains(articleID)) {
+                        article.setImagesDownloaded(true);
+                        articleDao.update(article);
+                    }
 
                     if (changedArticles.contains(articleID)) {
                         // maybe add another change type for unsuccessful articles?
@@ -157,6 +176,17 @@ public class ArticleImagesFetcher extends BaseNetworkWorker {
         }
 
         Log.d(TAG, "fetchImages() finished");
+    }
+
+    private static boolean canTryAgain(Article article) {
+        Integer attempts = failedAttempts.get(article.getArticleId());
+        attempts = attempts == null ? 1 : attempts + 1;
+        if (attempts < MAX_ATTEMPTS) {
+            failedAttempts.put(article.getArticleId(), attempts);
+            return true;
+        }
+        failedAttempts.remove(article.getArticleId());
+        return false;
     }
 
 }

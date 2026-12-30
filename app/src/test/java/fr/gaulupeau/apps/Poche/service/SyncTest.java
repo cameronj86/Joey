@@ -2,8 +2,11 @@ package fr.gaulupeau.apps.Poche.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+
+import android.os.Environment;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -14,6 +17,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.shadows.ShadowEnvironment;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -32,7 +36,9 @@ import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
+import fr.gaulupeau.apps.Poche.network.ImageCacheUtils;
 import fr.gaulupeau.apps.Poche.network.WallabagConnection;
+import fr.gaulupeau.apps.Poche.service.workers.ArticleImagesFetcher;
 import fr.gaulupeau.apps.Poche.service.workers.ArticleUpdateWorker;
 import fr.gaulupeau.apps.Poche.service.workers.ArticleUpdater;
 import fr.gaulupeau.apps.Poche.service.workers.DeletedArticleSweeper;
@@ -255,6 +261,41 @@ public class SyncTest {
         return update;
     }
 
+    @Test
+    public void imagesThatFailAreTriedAgain() throws Exception {
+        ShadowEnvironment.setExternalStorageState(Environment.MEDIA_MOUNTED);
+        String image = server.url("/late.jpg").toString();
+        wallabag.add(41, "With an image").put("content", "<p><img src=\"" + image + "\"></p>");
+        wallabag.add(42, "Site is down").put("content",
+                "<p><img src=\"" + server.url("/down.jpg") + "\"></p>");
+        wallabag.add(43, "Image is gone").put("content",
+                "<p><img src=\"" + server.url("/gone.jpg") + "\"></p>");
+        wallabag.errors.put("/late.jpg", 503);
+        wallabag.errors.put("/down.jpg", 503);
+        wallabag.errors.put("/gone.jpg", 404);
+        assertTrue(sync().isSuccess());
+
+        fetchImages();
+        assertFalse(article(41).getImagesDownloaded());
+        assertFalse(article(42).getImagesDownloaded());
+        assertTrue(article(43).getImagesDownloaded());
+
+        wallabag.errors.remove("/late.jpg");
+        fetchImages();
+        assertTrue(article(41).getImagesDownloaded());
+        assertNotNull(ImageCacheUtils.getCachedImageFile(image, 41));
+        assertFalse(article(42).getImagesDownloaded());
+
+        fetchImages();
+        assertTrue(article(42).getImagesDownloaded()); // enough
+    }
+
+    private static void fetchImages() {
+        new ArticleImagesFetcher(App.getInstance())
+                .fetch(new ActionRequest(ActionRequest.Action.FETCH_IMAGES));
+        DbConnection.getSession().clear();
+    }
+
     private ActionResult sync() {
         unsent = null;
         ActionRequest update = update(ArticleUpdater.UpdateType.FAST);
@@ -357,6 +398,7 @@ public class SyncTest {
             HttpUrl form = HttpUrl.parse("http://a/?" + (request.getBody() == null ? ""
                     : request.getBody().utf8()));
 
+            if (path.endsWith(".jpg")) return json(200, "an image");
             if (path.equals("/oauth/v2/token")) {
                 if (!loginWorks) {
                     return json(400, "{\"error\":\"invalid_grant\","
