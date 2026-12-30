@@ -95,7 +95,7 @@
     <string name="themeName_solarized">Prześwietlony (solarized)</string>
     <string name="menu_readArticle_increaseFontSize">Zwiększ rozmiar czcionki</string>
     <string name="menu_readArticle_decreaseFontSize">Zmniejsz rozmiar czcionki</string>
-    <string name="aboutText"><b>Aplikacja wallabag dla Androida</b>
+    <string name="aboutText"><b>Joey – Aplikacja wallabag dla Androida</b>
 \n wallabag to samodzielna aplikacja, dzięki której nie przegapisz już żadnych treści. Kliknij, zapisz i przeczytaj wyciągniętą treść w wolnym czasie.</string>
     <string name="readSpeed">Prędkość czytania</string>
     <string name="voiceHeight">Wysokość głosu</string>
@@ -104,8 +104,8 @@
     <string name="downloadAsFileArticleDownloaded">Artykuł pobrany</string>
     <string name="downloadAsFileArticleDownloadedDetail">Artykuł %s pobrany</string>
     <string name="downloadAsFileTouchToOpen">Dotknij, aby otworzyć</string>
-    <string name="downloadAsFileProgressDetail">wallabag pobiera twój artykuł %1$s do %2$s</string>
-    <string name="downloadAsFileProgress">wallabag pobiera twój artykuł do %s</string>
+    <string name="downloadAsFileProgressDetail">Joey pobiera twój artykuł %1$s do %2$s</string>
+    <string name="downloadAsFileProgress">Joey pobiera twój artykuł do %s</string>
     <string name="notification_updatingArticles">Aktualizacja artykułów</string>
     <string name="notification_updatingArticles_full">Przeprowadzanie pełnej aktualizacji</string>
     <string name="notification_updatingArticles_fast">Przeprowadzanie szybkiej aktualizacji</string>
@@ -207,13 +207,13 @@
     <string name="pref_desc_imageCache_enabled">Automatyczne pobieranie wszystkich zdjęć z każdego artykułu na urządzenie (zajmuje dużo czasu i miejsca, jeśli lista artykułów jest długa)</string>
     <string name="pref_categoryName_miscellaneous">Różne</string>
     <string name="pref_name_misc_handleHttpScheme">Obsłuż schemat HTTP</string>
-    <string name="pref_desc_misc_handleHttpScheme">Pokaż wallabag na liście przeglądarek internetowych</string>
+    <string name="pref_desc_misc_handleHttpScheme">Pokaż Joey na liście przeglądarek internetowych</string>
     <string name="pref_name_misc_wipeDB">Wyczyść bazę danych</string>
     <string name="pref_desc_misc_wipeDB">Usuwa artykuły i wszystkie niezsynchronizowane lokalne zmiany i adresy URL z lokalnej bazy danych</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Wyczyścić bazę danych\?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Czy na pewno chcesz wyczyścić bazę danych\?</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Użyto nieprawidłowego identyfikatora URI połączenia</string>
-    <string name="connectionWizard_welcome_titleMessage">Witaj w wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Witaj w Joey.</string>
     <string name="connectionWizard_welcome_text">Najpierw skonfiguruj połączenie za pomocą kreatora.</string>
     <string name="connectionWizard_welcome_rerunNotice">(Zawsze możesz ponownie uruchomić kreatora połączenia w zakładce \"Ustawienia\")</string>
     <string name="connectionWizard_welcome_prev">Pomiń</string>
@@ -277,7 +277,7 @@
     <string name="notification_channel_group_name_tts">Tekst na mowę (TTS)</string>
     <string name="notification_channel_group_name_sync">Synchronizacja</string>
     <string name="notification_channel_group_name_other">Inne</string>
-    <string name="notification_channel_name_tts">Tekst na mowę (TTS) wallabag</string>
+    <string name="notification_channel_name_tts">Tekst na mowę (TTS) Joey</string>
     <string name="notification_channel_name_sync">Synchronizacja</string>
     <string name="notification_channel_name_downloading_articles">Pobieranie plików PDF</string>
     <string name="notification_channel_name_error">Błędy</string>

@@ -87,8 +87,8 @@
     <string name="readVolume">صوت القراءة</string>
     <string name="menuDownloadAsFile">التحميل كملف</string>
     <string name="downloadAsFileTouchToOpen">انقر للفتح</string>
-    <string name="downloadAsFileProgressDetail">Wallabag يحمل مقالتك %1$s في %2$s</string>
-    <string name="downloadAsFileProgress">Wallabag يحمل مقالتك في %s</string>
+    <string name="downloadAsFileProgressDetail">Joey يحمل مقالتك %1$s في %2$s</string>
+    <string name="downloadAsFileProgress">Joey يحمل مقالتك في %s</string>
     <string name="notification_updatingArticles_full">القيام بتحديث شامل</string>
     <string name="notification_updatingArticles_fast">القيام بتحديث سريع</string>
     <string name="notification_sweepingDeletedArticles">مسح المقالات المحذوفة</string>
@@ -210,7 +210,7 @@
     <string name="themeName_light">مضيء</string>
     <string name="themeName_light_contrast">مضيء (فرق مرتفغ في الألوان)</string>
     <string name="menu_readArticle_decreaseFontSize">خفض حجم الخط</string>
-    <string name="aboutText"><b>wallabag app for Android</b>
+    <string name="aboutText"><b>Joey, a wallabag app for Android</b>
 \n \u0020Wallabag هو تطبيق قابل للاستضافة ذاتيا، مما يسمح لك بعدم تفويت أي محتوى بعد الآن. انقر واحفظ واقرأ المحتوى المستخرج على راحتك.</string>
     <string name="dialog_title_downloadFileFormat">اختار نوع الملف</string>
     <string name="notification_updatingArticles">تحديث المقالات</string>
@@ -220,7 +220,7 @@
     <string name="notification_downloadingImages">تحميل الصور…</string>
     <string name="menu_changeTitle">تغيير العنوان</string>
     <string name="notification_unknownError">خطأ مجهول</string>
-    <string name="notification_channel_name_tts">Wallabag تحويل النص إلى مسموع</string>
+    <string name="notification_channel_name_tts">Joey تحويل النص إلى مسموع</string>
     <string name="notification_channel_name_error">أخطاء</string>
     <string name="menu_lists_search">بحث</string>
     <string name="notification_channel_name_sync">مزامنة</string>

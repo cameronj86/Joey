@@ -158,7 +158,7 @@
     <string name="noPreviousArticle">Det er ingen tidligere artikkel i gjeldende liste</string>
     <string name="noNextArticle">Ingen flere artikler i gjeldende liste</string>
     <string name="themeName_solarized">Solarisert</string>
-    <string name="aboutText"><b>wallabag app for Android</b>
+    <string name="aboutText"><b>Joey, a wallabag app for Android</b>
 \n wallabag er en egendriftbar app, som gjør at du ikke vil gå glipp av noe innhold lenger. Klikk, lagre og les artikler når det passer deg.</string>
     <string name="pref_desc_connection_url">Eksempler:\n
         https://wallabag.example.com\n
@@ -197,13 +197,13 @@
     <string name="pref_desc_imageCache_enabled">Automatisk nedlasting av alle bilder fra hver artikkel til enheten (tar tid og plass dersom artikkellisten er lang)</string>
     <string name="pref_categoryName_miscellaneous">Ymse</string>
     <string name="pref_name_misc_handleHttpScheme">Behandle HTTP-metode</string>
-    <string name="pref_desc_misc_handleHttpScheme">Vis wallabag i listen over nettlesere</string>
+    <string name="pref_desc_misc_handleHttpScheme">Vis Joey i listen over nettlesere</string>
     <string name="pref_name_misc_wipeDB">Tøm database</string>
     <string name="pref_desc_misc_wipeDB">Tømmer alle artikler fra lokal database, fjerner også alle ikke-synkroniserte lokale endringer og nettadresser</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Tøm database?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Er du sikker på at du ønsker å tømme databasen?</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Uriktig tilkoblings-URI brukt</string>
-    <string name="connectionWizard_welcome_titleMessage">Velkommen til wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Velkommen til Joey.</string>
     <string name="connectionWizard_welcome_text">Før du bruker wallabag må du sette opp en tilkobling. Tilkoblingsveiviseren vil hjelpe deg med det.</string>
     <string name="connectionWizard_welcome_rerunNotice">(Du kan kjøre tilkoblingsveiviseren på nytt fra «Innstillinger» når som helst.)</string>
     <string name="connectionWizard_welcome_prev">Hopp over</string>
@@ -233,8 +233,8 @@
     <string name="downloadAsFileArticleDownloaded">Artikkel nedlastet</string>
     <string name="downloadAsFileArticleDownloadedDetail">Artikkel %s nedlastet</string>
     <string name="downloadAsFileTouchToOpen">Trykk for å åpne</string>
-    <string name="downloadAsFileProgressDetail">wallabag laster ned din artikkel %1$s på %2$s</string>
-    <string name="downloadAsFileProgress">wallabag laster ned din artikkel på %s</string>
+    <string name="downloadAsFileProgressDetail">Joey laster ned din artikkel %1$s på %2$s</string>
+    <string name="downloadAsFileProgress">Joey laster ned din artikkel på %s</string>
     <string name="notification_serverError">Tjenerfeil</string>
     <string name="lastUpdateTimeLabel">Siste oppdatering: %s</string>
     <string name="listItem_estimatedReadingTime">%d min</string>
@@ -268,7 +268,7 @@
     <string name="notification_channel_group_name_tts">Tekst-til-tale</string>
     <string name="notification_channel_group_name_sync">Synkroniserer</string>
     <string name="notification_channel_group_name_other">Annet</string>
-    <string name="notification_channel_name_tts">wallabag tekst-til-tale</string>
+    <string name="notification_channel_name_tts">Joey tekst-til-tale</string>
     <string name="notification_channel_name_sync">Synkroniserer</string>
     <string name="notification_channel_name_downloading_articles">Laster ned PDF-filer</string>
     <string name="notification_channel_name_error">Feil</string>

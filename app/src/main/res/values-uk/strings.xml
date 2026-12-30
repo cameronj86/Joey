@@ -61,7 +61,7 @@
     <string name="themeName_solarized">Соняшно</string>
     <string name="menu_readArticle_increaseFontSize">Збільшити розмір шрифта</string>
     <string name="menu_readArticle_decreaseFontSize">Зменшити розмір шрифта</string>
-    <string name="aboutText"><b>wallabag для Android</b>\n \u0020wallabag - це самодостатній локальний додаток, що дозволяє не втратити більше контент. Клікни, збережи та читай вибраний контент на Твоєму пристрої та у своє задоволення.</string>
+    <string name="aboutText"><b>Joey – wallabag для Android</b>\n \u0020wallabag - це самодостатній локальний додаток, що дозволяє не втратити більше контент. Клікни, збережи та читай вибраний контент на Твоєму пристрої та у своє задоволення.</string>
     <string name="readSpeed">Швидкість_читання</string>
     <string name="voiceHeight">Тембр голосу</string>
     <string name="readVolume">Гучність читання</string>
@@ -233,7 +233,7 @@
     <string name="misc_logging_logcatToFile_result_saved">Журнал збережено у %s</string>
     <string name="misc_logging_logcatToFile_result_error">Помилка: %s</string>
     <string name="connectionWizard_misc_scanQrCode">Скануй QR-код</string>
-    <string name="connectionWizard_welcome_titleMessage">Ласкаво просимо до wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Ласкаво просимо до Joey.</string>
     <string name="connectionWizard_welcome_prev">Пропустити</string>
     <string name="connectionWizard_welcome_next">Далі</string>
     <string name="connectionWizard_providerSelection_titleMessage">Оберіть провайдера wallabag</string>

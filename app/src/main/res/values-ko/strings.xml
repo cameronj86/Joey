@@ -7,7 +7,7 @@
     <string name="pref_name_imageCache_enabled">문서 이미지를 캐시에 저장</string>
     <string name="manageTags_title">태그 관리</string>
     <string name="pref_categoryDesc_connection_advanced_httpAuth">뭔지 모르면 비워 두어라</string>
-    <string name="pref_desc_misc_handleHttpScheme">웹 브라우저 목록에 wallabag 표시</string>
+    <string name="pref_desc_misc_handleHttpScheme">웹 브라우저 목록에 Joey 표시</string>
     <string name="pref_categoryName_ui_screenScrolling">화면 스크롤</string>
     <string name="pref_categoryName_sync">동기화</string>
     <string name="pref_desc_runConnectionWizard">기본 연결 설정 설정 지원</string>
@@ -92,7 +92,7 @@
     <string name="share_text_extra">" @wallabagapp을 통해"</string>
     <string name="testConnection_errorMessage_incorrectCredentials">로그인 할수없음 - 유저아이디와 패스워드를 확인바랍니다</string>
     <string name="navigation_drawer_open">drawer 열기</string>
-    <string name="downloadAsFileProgress">wallabag에서 %s 단위로 기사를 다운로드하십시오</string>
+    <string name="downloadAsFileProgress">Joey에서 %s 단위로 기사를 다운로드하십시오</string>
     <string name="pref_desc_misc_appendWallabagMention">공유 텍스트에 \"@wallabagapp을 통해\" 추가</string>
     <string name="pref_categoryName_ui_misc">미셀라네아</string>
     <string name="connectionWizard_provider_general_next">연결</string>
@@ -156,7 +156,7 @@
     <string name="pref_name_ui_article_textAlignment_justify">문자 정렬: 정당화</string>
     <string name="pref_categoryName_autoSync">자동 동기화</string>
     <string name="manageTags_addNew">추가</string>
-    <string name="aboutText"><b>안드로이드용 wallabag 앱 </b>
+    <string name="aboutText"><b>Joey – 안드로이드용 wallabag 앱 </b>
 \n왈라백은 스스로 호스팅할 수 있는 앱으로, 더 이상 어떤 콘텐츠도 놓치지 않도록 해준다. 압축을 푼 콘텐츠를 여유롭게 클릭, 저장 및 읽어보십시오.</string>
     <string name="downloadAsFileArticleDownloadedDetail">기사가 %s 다운로드되었다</string>
     <string name="connectionWizard_summary_next">설정 저장</string>
@@ -182,7 +182,7 @@
     <string name="pref_name_ui_disableTouch_keyCode">터치 입력 버튼 사용 안 함</string>
     <string name="testConnection_errorMessage_incorrectUrl">잘못된 URL</string>
     <string name="noPreviousArticle">현재 목록에 이전 문서가 없음</string>
-    <string name="connectionWizard_welcome_titleMessage">wallabag에 온걸 환영합니다.</string>
+    <string name="connectionWizard_welcome_titleMessage">Joey에 온걸 환영합니다.</string>
     <string name="testConnection_errorMessage_unknownPageAfterLogin">로그인 후 알 수 없는 페이지. 이는 보통 앱에서 아직 지원되지 않는 2단계 인증이 활성화되어 발생합니다</string>
     <string name="downloadAsFileArticleDownloaded">기사가 다운로드되었다</string>
     <string name="ttsSpeed">속도</string>
@@ -233,7 +233,7 @@
     <string name="pref_name_misc_wipeDB">데이터베이스 지우기</string>
     <string name="menu_lists_fullUpdate">전체 업데이트</string>
     <string name="connectionWizard_summary_titleMessage">모두 마침.</string>
-    <string name="downloadAsFileProgressDetail">wallabag - %2$s에서 %1$s 기사 다운로드</string>
+    <string name="downloadAsFileProgressDetail">Joey - %2$s에서 %1$s 기사 다운로드</string>
     <string name="pref_name_ui_volumeButtonsScrolling_enabled">볼륨 버튼으로 스크롤</string>
     <string name="pref_name_ui_article_fontSize" formatted="false">기사 글씨 크기(%)</string>
     <string name="d_add_fail_text">URL을 찾을수없음:
@@ -255,7 +255,7 @@
     <string name="pref_desc_ui_article_handlePreformattedText">완전히 표시하기에는 너무 긴 사전 포맷된 텍스트를 처리하는 방법.</string>
     <string name="scrolledOverBottom">기사를 읽은 것으로 표시하려면 아래쪽에 %d번 더 스크롤하십시오</string>
     <string name="pref_name_ui_article_fullscreen">기사를 전체 화면으로 보기</string>
-    <string name="notification_channel_name_tts">wallabag 음성합성시스템</string>
+    <string name="notification_channel_name_tts">Joey 음성합성시스템</string>
     <string name="btnMarkUnread">읽지않음으로 표시</string>
     <string name="d_checkCredentials_errorMessage_unknownWithMessage">알수없는 오류: %s</string>
     <string name="d_configurationChanged_title">매개변수가 변경됨</string>

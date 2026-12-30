@@ -43,7 +43,7 @@ class SyncProblem {
 
     /** For a bug report, so it's not translated. */
     static String describe(ActionRequest.Action action, ActionResult result) {
-        StringBuilder sb = new StringBuilder("wallabag ").append(BuildConfig.VERSION_NAME)
+        StringBuilder sb = new StringBuilder("Joey ").append(BuildConfig.VERSION_NAME)
                 .append(", Android ").append(Build.VERSION.RELEASE).append(", ")
                 .append(DateFormat.getDateTimeInstance().format(new Date()))
                 .append("\n").append(action);

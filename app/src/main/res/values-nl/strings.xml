@@ -87,7 +87,7 @@
     <string name="themeName_solarized">Gesolariseerd</string>
     <string name="menu_readArticle_increaseFontSize">Vergroot het lettertype</string>
     <string name="menu_readArticle_decreaseFontSize">Verklein het lettertype</string>
-    <string name="aboutText"><b>wallabag app voor Android</b>\n
+    <string name="aboutText"><b>Joey – wallabag app voor Android</b>\n
         wallabag is een \'self-hostable\' app, waarmee je geen content meer hoeft te missen. Klik, bewaar en lees de geëxtraheerde inhoud wanneer het je uitkomt.</string>
     <string name="readSpeed">Leessnelheid</string>
     <string name="voiceHeight">Stemhoogte</string>
@@ -97,8 +97,8 @@
     <string name="downloadAsFileArticleDownloaded">Artikel gedownload</string>
     <string name="downloadAsFileArticleDownloadedDetail">Artikel %s gedownload</string>
     <string name="downloadAsFileTouchToOpen">Klik om te openen</string>
-    <string name="downloadAsFileProgressDetail">wallabag downloadt je artikel %1$s in %2$s</string>
-    <string name="downloadAsFileProgress">wallabag downloadt je artikel in %s</string>
+    <string name="downloadAsFileProgressDetail">Joey downloadt je artikel %1$s in %2$s</string>
+    <string name="downloadAsFileProgress">Joey downloadt je artikel in %s</string>
     <string name="notification_updatingArticles">Artikelen aan het updaten</string>
     <string name="notification_updatingArticles_full">Volledige update aan het uitvoeren</string>
     <string name="notification_updatingArticles_fast">Snelle update aan het uitvoeren</string>
@@ -158,7 +158,7 @@
     <string name="notification_channel_group_name_tts">TTS</string>
     <string name="notification_channel_group_name_sync">Synchroniseren</string>
     <string name="notification_channel_group_name_other">Andere</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_channel_name_sync">Synchroniseren</string>
     <string name="notification_channel_name_downloading_articles">Pdf\'s downloaden</string>
     <string name="notification_channel_name_error">Fouten</string>
@@ -208,7 +208,7 @@
     <string name="connectionWizard_welcome_prev">Overslaan</string>
     <string name="connectionWizard_welcome_rerunNotice">(Je kan de verbindingswizard altijd opnieuw starten vanuit \"Instellingen\".)</string>
     <string name="connectionWizard_welcome_text">Configureer eerst een verbinding met de wizard.</string>
-    <string name="connectionWizard_welcome_titleMessage">Welkom bij wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Welkom bij Joey.</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Foute verbindings URI gebruikt</string>
     <string name="connectionWizard_misc_installQrCodeScanner">(Installeer eerst een QR-code scanner.)</string>
     <string name="connectionWizard_misc_scanQrCode">Scan een QR code</string>
@@ -232,7 +232,7 @@
     <string name="pref_name_misc_wipeDB_confirmTitle">Database wissen?</string>
     <string name="pref_desc_misc_wipeDB">Wis alle artikelen en alle niet gesynchroniseerde lokale wijzigingen en URLs van de lokale database</string>
     <string name="pref_name_misc_wipeDB">Wis database</string>
-    <string name="pref_desc_misc_handleHttpScheme">Toon wallabag in de lijst met web-browsers</string>
+    <string name="pref_desc_misc_handleHttpScheme">Toon Joey in de lijst met web-browsers</string>
     <string name="pref_name_misc_handleHttpScheme">Behandel HTTP-schema</string>
     <string name="pref_desc_misc_appendWallabagMention">Voeg \"via @wallabagapp\" toe aan gedeelde teksten</string>
     <string name="pref_name_misc_appendWallabagMention">Voeg wallabag vermelding toe</string>

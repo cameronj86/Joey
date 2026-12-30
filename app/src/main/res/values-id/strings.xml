@@ -83,7 +83,7 @@
     <string name="themeName_light_contrast">Terang (kontras tinggi)</string>
     <string name="themeName_eink">Untuk tampilan e-ink</string>
     <string name="menu_readArticle_decreaseFontSize">Kurangi ukuran font</string>
-    <string name="aboutText"><b>aplikasi wallabag untuk Android</b>
+    <string name="aboutText"><b>Joey – aplikasi wallabag untuk Android</b>
 \n wallabag adalah aplikasi yang dapat dihosting sendiri, memungkinkan Anda untuk tidak melewatkan konten apa pun lagi. Klik, simpan, dan baca konten di waktu luang Anda.</string>
     <string name="menuDownloadAsFile">Unduh sebagai file</string>
     <string name="dialog_title_downloadFileFormat">Pilih format file</string>
@@ -113,7 +113,7 @@
     <string name="notification_updatingArticles_fast">Melakukan pembaruan cepat</string>
     <string name="menuCopyOriginalURL">Salin URL asli</string>
     <string name="ttsSpeed">Nilai</string>
-    <string name="downloadAsFileProgressDetail">wallabag mengunduh artikel Anda %1$s di %2$s</string>
-    <string name="downloadAsFileProgress">wallabag mengunduh artikel Anda di %s</string>
+    <string name="downloadAsFileProgressDetail">Joey mengunduh artikel Anda %1$s di %2$s</string>
+    <string name="downloadAsFileProgress">Joey mengunduh artikel Anda di %s</string>
     <string name="notification_updatingArticles">Memperbarui artikel</string>
 </resources>

@@ -1,6 +1,6 @@
-# wallabag for Android, a personal fork
+# Joey, a wallabag fork
 
-A fork of [wallabag/android-app](https://github.com/wallabag/android-app), based on version 2.6.0. It needs a [wallabag](https://www.wallabag.org) server or account.
+A personal fork of [wallabag/android-app](https://github.com/wallabag/android-app), based on version 2.6.0. A joey is a baby wallaby. The app needs a [wallabag](https://www.wallabag.org) server or account.
 
 The upstream app started to feel limited and dated. This fork is my attempt to make reading 'fresh' again while keeping the minimalist aesthetic of the original app, drawing inspiration from KOReader (simple gestures) and CalibreWebAutomated (stats). I'm not a DJ, so I don't take requests, and I'm not a maintainer so fork and build/maintain as you see fit or stick to [the original](https://github.com/wallabag/android-app).
 
@@ -54,7 +54,7 @@ The stats and themes are shown with made-up articles. The others are from my tab
 
 **Good to know**
 
-- **Server on your local network:** from Android 17 on, the app needs the Nearby devices permission to reach it. The app asks for it. If you said no, turn it on in Android's settings under Apps > wallabag > Permissions, or logging in and syncing fail.
+- **Server on your local network:** from Android 17 on, the app needs the Nearby devices permission to reach it. The app asks for it. If you said no, turn it on in Android's settings under Apps > Joey > Permissions, or logging in and syncing fail.
 - Without offline copies, thumbnails load from the address of the original image, so that site can see your IP address. Turning on `download_images_enabled` in wallabag's internal settings makes your server fetch them instead. It has to be able to write to `web/assets/images` for that, or deleting articles fails, and it answers changes more slowly.
 - Stats start when you install this. Reading in a browser or another app isn't counted.
 - The new texts are only in English.

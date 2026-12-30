@@ -68,7 +68,7 @@
     <string name="connectionWizard_summary_toastMessage">Configuração completada</string>
     <string name="connectionWizard_welcome_next">Seguinte</string>
     <string name="connectionWizard_welcome_prev">Pular</string>
-    <string name="connectionWizard_welcome_titleMessage">Ben-vindo ao wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Ben-vindo ao Joey.</string>
     <string name="content_estimatedReadingTime">%s min</string>
     <string name="content_estimatedReadingTimeTTSLabel">Tempo estimado de leitura</string>
     <string name="d_checkCredentials_errorMessage_unknown">Error desconhecido</string>

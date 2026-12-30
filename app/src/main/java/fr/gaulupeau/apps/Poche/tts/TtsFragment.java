@@ -63,7 +63,7 @@ public class TtsFragment extends Fragment {
 
     private static final String STATE_MEDIA_SESSION_TOKEN = "media_session_token";
 
-    private static final String METADATA_ALBUM = "wallabag";
+    private static final String METADATA_ALBUM = "Joey";
 
     private static final float MAX_TTS_SPEED = 4.0F;
     private static final float MAX_TTS_PITCH = 2.0F;

@@ -94,7 +94,7 @@
     <string name="themeName_solarized">Solarized Tema</string>
     <string name="menu_readArticle_increaseFontSize">Yazı tipi boyutunu büyüt</string>
     <string name="menu_readArticle_decreaseFontSize">Yazı tipi boyutunu küçült</string>
-    <string name="aboutText"><b>Android için wallabag</b>
+    <string name="aboutText"><b>Joey – Android için wallabag</b>
 \n wallabag hiçbir makaleyi kaçırmamak için kullanabileceğiniz, ve de kendi sunucunuza yükleyebileceğiniz bir uygulamadır. Makaleleri denk geldiğiniz anda tek tuşla tıklayıp kaydedebilir, dilediğiniz zaman okuyabilirsiniz. wallabag makalelerden içeriği ayrıştırdığı için dilediğiniz zaman kaydedilmiş makaleleri okuyabilirsiniz.</string>
     <string name="readSpeed">Okuma hızı</string>
     <string name="voiceHeight">Ses seviyesi</string>
@@ -201,13 +201,13 @@
     <string name="pref_desc_imageCache_enabled">Her makaledeki tüm resimleri otomatik olarak aygıta indir (makale listesi uzunsa çok fazla zaman alır ve yer kaplar)</string>
     <string name="pref_categoryName_miscellaneous">Çeşitli</string>
     <string name="pref_name_misc_handleHttpScheme">HTTP şemasını yönet</string>
-    <string name="pref_desc_misc_handleHttpScheme">wallabag\'i internet tarayıcıları listesinde göster</string>
+    <string name="pref_desc_misc_handleHttpScheme">Joey\'i internet tarayıcıları listesinde göster</string>
     <string name="pref_name_misc_wipeDB">Veri Tabanını Temizle</string>
     <string name="pref_desc_misc_wipeDB">Makaleleri ve tüm eşzamanlanmayan yerel değişiklikleri ve URL\'leri yerel veri tabanından siler</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Veri Tabanı Temizlensin mi\?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Veri tabanını temizlemek istediğinize emin misiniz\?</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Hatalı bağlantı URI\'ı kullanılıyor</string>
-    <string name="connectionWizard_welcome_titleMessage">wallabag\'e hoş geldiniz.</string>
+    <string name="connectionWizard_welcome_titleMessage">Joey\'e hoş geldiniz.</string>
     <string name="connectionWizard_welcome_text">Önce sihirbazı kullanarak bir bağlantı ayarlayın.</string>
     <string name="connectionWizard_welcome_rerunNotice">(Dilediğiniz zaman \"Ayarlar\" sayfasından bağlantı sihirbazını yeniden çalıştırabilirsiniz.)</string>
     <string name="connectionWizard_welcome_prev">Atla</string>
@@ -240,8 +240,8 @@
     <string name="downloadAsFileArticleDownloaded">Makale indirildi</string>
     <string name="downloadAsFileArticleDownloadedDetail">Makale %s indirildi</string>
     <string name="downloadAsFileTouchToOpen">Açmak için dokunun</string>
-    <string name="downloadAsFileProgressDetail">wallabag %1$s makalenizi %2$s içinde indirecek</string>
-    <string name="downloadAsFileProgress">wallabag makalenizi %s içinde indirecek</string>
+    <string name="downloadAsFileProgressDetail">Joey %1$s makalenizi %2$s içinde indirecek</string>
+    <string name="downloadAsFileProgress">Joey makalenizi %s içinde indirecek</string>
     <string name="notification_serverError">Sunucu hatası</string>
     <string name="lastUpdateTimeLabel">Son güncelleme: %s</string>
     <string name="listItem_estimatedReadingTime">%d dakika</string>
@@ -298,7 +298,7 @@
     <string name="notification_channel_name_error">Hata(lar)</string>
     <string name="notification_channel_name_downloading_articles">PDFler indiriliyor</string>
     <string name="notification_channel_name_sync">Eşzamanlama</string>
-    <string name="notification_channel_name_tts">wallabag metinden okuma TTS</string>
+    <string name="notification_channel_name_tts">Joey metinden okuma TTS</string>
     <string name="notification_channel_group_name_other">Diğer</string>
     <string name="notification_channel_group_name_sync">Eşzamanlama</string>
     <string name="notification_channel_group_name_tts">Metinden okuma (TTS)</string>

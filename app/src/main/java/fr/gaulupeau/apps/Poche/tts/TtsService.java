@@ -252,7 +252,7 @@ public class TtsService extends Service {
         fakeSound = MediaPlayer.create(getApplicationContext(), R.raw.silence);
         mediaPlayerPageFlip = MediaPlayer.create(getApplicationContext(), R.raw.page_flip);
 
-        mediaSession = new MediaSessionCompat(this, "wallabag TTS");
+        mediaSession = new MediaSessionCompat(this, "Joey TTS");
         mediaSession.setMediaButtonReceiver(null); // do not restart inactive media session with media buttons
         mediaSession.setCallback(new MediaSessionCompat.Callback() {
             @Override

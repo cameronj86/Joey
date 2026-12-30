@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-    <string name="app_name" translatable="false">wallabag</string>
+    <string name="app_name" translatable="false">Joey</string>
     <string name="btnMarkRead">Mark as Read</string>
     <string name="btnMarkUnread">Mark as Unread</string>
     <string name="add_to_favorites">Add to Favorites</string>
@@ -104,7 +104,7 @@
     <string name="themeName_solarized">Solarized</string>
     <string name="menu_readArticle_increaseFontSize">Increase font size</string>
     <string name="menu_readArticle_decreaseFontSize">Decrease font size</string>
-    <string name="aboutText"><b>wallabag app for Android</b>\n
+    <string name="aboutText"><b>Joey, a wallabag app for Android</b>\n
         wallabag is a self-hostable app, allowing you to not miss any content anymore. Click, save and read the extracted content at your leisure.</string>
     <string name="readSpeed">Read speed</string>
     <string name="voiceHeight">Voice pitch</string>
@@ -115,8 +115,8 @@
     <string name="downloadAsFileArticleDownloaded">Article downloaded</string>
     <string name="downloadAsFileArticleDownloadedDetail">Article %s downloaded</string>
     <string name="downloadAsFileTouchToOpen">Touch to open</string>
-    <string name="downloadAsFileProgressDetail">wallabag downloads your article %1$s in %2$s</string>
-    <string name="downloadAsFileProgress">wallabag downloads your article in %s</string>
+    <string name="downloadAsFileProgressDetail">Joey downloads your article %1$s in %2$s</string>
+    <string name="downloadAsFileProgress">Joey downloads your article in %s</string>
     <string name="notification_updatingArticles">Updating articles</string>
     <string name="notification_updatingArticles_full">Performing full update</string>
     <string name="notification_updatingArticles_fast">Performing fast update</string>
@@ -133,7 +133,7 @@
     <string name="notification_channel_group_name_tts">TTS</string>
     <string name="notification_channel_group_name_sync">Syncing</string>
     <string name="notification_channel_group_name_other">Other</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_channel_name_sync">Syncing</string>
     <string name="notification_channel_name_downloading_articles">Downloading PDFs</string>
     <string name="notification_channel_name_background_operations">Background operations</string>
@@ -305,7 +305,7 @@
     <string name="pref_name_misc_appendWallabagMention">Append wallabag mention</string>
     <string name="pref_desc_misc_appendWallabagMention">Append \"via @wallabagapp\" to shared texts</string>
     <string name="pref_name_misc_handleHttpScheme">Handle HTTP scheme</string>
-    <string name="pref_desc_misc_handleHttpScheme">Show wallabag in the list of web-browsers</string>
+    <string name="pref_desc_misc_handleHttpScheme">Show Joey in the list of web-browsers</string>
     <string name="pref_name_misc_ftsIcuTokenizer_enabled">Use ICU tokenizer for full-text-search</string>
     <string name="pref_desc_misc_ftsIcuTokenizer_enabled">Uses ICU tokenizer for full-text-search indexing (generic unicode61 tokenizer is used otherwise). May improve search results for CJK languages. \"Full update\" is required for the option to take effect.</string>
     <string name="pref_name_misc_wipeDB">Clear Database</string>
@@ -349,7 +349,7 @@
     <string name="connectionWizard_misc_installQrCodeScanner">(Install a QR-code scanner first.)</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Incorrect connection URI used</string>
 
-    <string name="connectionWizard_welcome_titleMessage">Welcome to wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Welcome to Joey.</string>
     <string name="connectionWizard_welcome_text">Set up a connection using the wizard first.</string>
     <string name="connectionWizard_welcome_rerunNotice">(You can re-run the connection wizard from \"Settings\" at any time.)</string>
     <string name="connectionWizard_welcome_prev">Skip</string>

@@ -40,8 +40,8 @@
     <string name="articleList_ArchivedMark">Arquivar</string>
     <string name="menuDownloadAsFile">Descargar como ficheiro</string>
     <string name="dialog_title_downloadFileFormat">Elixe o formato do ficheiro</string>
-    <string name="downloadAsFileProgressDetail">wallabag descarga o artigo %1$s en %2$s</string>
-    <string name="downloadAsFileProgress">wallabag descarga o artigo en %s</string>
+    <string name="downloadAsFileProgressDetail">Joey descarga o artigo %1$s en %2$s</string>
+    <string name="downloadAsFileProgress">Joey descarga o artigo en %s</string>
     <string name="notification_error">Erro</string>
     <string name="notification_incorrectCredentials">Credenciais incorrectas</string>
     <string name="notification_expandedError">Erro: %s</string>
@@ -115,7 +115,7 @@
     <string name="themeName_solarized">Solarizado</string>
     <string name="menu_readArticle_increaseFontSize">Aumentar tamaño letra</string>
     <string name="menu_readArticle_decreaseFontSize">Diminuír tamaño letra</string>
-    <string name="aboutText"><b>app wallabag para Android</b>
+    <string name="aboutText"><b>Joey – app wallabag para Android</b>
 \nwallabag é unha app que podes instalar no teu servidor e coa que non perderás ningún contido nunca máis. Preme, garda e le o contido extraído cando máis che conveña.</string>
     <string name="readSpeed">Velocidade de lectura</string>
     <string name="voiceHeight">Tono da voz</string>
@@ -137,7 +137,7 @@
     <string name="notification_channel_group_name_tts">TTS</string>
     <string name="notification_channel_group_name_sync">Sincronizando</string>
     <string name="notification_channel_group_name_other">Outro</string>
-    <string name="notification_channel_name_tts">TTS wallabag</string>
+    <string name="notification_channel_name_tts">TTS Joey</string>
     <string name="notification_channel_name_sync">Sincronizando</string>
     <string name="notification_channel_name_downloading_articles">Descargando PDFs</string>
     <string name="notification_channel_name_background_operations">Operacións en segundo plano</string>
@@ -250,7 +250,7 @@
     <string name="pref_name_misc_appendWallabagMention">Incluír mención a wallabag</string>
     <string name="pref_desc_misc_appendWallabagMention">Engadir \"vía @wallabagapp\" aos textos compartidos</string>
     <string name="pref_name_misc_handleHttpScheme">Xestionar como HTTP</string>
-    <string name="pref_desc_misc_handleHttpScheme">Mostar wallabag na lista de navegadores web</string>
+    <string name="pref_desc_misc_handleHttpScheme">Mostar Joey na lista de navegadores web</string>
     <string name="pref_name_misc_ftsIcuTokenizer_enabled">Usar ICU tokenizer para busca de texto completo</string>
     <string name="pref_desc_misc_ftsIcuTokenizer_enabled">Usa ICU tokenizer para creación de índices en buscas de texto completo (doutro xeito usará o xenérico unicode61 tokenizer). Podería mellorar os resultados da busca para idiomas CJK. Require unha \"Actualización completa\" para que entre en funcionamento.</string>
     <string name="pref_name_misc_wipeDB">Limpar base de datos</string>
@@ -265,7 +265,7 @@
     <string name="misc_localQueue_dumpToFile_result_dumped">Gardado como %s</string>
     <string name="misc_localQueue_dumpToFile_result_error">Erro: %s</string>
     <string name="connectionWizard_misc_installQrCodeScanner">(Primeiro instala un lector de códigos QR.)</string>
-    <string name="connectionWizard_welcome_titleMessage">Benvida a wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Benvida a Joey.</string>
     <string name="connectionWizard_welcome_text">Configura a conexión usando o asistente.</string>
     <string name="connectionWizard_welcome_rerunNotice">(Podes volver a lanzar o asistente desde os \"Axustes\".)</string>
     <string name="connectionWizard_welcome_prev">Omitir</string>

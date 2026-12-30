@@ -75,7 +75,7 @@
     <string name="pref_name_ui_swipeArticles">Premještanje po člancima povlačenjem</string>
     <string name="pref_name_ui_article_handlePreformattedText">Upravljanje dugačkim predformatiranim tekstom</string>
     <string name="pref_desc_sync_sweepingAfterFastSync_enabled">Opis različitih vrsta sinkronizacije iznad sadrži više informacija</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_clipboardLabel">Detalji greške</string>
     <string name="connectionWizard_provider_wallabagit_titleMessage">wallabag.it postava</string>
     <string name="feedName_archived">Arhivirano</string>
@@ -164,7 +164,7 @@
     <string name="pref_desc_ui_article_fullscreen">Skriva trake sustava i programa tijekom čitanja članaka</string>
     <string name="pref_name_connection_url">wallabag URL</string>
     <string name="notification_sweepingDeletedArticles">Čišćenje izbrisanih članaka</string>
-    <string name="aboutText"><b>wallabag program za Android</b>
+    <string name="aboutText"><b>Joey – wallabag program za Android</b>
 \n wallabag je program za vlastiti hosting te omogućuje da više ne propustiš nijedan sadržaj. Pritisni na izdvojeni sadržaj, spremi ga i čitaj ga u slobodno vrijeme.</string>
     <string name="d_configurationChanged_title">Parametri promijenjeni</string>
     <string name="manageTags_addMoreTags">Dodaj još oznaka:</string>
@@ -201,7 +201,7 @@
     <string name="pref_name_ui_screenScrolling_smooth">Neisprekidano klizanje</string>
     <string name="d_configurationIsQuestionable_title">Otkriven problem</string>
     <string name="notification_action_media_play">Pokreni</string>
-    <string name="downloadAsFileProgressDetail">wallabag preuzima tvoj članak %1$s za %2$s</string>
+    <string name="downloadAsFileProgressDetail">Joey preuzima tvoj članak %1$s za %2$s</string>
     <string name="notification_channel_name_error">Greške</string>
     <string name="copiedToClipboard">Kopirano u međuspremnik</string>
     <string name="misc_logging_logcatToFile_result_error">Greška: %s</string>
@@ -230,13 +230,13 @@
     <string name="settings_parametersAreOk">Parametri su u redu</string>
     <string name="dialog_title_downloadFileFormat">Odaberi datotečni format</string>
     <string name="manageTags_currentTags">Odabrane oznake:</string>
-    <string name="connectionWizard_welcome_titleMessage">Dobro došao/dobro došla u wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Dobro došao/dobro došla u Joey.</string>
     <string name="notification_syncingQueue">Sinkroniziranje lokalnih promjena …</string>
     <string name="themeName_dark_contrast">Tamna (visoki kontrast)</string>
     <string name="connectionWizard_welcome_text">Najprije uspostavi vezu koristeći čarobnjaka.</string>
     <string name="pref_name_ui_volumeButtonsScrolling_enabled">Idi gore i dolje s gumbovima glasnoće</string>
     <string name="themeName_light">Svijetla</string>
-    <string name="downloadAsFileProgress">wallabag preuzima tvoj članak za %s</string>
+    <string name="downloadAsFileProgress">Joey preuzima tvoj članak za %s</string>
     <string name="pref_name_storage_dbPath_dbMoved">Baza podataka je premještena</string>
     <string name="menu_lists_sweepDeletedArticles">„Počisti” izbrisane članke</string>
     <string name="menu_lists_changeSortOrder">Promijeni redoslijed</string>
@@ -292,7 +292,7 @@
     <string name="pref_name_imageCache_enabled">Stavi slike članka u predmemoriju</string>
     <string name="pref_desc_ui_keepScreenOn">Ne gasi ekran tijekom čitanja članaka</string>
     <string name="pref_desc_ui_annotations_enabled">Eksperimentalno! Pogledaj, uredi i stvori napomene</string>
-    <string name="pref_desc_misc_handleHttpScheme">Prikaži wallabag u popisu web-preglednika</string>
+    <string name="pref_desc_misc_handleHttpScheme">Prikaži Joey u popisu web-preglednika</string>
     <string name="pref_name_connection_advanced_httpAuthUsername">Korisničko ime HTTP autentifikacije</string>
     <string name="testConnection_errorMessage_httpAuth">HTTP autentifikacija neuspjela</string>
     <string name="notification_updatingArticles">Aktualiziranje članaka</string>

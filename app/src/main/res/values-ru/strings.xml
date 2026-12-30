@@ -105,7 +105,7 @@
     <string name="d_testConnection_urlSuggestion_cancelButton">Отменить</string>
     <string name="d_testConnection_urlSuggestion_message">Рекомендуется изменить URL на %s вместо того, чтобы использовать введённый.</string>
     <string name="d_testConnection_urlSuggestion_message_mandatory">Предлагается изменить URL на: %s</string>
-    <string name="aboutText"><b>Приложение wallabag для Android</b>
+    <string name="aboutText"><b>Joey – Приложение wallabag для Android</b>
 \n wallabag — это приложение, которое вы можете установить на собственном сервере, благодаря которому вы больше не пропустите никакой контент. Сохраните и читайте когда угодно.</string>
     <string name="readSpeed">Скорость чтения</string>
     <string name="voiceHeight">Тембр голоса</string>
@@ -114,8 +114,8 @@
     <string name="downloadAsFileArticleDownloaded">Статья загружена</string>
     <string name="downloadAsFileArticleDownloadedDetail">Статья %s загружена</string>
     <string name="downloadAsFileTouchToOpen">Коснитесь, чтобы открыть</string>
-    <string name="downloadAsFileProgressDetail">wallabag загружает вашу статью %1$s в %2$s</string>
-    <string name="downloadAsFileProgress">wallabag загружает вашу статью в %s</string>
+    <string name="downloadAsFileProgressDetail">Joey загружает вашу статью %1$s в %2$s</string>
+    <string name="downloadAsFileProgress">Joey загружает вашу статью в %s</string>
     <string name="notification_downloadingImages">Загрузка изображений…</string>
     <string name="notification_syncingQueue">Синхронизация локальных изменений…</string>
     <string name="notification_incorrectCredentials">Неправильные данные учётной записи</string>
@@ -153,10 +153,10 @@
     <string name="pref_desc_imageCache_enabled">Автоматическая загрузка всех изображений из каждой статьи на устройство (занимает много времени и места, если список статей длинный)</string>
     <string name="pref_categoryName_miscellaneous">Прочее</string>
     <string name="pref_name_misc_handleHttpScheme">Обрабатывать HTTP-схему</string>
-    <string name="pref_desc_misc_handleHttpScheme">Показывать wallabag в списке веб-браузеров</string>
+    <string name="pref_desc_misc_handleHttpScheme">Показывать Joey в списке веб-браузеров</string>
     <string name="pref_desc_misc_wipeDB">Удаляет статьи и все несинхронизированные локальные изменения и URL-адреса из локальной базы данных</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Использован неправильный URI подключения</string>
-    <string name="connectionWizard_welcome_titleMessage">Добро пожаловать в wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Добро пожаловать в Joey.</string>
     <string name="connectionWizard_welcome_text">Сначала настройте соединение с помощью мастера подключения.</string>
     <string name="connectionWizard_welcome_rerunNotice">(Вы можете повторно запустить мастер подключения из Настроек в любое время)</string>
     <string name="connectionWizard_welcome_prev">Пропустить</string>

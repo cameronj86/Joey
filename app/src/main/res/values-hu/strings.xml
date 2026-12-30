@@ -84,7 +84,7 @@
     <string name="themeName_solarized">Túlexponált</string>
     <string name="menu_readArticle_increaseFontSize">Betűméret növelése</string>
     <string name="menu_readArticle_decreaseFontSize">Betűméret csökkentése</string>
-    <string name="aboutText"><b>wallabag alkalmazás Androidra</b>\n
+    <string name="aboutText"><b>Joey – wallabag alkalmazás Androidra</b>\n
         A wallabag egy saját szerveren futó alkalmazás, amely lehetővé teszi, hogy többé ne hagyjon ki semmilyen tartalmat. Kattintson, mentse és olvassa el a kibontott tartalmat szabadidejében.</string>
     <string name="readSpeed">Olvasási sebesség</string>
     <string name="voiceHeight">Hangmagasság</string>
@@ -93,8 +93,8 @@
     <string name="downloadAsFileArticleDownloaded">A cikk le lett töltve</string>
     <string name="downloadAsFileArticleDownloadedDetail">A cikk: %s le lett töltve</string>
     <string name="downloadAsFileTouchToOpen">Megnyitáshoz érintse meg</string>
-    <string name="downloadAsFileProgressDetail">A wallabag letölti a cikkét: %1$s %2$s-ben</string>
-    <string name="downloadAsFileProgress">A wallabag letölti a cikkét %s-ben</string>
+    <string name="downloadAsFileProgressDetail">A Joey letölti a cikkét: %1$s %2$s-ben</string>
+    <string name="downloadAsFileProgress">A Joey letölti a cikkét %s-ben</string>
     <string name="notification_downloadingImages">Képek letöltése</string>
     <string name="notification_syncingQueue">Helyi változások szinkronizálása</string>
     <string name="notification_error">Hiba</string>
@@ -152,13 +152,13 @@
     <string name="pref_desc_imageCache_enabled">Automatikusan letölt minden képet a cikkekben, és elmenti őket az eszközre. A wallabag cikk lista hosszától függően ez sok időt és tárhelyet igényelhet.</string>
     <string name="pref_categoryName_miscellaneous">Egyéb</string>
     <string name="pref_name_misc_handleHttpScheme">HTTP rendszer kezelése</string>
-    <string name="pref_desc_misc_handleHttpScheme">A wallabag megjelenítése a web böngészők között</string>
+    <string name="pref_desc_misc_handleHttpScheme">A Joey megjelenítése a web böngészők között</string>
     <string name="pref_name_misc_wipeDB">Adatbázis törlése</string>
     <string name="pref_desc_misc_wipeDB">Töröl minden cikket a helyi adatbázisból, eltávolítja az összes nem szinkronizált helyi változást és URL-t</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Törli az adatbázist?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Biztos benne, hogy törölni szeretné az adatbázist?</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Helytelen kapcsolat URI-t használt</string>
-    <string name="connectionWizard_welcome_titleMessage">Üdvözöljük a wallabag-ban.</string>
+    <string name="connectionWizard_welcome_titleMessage">Üdvözöljük a Joey-ban.</string>
     <string name="connectionWizard_welcome_text">A wallabag használata előtt be kell állítani egy kapcsolatot a szerverrel. A varázsló megpróbál ebben segíteni.</string>
     <string name="connectionWizard_welcome_rerunNotice">Bármikor újra futtathatja a kapcsolat varázslót a beállításokból.</string>
     <string name="connectionWizard_welcome_prev">Kihagyás</string>
@@ -269,7 +269,7 @@
     <string name="notification_channel_group_name_tts">TTS</string>
     <string name="notification_channel_group_name_sync">Szinkronizálás</string>
     <string name="notification_channel_group_name_other">Egyéb</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_channel_name_sync">Szinkronizálás</string>
     <string name="notification_channel_name_downloading_articles">PDF-fájlok letöltése</string>
     <string name="notification_channel_name_error">Hibák</string>

@@ -591,7 +591,7 @@ public class SettingsActivity extends BaseActionBarActivity implements
                     return true;
                 }
                 case R.string.pref_key_misc_readingHistory_export: {
-                    readingHistoryExportLauncher.launch("wallabag-reading-history.json");
+                    readingHistoryExportLauncher.launch("joey-reading-history.json");
                     return true;
                 }
                 case R.string.pref_key_misc_readingHistory_delete: {
