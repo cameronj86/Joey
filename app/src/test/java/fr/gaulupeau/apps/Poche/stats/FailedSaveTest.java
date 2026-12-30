@@ -1,10 +1,15 @@
 package fr.gaulupeau.apps.Poche.stats;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import fr.gaulupeau.apps.Poche.data.Excerpts;
+import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
+import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.stats.FailedSave.Kind;
 
 public class FailedSaveTest {
@@ -38,6 +43,32 @@ public class FailedSaveTest {
                 "<p>Performance and security by Cloudflare Ray ID: 8a</p>"));
         assertNull(FailedSave.getKind("One moment", LONG_TEXT));
         assertNull(FailedSave.getKind("Please wait for the ferry", "<p>A line of text about it.</p>"));
+    }
+
+    @Test
+    public void blockedPagesWithLongExcerpts() {
+        String challenge = "Client Challenge JavaScript is disabled in your browser. Please enable JavaScript"
+                + " to proceed. A required part of this site couldn't load. This may be due to a browser"
+                + " extension, network issues, or browser settings. Please check your connection, disable any"
+                + " ad blockers, or try using a different browser.";
+        String cloudFront = "ERROR: The request could not be satisfied Request blocked. We can't connect to the"
+                + " server for this app or website at this time. There might be too much traffic or a"
+                + " configuration error. Try again later, or contact the app or website owner. If you provide"
+                + " content to customers through CloudFront, you can find steps to troubleshoot.";
+
+        assertTrue(isFailedInList("Client Challenge", challenge));
+        assertTrue(isFailedInList("ERROR: The request could not be satisfied", cloudFront));
+        assertTrue(isFailedInList("The request could not be satisfied", cloudFront));
+        assertFalse(isFailedInList("Security check", LONG_TEXT));
+        assertFalse(isFailedInList("The late light", LONG_TEXT));
+    }
+
+    private static boolean isFailedInList(String title, String text) {
+        Article article = new Article();
+        article.setTitle(title);
+        article.setArticleContent(new ArticleContent(null, text));
+        assertTrue(text.length() > Excerpts.TEXT_LENGTH - 10);
+        return FailedSave.isFailed(article, text.substring(0, Math.min(text.length(), Excerpts.TEXT_LENGTH)));
     }
 
     @Test

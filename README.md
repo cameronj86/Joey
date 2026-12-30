@@ -14,7 +14,7 @@ Download the APK from the [releases page](https://github.com/cameronj86/wallabag
 <table>
 <tr>
 <td width="50%" valign="top"><img src="/readme/fork/home.webp" alt="Home page with a large featured article and rows of thumbnails"><br><b>A home page like a streaming app</b><br>A large featured article on top, then rows to browse: Continue reading, New, and picks for the day.</td>
-<td width="50%" valign="top"><img src="/readme/fork/library.webp" alt="Library with a thumbnail, an excerpt and progress for each article"><br><b>The library, restyled</b><br>The same lists in a calmer layout: large thumbnails, serif titles, excerpts, and progress drawn under what you've started.</td>
+<td width="50%" valign="top"><img src="/readme/fork/library.webp" alt="Library with a thumbnail and an excerpt for each article"><br><b>The library, restyled</b><br>The same lists in a calmer layout: large thumbnails, serif titles, excerpts, and progress drawn under what you've started.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="/readme/fork/article.webp" alt="An article with a picture on top and a footer with progress"><br><b>New gestures, in-article stats and more</b><br>Tap the sides to turn screens and swipe for another article. A quiet footer shows the time left and what you've read today.</td>
@@ -31,7 +31,7 @@ Download the APK from the [releases page](https://github.com/cameronj86/wallabag
 </tr>
 </table>
 
-The screenshots are rendered from the app with made-up articles.
+The stats and themes are shown with made-up articles. The others are from my tablet, trimmed a little; the articles and their pictures belong to their publishers.
 
 **Also different**
 
