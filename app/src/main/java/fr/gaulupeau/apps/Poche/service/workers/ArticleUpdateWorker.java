@@ -6,6 +6,7 @@ import android.util.Log;
 import java.io.IOException;
 
 import fr.gaulupeau.apps.Poche.data.Settings;
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.events.ArticlesChangedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesFinishedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesProgressEvent;
@@ -77,6 +78,8 @@ public class ArticleUpdateWorker extends BaseNetworkWorker {
                 ArticleUpdater updater = new ArticleUpdater(getDaoSession(), getWallabagService());
                 event = updater.update(updateType,
                         settings.getLatestUpdatedItemTimestamp(), updateListener);
+
+                if (updateType == ArticleUpdater.UpdateType.FAST) SyncSummary.add(settings, event);
 
                 FailedSave.log(getDaoSession().getArticleDao());
                 AutoDelete.run(getContext(), settings, getDaoSession().getArticleDao(),

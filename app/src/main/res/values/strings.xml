@@ -623,6 +623,20 @@
     <string name="bulkTag_new">New tags, separated by commas</string>
     <string name="bulkTag_apply">Apply</string>
     <string name="bulkTag_some">%1$s (on %2$d of %3$d)</string>
+    <string name="syncSummary_nothing">Up to date</string>
+    <string name="syncSummary_failed">Couldn\'t sync</string>
+    <plurals name="syncSummary_added">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <plurals name="syncSummary_read">
+        <item quantity="one">%d read synced</item>
+        <item quantity="other">%d read synced</item>
+    </plurals>
+    <plurals name="syncSummary_deleted">
+        <item quantity="one">%d deleted</item>
+        <item quantity="other">%d deleted</item>
+    </plurals>
     <plurals name="autoDelete_after">
         <item quantity="one">After %d day</item>
         <item quantity="other">After %d days</item>

@@ -13,7 +13,8 @@ abstract class CachingPagerAdapter extends FragmentPagerAdapter {
     private final Fragment[] fragments;
 
     CachingPagerAdapter(FragmentManager fm, int size) {
-        super(fm);
+        // the other tabs load their articles when they are opened
+        super(fm, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
         fragments = new Fragment[size];
     }
 

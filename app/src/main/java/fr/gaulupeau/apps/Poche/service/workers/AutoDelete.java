@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import fr.gaulupeau.apps.Poche.data.Settings;
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 
@@ -42,6 +43,7 @@ public class AutoDelete {
             Log.i(TAG, "run() deleting article " + article.getArticleId());
             // it says nothing about reading, so it isn't logged
             worker.deleteArticle(article.getArticleId(), false);
+            SyncSummary.add(settings, SyncSummary.Count.DELETED, 1);
         }
     }
 

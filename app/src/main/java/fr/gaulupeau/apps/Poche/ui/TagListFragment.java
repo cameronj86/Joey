@@ -119,8 +119,6 @@ public class TagListFragment extends RecyclerViewListFragment<Tag, TagListAdapte
 
     @Override
     protected void onSwipeRefresh() {
-        super.onSwipeRefresh();
-
         if (host != null) host.onRecyclerViewListSwipeUpdate();
     }
 

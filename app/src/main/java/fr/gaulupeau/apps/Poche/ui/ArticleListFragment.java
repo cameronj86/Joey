@@ -34,7 +34,11 @@ import org.greenrobot.greendao.query.WhereCondition;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -100,7 +104,11 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
 
     private ReadingTime readingTime = ReadingTime.ANY;
 
-    private final Map<Long, String> excerpts = new HashMap<>();
+    /** About as many as fit on a screen. The excerpts of the others are loaded in the background. */
+    private static final int EXCERPTS_AT_ONCE = 10;
+    private static final Executor EXCERPT_EXECUTOR = Executors.newSingleThreadExecutor();
+
+    private final Map<Long, String> excerpts = new ConcurrentHashMap<>();
 
     private boolean selecting;
     private final Map<Integer, Article> selection = new LinkedHashMap<>();
@@ -207,7 +215,8 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         Log.v(TAG, "Fragment " + listType + " onOptionsItemSelected()");
 
         if (item.getItemId() == R.id.menu_list_select) {
-            startSelection(null);
+            if (selecting) stopSelection();
+            else startSelection(null);
             return true;
         }
 
@@ -280,6 +289,10 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
     @Override
     public String getExcerpt(Article article) {
         String excerpt = excerpts.get(article.getId());
+        if (excerpt == null) {
+            loadExcerpts(Collections.singletonList(article.getId()));
+            excerpt = excerpts.get(article.getId());
+        }
         return FailedSave.isFailed(article, excerpt) ? getString(R.string.failedSave_excerpt) : excerpt;
     }
 
@@ -469,15 +482,30 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         }
 
         List<Article> articles = list(qb);
-        loadExcerpts(articles);
+        loadExcerptsOf(articles);
         return articles;
     }
 
-    private void loadExcerpts(List<Article> articles) {
+    private void loadExcerptsOf(List<Article> articles) {
         List<Long> ids = new ArrayList<>();
         for (Article article : articles) {
             if (TextUtils.isEmpty(excerpts.get(article.getId()))) ids.add(article.getId());
         }
+        if (ids.size() > EXCERPTS_AT_ONCE) {
+            List<Long> later = new ArrayList<>(ids.subList(EXCERPTS_AT_ONCE, ids.size()));
+            EXCERPT_EXECUTOR.execute(() -> {
+                try {
+                    loadExcerpts(later);
+                } catch (RuntimeException e) { // such as when the database was closed
+                    Log.w(TAG, "loadExcerpts() failed", e);
+                }
+            });
+            ids = ids.subList(0, EXCERPTS_AT_ONCE);
+        }
+        loadExcerpts(ids);
+    }
+
+    private void loadExcerpts(Collection<Long> ids) {
         excerpts.putAll(Excerpts.load(DbConnection.getSession().getDatabase(), ids));
     }
 
@@ -570,8 +598,6 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
 
     @Override
     protected void onSwipeRefresh() {
-        super.onSwipeRefresh();
-
         if (host != null) host.onRecyclerViewListSwipeUpdate();
     }
 

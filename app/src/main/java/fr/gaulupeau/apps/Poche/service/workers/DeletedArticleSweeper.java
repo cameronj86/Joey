@@ -13,6 +13,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.DaoSession;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Annotation;
@@ -281,6 +282,8 @@ public class DeletedArticleSweeper extends BaseNetworkWorker {
             Log.d(TAG, "performSweep() performing articles delete");
             articleDao.deleteByKeyInTx(articlesToDelete);
             Log.d(TAG, "performSweep() articles deleted");
+
+            SyncSummary.add(getSettings(), SyncSummary.Count.DELETED, articlesToDelete.size());
         }
 
         Log.d(TAG, "performSweep() finished");

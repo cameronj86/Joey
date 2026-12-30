@@ -165,6 +165,12 @@ public class ArticleListsFragment extends Fragment
         updateAutoDeleteNote();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) stopSelection();
+    }
+
     private void updateAutoDeleteNote() {
         View view = getView();
         if (view == null) return;
@@ -416,7 +422,7 @@ public class ArticleListsFragment extends Fragment
         if (fragment != null) fragment.setSearchQuery(searchQuery);
     }
 
-    private ArticleListFragment getCurrentFragment() {
+    ArticleListFragment getCurrentFragment() {
         return adapter == null || viewPager == null ? null
                 : adapter.getCachedFragment(viewPager.getCurrentItem());
     }

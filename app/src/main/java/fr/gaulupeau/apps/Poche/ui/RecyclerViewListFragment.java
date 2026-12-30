@@ -16,6 +16,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.google.android.material.color.MaterialColors;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -96,6 +98,10 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
 
         refreshLayout = view.findViewById(getSwipeContainerResID());
         refreshLayout.setOnRefreshListener(this::onSwipeRefresh);
+        refreshLayout.setColorSchemeColors(
+                MaterialColors.getColor(refreshLayout, androidx.appcompat.R.attr.colorAccent));
+        refreshLayout.setProgressBackgroundColorSchemeColor(
+                MaterialColors.getColor(refreshLayout, R.attr.colorCard));
 
         return view;
     }
@@ -254,10 +260,16 @@ public abstract class RecyclerViewListFragment<T, V extends RecyclerView.Adapter
 
     protected abstract DiffUtil.Callback getDiffUtilCallback(List<T> oldItems, List<T> newItems);
 
-    protected void onSwipeRefresh() {
-        if (refreshLayout != null) {
-            refreshLayout.setRefreshing(false);
-        }
+    /** Has to end with {@link #setRefreshing}. */
+    protected abstract void onSwipeRefresh();
+
+    /** @return where the sign for refreshing is */
+    View getRefreshView() {
+        return refreshLayout;
+    }
+
+    public void setRefreshing(boolean refreshing) {
+        if (refreshLayout != null) refreshLayout.setRefreshing(refreshing);
     }
 
 }

@@ -41,7 +41,7 @@ public class StatsFragment extends Fragment {
     private static final String STATE_PERIOD = "period";
     private static final String STATE_OFFSET = "offset";
 
-    private Period period = Period.YEAR;
+    private Period period = Period.WEEK;
     private int offset;
     private int loadCount;
 

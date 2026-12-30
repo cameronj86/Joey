@@ -13,6 +13,7 @@ import java.util.Objects;
 
 import fr.gaulupeau.apps.Poche.data.DbUtils;
 import fr.gaulupeau.apps.Poche.data.QueueHelper;
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.AnnotationDao;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleTagsJoinDao;
@@ -367,6 +368,10 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
 
         if (changed && builder.execute() == null) {
             itemResult = new ActionResult(ActionResult.ErrorType.NOT_FOUND);
+        } else if (item.getArticleChanges().contains(QueueItem.ArticleChangeType.ARCHIVE)) {
+            // undoing it takes it back
+            SyncSummary.add(getSettings(), SyncSummary.Count.READ,
+                    Boolean.TRUE.equals(article.getArchive()) ? 1 : -1);
         }
 
         return itemResult;

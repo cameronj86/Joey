@@ -6,12 +6,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.XmlResourceParser;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.Html;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
 
@@ -38,6 +40,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.navigation.NavigationView;
@@ -55,8 +59,10 @@ import java.util.concurrent.TimeUnit;
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.data.Settings;
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.EventHelper;
+import fr.gaulupeau.apps.Poche.events.ActionResultEvent;
 import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesFinishedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesProgressEvent;
@@ -64,6 +70,7 @@ import fr.gaulupeau.apps.Poche.events.UpdateArticlesStartedEvent;
 import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.network.WallabagWebService;
 import fr.gaulupeau.apps.Poche.network.tasks.TestApiAccessTask;
+import fr.gaulupeau.apps.Poche.service.ActionRequest;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.service.workers.ArticleUpdater;
 import fr.gaulupeau.apps.Poche.ui.preferences.ConfigurationTestHelper;
@@ -107,6 +114,12 @@ public class MainActivity extends AppCompatActivity
 
 
     private boolean updateRunning;
+    /** The user has asked for the sync that is running, so its result is shown. */
+    private boolean userSync;
+    private final Runnable hideSyncSummary = () -> {
+        View summary = findViewById(R.id.sync_summary);
+        summary.animate().alpha(0).setDuration(400).withEndAction(() -> summary.setVisibility(View.GONE));
+    };
 
     private Map<String, Fragment.SavedState> savedFragmentStates = new HashMap<>();
 
@@ -473,6 +486,10 @@ public class MainActivity extends AppCompatActivity
             case R.id.menu_main_sync:
                 onRecyclerViewListSwipeUpdate();
                 return true;
+
+            case R.id.menu_main_settings:
+                startActivity(new Intent(this, SettingsActivity.class));
+                return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -532,6 +549,12 @@ public class MainActivity extends AppCompatActivity
             firstSyncDone = settings.isFirstSyncDone();
         }
 
+        Fragment library = getSupportFragmentManager().findFragmentByTag(FRAGMENT_ARTICLE_LISTS);
+        if (library != null && library != currentFragment) {
+            // reloads when it's shown again
+            ((ArticleListsFragment) library).onFeedsChangedEvent(event);
+        }
+
         if (currentFragment instanceof ArticleListsFragment) {
             ((ArticleListsFragment) currentFragment).onFeedsChangedEvent(event);
         } else if (currentFragment instanceof RecyclerViewListFragment) {
@@ -573,6 +596,74 @@ public class MainActivity extends AppCompatActivity
         updateStateChanged(false);
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onActionResultEvent(ActionResultEvent event) {
+        ActionRequest request = event.getRequest();
+        ActionRequest next = request.getNextRequest();
+        ActionRequest.Action action = request.getAction();
+        if (!userSync || action == ActionRequest.Action.FETCH_IMAGES
+                || action == ActionRequest.Action.DOWNLOAD_AS_FILE
+                || action == ActionRequest.Action.SYNC_QUEUE && next == null) return;
+
+        boolean success = event.getResult() != null && event.getResult().isSuccess();
+        // the images don't change anything in the lists
+        if (success && next != null && next.getAction() != ActionRequest.Action.FETCH_IMAGES) return;
+
+        setUserSync(false);
+        showSyncSummary(success ? SyncSummary.take(this, settings)
+                : getString(R.string.syncSummary_failed));
+    }
+
+    private void setUserSync(boolean userSync) {
+        this.userSync = userSync;
+
+        RecyclerViewListFragment<?, ?> list = getCurrentList();
+        if (list != null) list.setRefreshing(userSync);
+    }
+
+    private RecyclerViewListFragment<?, ?> getCurrentList() {
+        Fragment fragment = currentFragment instanceof ArticleListsFragment
+                ? ((ArticleListsFragment) currentFragment).getCurrentFragment() : currentFragment;
+        return fragment instanceof RecyclerViewListFragment
+                ? (RecyclerViewListFragment<?, ?>) fragment : null;
+    }
+
+    /** Takes the place of what was spinning: that of the list, or the button on Home. */
+    private void showSyncSummary(String text) {
+        RecyclerViewListFragment<?, ?> list = getCurrentList();
+        View refreshLayout = list != null ? list.getRefreshView() : null;
+
+        TextView summary = findViewById(R.id.sync_summary);
+        View parent = (View) summary.getParent();
+        float density = getResources().getDisplayMetrics().density;
+
+        int top = 0;
+        if (refreshLayout != null) {
+            Rect rect = new Rect();
+            refreshLayout.getGlobalVisibleRect(rect);
+            top = rect.top;
+            parent.getGlobalVisibleRect(rect);
+            top -= rect.top;
+        }
+
+        CoordinatorLayout.LayoutParams params
+                = (CoordinatorLayout.LayoutParams) summary.getLayoutParams();
+        params.gravity = Gravity.TOP | (refreshLayout != null ? Gravity.CENTER_HORIZONTAL : Gravity.END);
+        params.topMargin = top + Math.round((refreshLayout != null ? 24 : 8) * density);
+        params.setMarginEnd(refreshLayout != null ? 0 : Math.round(8 * density));
+        summary.setLayoutParams(params);
+
+        summary.setText(text);
+        summary.setAlpha(0);
+        summary.setScaleX(0.3f);
+        summary.setVisibility(View.VISIBLE);
+        summary.animate().cancel();
+        summary.animate().alpha(1).scaleX(1).setDuration(220).withEndAction(null);
+        // not a delay of the animation: that's skipped when animations are turned off
+        summary.removeCallbacks(hideSyncSummary);
+        summary.postDelayed(hideSyncSummary, 2700);
+    }
+
     private void updateLastUpdateTime() {
         if (lastUpdateTimeView == null) return;
 
@@ -597,7 +688,8 @@ public class MainActivity extends AppCompatActivity
         }
 
         if (progressBar != null) {
-            progressBar.setVisibility(started ? View.VISIBLE : View.GONE);
+            // one sign is enough: the list has its own when the sync was asked for
+            progressBar.setVisibility(started && !userSync ? View.VISIBLE : View.GONE);
             progressBar.setIndeterminate(true);
         }
     }
@@ -729,7 +821,8 @@ public class MainActivity extends AppCompatActivity
     private void setCurrentFragment(Fragment fragment, String type) {
         updateNavigationUI(type);
 
-        if (currentFragment != null && isFragmentStateSavable(currentFragmentType)) {
+        if (currentFragment != null && isFragmentStateSavable(currentFragmentType)
+                && !isFragmentKept(currentFragmentType)) {
             Log.d(TAG, "setCurrentFragment() saving fragment state: " + currentFragmentType);
 
             //noinspection ConstantConditions
@@ -737,9 +830,22 @@ public class MainActivity extends AppCompatActivity
                     .saveFragmentInstanceState(currentFragment));
         }
 
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.main_content_frame, fragment, type)
-                .commit();
+        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+        for (Fragment other : getSupportFragmentManager().getFragments()) {
+            if (other == fragment || other.getId() != R.id.main_content_frame) continue;
+
+            if (isFragmentKept(other.getTag())) {
+                transaction.hide(other).setMaxLifecycle(other, Lifecycle.State.STARTED);
+            } else {
+                transaction.remove(other);
+            }
+        }
+        if (fragment.isAdded()) {
+            transaction.show(fragment).setMaxLifecycle(fragment, Lifecycle.State.RESUMED);
+        } else {
+            transaction.add(R.id.main_content_frame, fragment, type);
+        }
+        transaction.commitNow();
 
         currentFragment = fragment;
         currentFragmentType = type;
@@ -797,6 +903,12 @@ public class MainActivity extends AppCompatActivity
 
     private boolean isFragmentReusable(String type) {
         return !type.equals(FRAGMENT_TAGGED_ARTICLE_LISTS);
+    }
+
+    /** Building one of these takes long enough to notice, so they are only hidden. */
+    private boolean isFragmentKept(String type) {
+        return FRAGMENT_HOME.equals(type) || FRAGMENT_STATS.equals(type)
+                || FRAGMENT_ARTICLE_LISTS.equals(type);
     }
 
     private boolean isFragmentStateSavable(String type) {
@@ -928,6 +1040,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void updateArticles(boolean showErrors, ArticleUpdater.UpdateType updateType) {
+        setUserSync(userSync); // the list spins by itself after a pull, even if nothing starts
         if (updateRunning) {
             if (showErrors) {
                 Toast.makeText(this, R.string.previousUpdateNotFinished, Toast.LENGTH_SHORT).show();
@@ -937,7 +1050,10 @@ public class MainActivity extends AppCompatActivity
                 Toast.makeText(this, getString(R.string.txtConfigNotSet), Toast.LENGTH_SHORT).show();
             }
         } else if (WallabagConnection.isNetworkAvailable()) {
-            Runnable update = () -> OperationsHelper.syncAndUpdate(this, settings, updateType, false);
+            Runnable update = () -> {
+                if (showErrors) setUserSync(true);
+                OperationsHelper.syncAndUpdate(this, settings, updateType, false);
+            };
             if (showErrors) {
                 LocalNetworkPermission.ensure(this, settings.getUrl(), update, () -> {});
             } else {
