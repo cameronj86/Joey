@@ -10,7 +10,9 @@ import java.math.BigInteger;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -49,6 +51,14 @@ public class ImageCacheUtils {
             Pattern.compile("data-zoom-src\\s*=\\s*\"[^\"]+\"", Pattern.CASE_INSENSITIVE),
             Pattern.compile("data-zoom-src\\s*=\\s*'[^']+'", Pattern.CASE_INSENSITIVE),
     };
+
+    public enum DownloadResult {
+        DOWNLOADED,
+        /** already there, or it can't be had */
+        SKIPPED,
+        /** may work another time */
+        FAILED_FOR_NOW
+    }
 
     private static OkHttpClient okHttpClient;
     private static String wallabagUrl;
@@ -164,7 +174,9 @@ public class ImageCacheUtils {
         return content;
     }
 
-    public static boolean cacheImages(long articleId, String articleContent) {
+    public static Set<DownloadResult> cacheImages(long articleId, String articleContent) {
+        Set<DownloadResult> results = EnumSet.noneOf(DownloadResult.class);
+
         Log.d(TAG, "cacheImages: articleId=" + articleId + " and is articleContent empty="
                 + (articleContent == null || articleContent.isEmpty()));
         String extStoragePath = getExternalStoragePath();
@@ -172,19 +184,17 @@ public class ImageCacheUtils {
 
         if(articleContent == null || extStoragePath == null || extStoragePath.isEmpty()) {
             Log.d(TAG, "cacheImages: returning, because an essential var is null");
-            return false;
+            return results;
         }
         // TODO: collect them all and process them in a thread with progress showing in status bar as notification
         List<String> imageURLs = findImageUrlsInHtml(articleContent);
-        if(imageURLs.isEmpty()) return false;
+        if(imageURLs.isEmpty()) return results;
 
         String articleCachePath = getArticleCachePath(extStoragePath, articleId);
         if(!createArticleCacheDir(articleCachePath)) {
             Log.i(TAG, "cacheImages: couldn't create article cache dir");
-            return false;
+            return results;
         }
-
-        boolean downloadedSomething = false;
 
         for(String imageURL: imageURLs) {
             Log.d(TAG, "cacheImages: downloading " + imageURL);
@@ -206,12 +216,10 @@ public class ImageCacheUtils {
                 continue;
             }
 
-            if(downloadImageToCache(url, destinationPath, articleId)) {
-                downloadedSomething = true;
-            }
+            results.add(downloadImageToCache(url, destinationPath, articleId));
         }
 
-        return downloadedSomething;
+        return results;
     }
 
     public static List<String> findImageUrlsInHtml(String htmlContent) {
@@ -274,13 +282,13 @@ public class ImageCacheUtils {
         }
     }
 
-    public static boolean downloadImageToCache(HttpUrl imageURL, String destination, long articleId) {
+    public static DownloadResult downloadImageToCache(HttpUrl imageURL, String destination, long articleId) {
         Log.d(TAG, "downloadImageToCache: imageURL=" + imageURL + " destination=" + destination);
 
         File dest = new File(destination);
         if(dest.exists()) {
             Log.d(TAG, "downloadImageToCache: file already exists, skipping");
-            return false;
+            return DownloadResult.SKIPPED;
         }
 
         if(okHttpClient == null) {
@@ -294,13 +302,15 @@ public class ImageCacheUtils {
         } catch(IOException e) {
             Log.d(TAG, "IOException while requesting imageURL=" + imageURL
                     + " in articleID=" + articleId, e);
-            return false;
+            return DownloadResult.FAILED_FOR_NOW;
         }
 
         if(!response.isSuccessful()) {
             Log.d(TAG, "downloadImageToCache: got " + response.code() + " for imageURL=" + imageURL);
+            int code = response.code();
             response.close();
-            return false;
+            return code >= 500 || code == 408 || code == 429
+                    ? DownloadResult.FAILED_FOR_NOW : DownloadResult.SKIPPED;
         }
 
         File downloadFile = new File(destination);
@@ -316,7 +326,7 @@ public class ImageCacheUtils {
             success = true;
         } catch(FileNotFoundException e) {
             Log.d(TAG, "downloadImageToCache: FileNotFoundException", e);
-            return false;
+            return DownloadResult.FAILED_FOR_NOW;
         } catch(IOException e) {
             Log.d(TAG, "downloadImageToCache: IOException while downloading imageURL=" + imageURL
                     + " in articleID=" + articleId, e);
@@ -340,7 +350,7 @@ public class ImageCacheUtils {
         Log.d(TAG, "downloadImageToCache: function finished for imageURL=" + imageURL
                 + " destination=" + destination);
 
-        return success;
+        return success ? DownloadResult.DOWNLOADED : DownloadResult.FAILED_FOR_NOW;
     }
 
     public static String getWallabagUrl() {

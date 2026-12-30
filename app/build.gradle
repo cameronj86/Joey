@@ -40,6 +40,25 @@ android {
         }
     }
 
+    // The builds on this fork's releases page: ./gradlew assembleRelease -PforkRelease=1
+    // They replace its earlier test builds, so they keep the ID and the key of those.
+    if (project.hasProperty('forkRelease')) {
+        signingConfigs {
+            fork {
+                storeFile file(System.getenv('FORK_KEYSTORE'))
+                storePassword System.getenv('FORK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('FORK_KEY_ALIAS')
+                keyPassword System.getenv('FORK_KEYSTORE_PASSWORD')
+            }
+        }
+        defaultConfig.versionCode = defaultConfig.versionCode * 100 + (project.forkRelease as int)
+        buildTypes.release {
+            applicationIdSuffix '.debug'
+            versionNameSuffix "-fork.${project.forkRelease}"
+            signingConfig signingConfigs.fork
+        }
+    }
+
     sourceSets {
         main {
             java {
@@ -81,4 +100,5 @@ dependencies {
     implementation 'org.slf4j:slf4j-android:1.7.36'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.18.1'
+    testImplementation 'com.squareup.okhttp3:mockwebserver3:5.4.0'
 }

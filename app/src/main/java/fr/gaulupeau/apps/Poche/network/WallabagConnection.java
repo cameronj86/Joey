@@ -10,6 +10,8 @@ import com.facebook.stetho.okhttp3.StethoInterceptor;
 
 import org.conscrypt.Conscrypt;
 
+import androidx.annotation.VisibleForTesting;
+
 import java.io.IOException;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -37,6 +39,9 @@ public class WallabagConnection {
 
     private static WallabagService wallabagService;
     private static final Object wallabagServiceLock = new Object();
+
+    @VisibleForTesting
+    public static int changeTimeout = 20_000;
 
     public static void initConscrypt() {
         if (conscryptInitialized) return;
@@ -126,7 +131,15 @@ public class WallabagConnection {
 
                 return !TextUtils.isEmpty(token.accessToken);
             }
-        }, createClient(false), null);
+        }, getClientBuilder(false).addInterceptor(WallabagConnection::shortenTimeout).build(), null);
+    }
+
+    /** Changes can take long although they are saved right away, which is checked after this time. */
+    private static Response shortenTimeout(Interceptor.Chain chain) throws IOException {
+        if (chain.request().method().equals("PATCH")) {
+            chain = chain.withReadTimeout(changeTimeout, TimeUnit.MILLISECONDS);
+        }
+        return chain.proceed(chain.request());
     }
 
     public static boolean isNetworkAvailable() {

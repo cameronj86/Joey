@@ -104,7 +104,7 @@
     <string name="themeName_solarized">சோலரிச்</string>
     <string name="menu_readArticle_increaseFontSize">எழுத்துரு அளவை அதிகரிக்கவும்</string>
     <string name="menu_readArticle_decreaseFontSize">எழுத்துரு அளவைக் குறைக்கவும்</string>
-    <string name="aboutText"><b> ஆண்ட்ராய்டுக்கான வாலபாக் பயன்பாடு </b>\n வாலபாக் ஒரு சுய-ஓச்டபிள் பயன்பாடாகும், இது இனி எந்த உள்ளடக்கத்தையும் தவறவிடக்கூடாது. உங்கள் ஓய்வு நேரத்தில் பிரித்தெடுக்கப்பட்ட உள்ளடக்கத்தை சொடுக்கு செய்து, சேமிக்கவும் படிக்கவும்.</string>
+    <string name="aboutText"><b>Joey – ஆண்ட்ராய்டுக்கான வாலபாக் பயன்பாடு </b>\n வாலபாக் ஒரு சுய-ஓச்டபிள் பயன்பாடாகும், இது இனி எந்த உள்ளடக்கத்தையும் தவறவிடக்கூடாது. உங்கள் ஓய்வு நேரத்தில் பிரித்தெடுக்கப்பட்ட உள்ளடக்கத்தை சொடுக்கு செய்து, சேமிக்கவும் படிக்கவும்.</string>
     <string name="readSpeed">வேகத்தைப் படியுங்கள்</string>
     <string name="voiceHeight">குரல் சுருதி</string>
     <string name="readVolume">தொகுதி படிக்கவும்</string>

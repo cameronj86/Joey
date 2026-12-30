@@ -20,6 +20,7 @@ import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.data.DbConnection;
 import fr.gaulupeau.apps.Poche.data.Settings;
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Annotation;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
@@ -66,6 +67,7 @@ public class AutoDeleteTest {
 
         run(31);
         assertEquals("[2, 3]", ids()); // the favorite and the unread one stay
+        assertEquals("1 deleted", SyncSummary.take(App.getInstance(), settings));
     }
 
     @Test

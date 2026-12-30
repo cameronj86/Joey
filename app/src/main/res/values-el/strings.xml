@@ -52,7 +52,7 @@
     <string name="connectionWizard_welcome_prev">Προσπέραση</string>
     <string name="connectionWizard_welcome_rerunNotice">(Μπορείτε να επανεκτελέσετε τον οδηγό σύνδεσης από τις ρυθμίσεις της εφαρμογής οποιαδήποτε στιγμή)</string>
     <string name="connectionWizard_welcome_text">Καθορίστε μια σύνδεση χρησιμοποιώντας τον οδηγό πρώτα.</string>
-    <string name="connectionWizard_welcome_titleMessage">Καλώς ήρθατε στο wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Καλώς ήρθατε στο Joey.</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">Χρησιμοποιήθηκε εσφαλμένη σύνδεση URI</string>
     <string name="connectionWizard_misc_scanQrCode">Σάρωση κωδικού QR</string>
     <string name="connectionWizard_misc_installQrCodeScanner">(Εγκαταστήστε έναν σαρωτή κωδικού QR πρώτα)</string>
@@ -78,7 +78,7 @@
     <string name="pref_name_misc_wipeDB">Καθάρισμα βάσης δεδομένων</string>
     <string name="pref_desc_misc_ftsIcuTokenizer_enabled">Χρησιμοποιεί τον ομαδοποιητή συμβόλων ICU στο ευρετήριο για την αναζήτηση σε πλήρες κείμενο (αλλιώς χρησιμοποιείται ο κοινός ομαδοποιητής συμβόλων unicode61). Μπορεί να βελτιώσει τα αποτελέσματα αναζήτησης στα Κορεάτικα, τα Κινέζικα και τα Ιαπωνικά. Απαιτείται «Πλήρης ενημέρωση» για να δράσει η επιλογή.</string>
     <string name="pref_name_misc_ftsIcuTokenizer_enabled">Χρήση ομαδοποιητή συμβόλων ICU για την αναζήτηση σε πλήρες κείμενο</string>
-    <string name="pref_desc_misc_handleHttpScheme">Προβολή του wallabag στη λίστα των περιηγητών</string>
+    <string name="pref_desc_misc_handleHttpScheme">Προβολή του Joey στη λίστα των περιηγητών</string>
     <string name="pref_name_misc_handleHttpScheme">Διαχείριση σχήματος HTTP</string>
     <string name="pref_desc_misc_appendWallabagMention">Προσθέτει «μέσω @wallabagapp» στα άρθρα προς κοινοποίηση</string>
     <string name="pref_name_misc_appendWallabagMention">Προσθήκη αναφοράς wallabag</string>
@@ -215,7 +215,7 @@
     <string name="notification_channel_name_background_operations">Διεργασίες παρασκηνίου</string>
     <string name="notification_channel_name_downloading_articles">Λήψη PDFs</string>
     <string name="notification_channel_name_sync">Συγχρονισμός</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_channel_group_name_other">Άλλα</string>
     <string name="notification_channel_group_name_sync">Συγχρονισμός</string>
     <string name="notification_channel_group_name_tts">TTS</string>
@@ -231,8 +231,8 @@
     <string name="notification_updatingArticles_fast">Εκτελείται γρήγορη ενημέρωση</string>
     <string name="notification_updatingArticles_full">Εκτελείται πλήρης ενημέρωση</string>
     <string name="notification_updatingArticles">Ενημέρωση των άρθρων</string>
-    <string name="downloadAsFileProgress">το wallabag κάνει λήψη του άρθρου σας σε %s</string>
-    <string name="downloadAsFileProgressDetail">το wallabag κάνει λήψη του άρθρου σας %1$s σε %2$s</string>
+    <string name="downloadAsFileProgress">το Joey κάνει λήψη του άρθρου σας σε %s</string>
+    <string name="downloadAsFileProgressDetail">το Joey κάνει λήψη του άρθρου σας %1$s σε %2$s</string>
     <string name="downloadAsFileTouchToOpen">Πατήστε για άνοιγμα</string>
     <string name="downloadAsFileArticleDownloadedDetail">Το αρχείο ελήφθη %s</string>
     <string name="downloadAsFileArticleDownloaded">Το αρχείο ελήφθη</string>
@@ -242,7 +242,7 @@
     <string name="readVolume">Έντασης ανάγνωσης</string>
     <string name="voiceHeight">Pitch φωνής</string>
     <string name="readSpeed">Ταχύτητα ανάγνωσης</string>
-    <string name="aboutText"><b>εφαρμογή wallabag για Android</b>
+    <string name="aboutText"><b>Joey – εφαρμογή wallabag για Android</b>
 \nτο wallabag είναι μια εφαρμογή που μπορεί να φιλοξενήσει ο καθένας, η οποία σας επιτρέπει να μην χάνετε πια καθόλου περιεχόμενο. Κάνετε κλικ, αποθηκεύστε και διαβάστε το εξαγόμενο περιεχόμενο με την άνεσή σας.</string>
     <string name="btnMarkUnread">Σήμανση ως μη αναγνωσμένο</string>
     <string name="btnMarkRead">Σήμανση ως αναγνωσμένο</string>

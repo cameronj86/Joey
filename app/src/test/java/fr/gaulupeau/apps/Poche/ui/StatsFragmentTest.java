@@ -86,6 +86,7 @@ public class StatsFragmentTest {
 
         start();
 
+        assertEquals("This week in reading", text(R.id.stats_title));
         assertEquals("1 article", text(R.id.stats_amount));
         assertEquals("1", text(R.id.stats_streak));
         assertEquals("The late light", text(R.id.stats_longestTitle));
@@ -93,10 +94,6 @@ public class StatsFragmentTest {
         assertEquals(1, this.<LinearLayout>view(R.id.stats_siteList).getChildCount());
         assertEquals(View.GONE, view(R.id.stats_worstSites).getVisibility());
 
-        this.<TabLayout>view(R.id.stats_period).getTabAt(0).select();
-        waitForLog();
-        assertEquals("This week in reading", text(R.id.stats_title));
-        assertEquals("1 article", text(R.id.stats_amount));
         assertEquals(View.GONE, view(R.id.stats_days).getVisibility());
     }
 
@@ -109,6 +106,8 @@ public class StatsFragmentTest {
                 .insert(new ArticleContent(article.getId(), "<p>The keeper knew.</p>"));
         ReadingLog.getInstance().addEvent(ReadingLog.EventType.DELETED, article);
         start();
+        this.<TabLayout>view(R.id.stats_period).getTabAt(2).select();
+        waitForLog();
         String before = text(R.id.stats_day);
 
         View map = view(R.id.stats_heatMap);

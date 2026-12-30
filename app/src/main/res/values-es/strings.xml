@@ -96,7 +96,7 @@
     <string name="themeName_solarized">Solarizado</string>
     <string name="menu_readArticle_increaseFontSize">Aumentar tamaño de letra</string>
     <string name="menu_readArticle_decreaseFontSize">Disminuir tamaño de letra</string>
-    <string name="aboutText"><b>Aplicación de wallabag para Android</b>
+    <string name="aboutText"><b>Joey – Aplicación de wallabag para Android</b>
 \n wallabag es una aplicación auto alojada (self hosted) que te ayuda a no perderte contenidos nunca más. Haz clic, guarda y lee el contenido extraído de forma automática cuando tengas tiempo.</string>
     <string name="readSpeed">Velocidad de lectura</string>
     <string name="voiceHeight">Tono de voz</string>
@@ -107,8 +107,8 @@
     <string name="downloadAsFileArticleDownloaded">Artículo descargado</string>
     <string name="downloadAsFileArticleDownloadedDetail">Artículo %s descargado</string>
     <string name="downloadAsFileTouchToOpen">Toca para abrir</string>
-    <string name="downloadAsFileProgressDetail">wallabag está descargando tus %1$s artículo en %2$s</string>
-    <string name="downloadAsFileProgress">wallabag está descargando tu artículo en %s</string>
+    <string name="downloadAsFileProgressDetail">Joey está descargando tus %1$s artículo en %2$s</string>
+    <string name="downloadAsFileProgress">Joey está descargando tu artículo en %s</string>
     <string name="notification_updatingArticles">Actualizando artículos</string>
     <string name="notification_updatingArticles_full">Realizando actualización completa</string>
     <string name="notification_updatingArticles_fast">Realizando actualización rápida</string>
@@ -225,13 +225,13 @@
     <string name="pref_name_misc_appendWallabagMention">Añadir mención a wallabag</string>
     <string name="pref_desc_misc_appendWallabagMention">Añade \"via @wallabagapp\" a los artículos compartidos</string>
     <string name="pref_name_misc_handleHttpScheme">Manejar esquema HTTP</string>
-    <string name="pref_desc_misc_handleHttpScheme">Mostrar wallabag en la lista de navegadores web</string>
+    <string name="pref_desc_misc_handleHttpScheme">Mostrar Joey en la lista de navegadores web</string>
     <string name="pref_name_misc_wipeDB">Limpiar base de datos</string>
     <string name="pref_desc_misc_wipeDB">Elimina todos los artículos y todos los cambios locales no sincronizados y las URLs de la base de datos local</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">¿Limpiar base de datos\?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">¿Seguro que quieres limpiar la base de datos\?</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">URI de conexión incorrecta</string>
-    <string name="connectionWizard_welcome_titleMessage">Bienvenido a wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Bienvenido a Joey.</string>
     <string name="connectionWizard_welcome_text">Configure la conexión usando el asistente.</string>
     <string name="connectionWizard_welcome_rerunNotice">(Siempre puedes volver a ejecutar el asistente de conexión desde el menú de \"Ajustes\".)</string>
     <string name="connectionWizard_welcome_prev">Saltar</string>
@@ -330,7 +330,7 @@
     <string name="pref_desc_ui_article_handlePreformattedText">Cómo manejar texto preformateado que es demasiado largo para mostrarse por completo.</string>
     <string name="pref_name_ui_article_handlePreformattedText">Texto preformateado largo</string>
     <string name="d_disableTouch_currentCode">Tecla seleccionada actualmente (pulsa un botón para cambiarla):</string>
-    <string name="notification_channel_name_tts">Texto-a-voz (TTS) wallabag</string>
+    <string name="notification_channel_name_tts">Texto-a-voz (TTS) Joey</string>
     <string name="notification_channel_group_name_tts">Texto-a-voz (TTS)</string>
     <string name="themeName_eink">Para pantallas de tinta electrónica</string>
     <string name="misc_logging_logcatToFile_result_error">Error: %s</string>

@@ -118,10 +118,10 @@
     <string name="d_checkCredentials_errorMessage_unknownWithMessage">未知錯誤：%s</string>
     <string name="notification_unknownError">未知錯誤</string>
     <string name="testConnection_errorMessage_unknownWithMessage">未知錯誤：%s</string>
-    <string name="aboutText"><b>Android 用 wallabag 應用程式 </b>
+    <string name="aboutText"><b>Joey – Android 用 wallabag 應用程式 </b>
 \n wallabag 是一個可自行架設的應用程式，令你不再錯過任何內容。 點擊、儲存，然後於閒暇閱覽摘錄。</string>
     <string name="readSpeed">閱讀速度</string>
-    <string name="notification_channel_name_tts">wallabag 文字轉語音</string>
+    <string name="notification_channel_name_tts">Joey 文字轉語音</string>
     <string name="connectionWizard_misc_scanQrCode_desc">或經由QR碼設定應用程式
 \n ­（位於網頁版的設置頁）</string>
     <string name="pref_desc_connection_url">例如：
@@ -169,7 +169,7 @@
     <string name="wrongUsernameOrPassword_errorMessage">不能登入。會否是使用者名稱或密碼不對？</string>
     <string name="pref_name_ui_annotations_enabled">註釋支援</string>
     <string name="pref_desc_ui_annotations_enabled">實驗中！查看，編輯及建立註釋</string>
-    <string name="connectionWizard_welcome_titleMessage">歡迎使用 wallabag。</string>
+    <string name="connectionWizard_welcome_titleMessage">歡迎使用 Joey。</string>
     <string name="menu_changeTitle">變更標題</string>
     <string name="pref_name_connection_api_clientSecret">用戶端密碼</string>
     <string name="markedAsRead">已標為已讀文章</string>
@@ -314,8 +314,8 @@
     <string name="misc_logging_logcatToFile_result_saved">記錄檔已儲存至 %s</string>
     <string name="connectionWizard_misc_installQrCodeScanner">（請先安裝 QR 碼掃描器）</string>
     <string name="misc_localQueue_empty">沒有本機變更</string>
-    <string name="downloadAsFileProgressDetail">wallabag 下載你的文章 %1$s 到 %2$s</string>
-    <string name="downloadAsFileProgress">wallabag 下載你的文章至 %s</string>
+    <string name="downloadAsFileProgressDetail">Joey 下載你的文章 %1$s 到 %2$s</string>
+    <string name="downloadAsFileProgress">Joey 下載你的文章至 %s</string>
     <string name="navigation_drawer_close">關閉導航抽屜</string>
     <string name="notification_updatingArticles_full">正在執行完整更新</string>
     <string name="notification_updatingArticles_fast">正在執行快速更新</string>

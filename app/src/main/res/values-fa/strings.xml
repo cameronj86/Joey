@@ -263,7 +263,7 @@
     <string name="readVolume">حجم صدای خواندن</string>
     <string name="voiceHeight">زیر و بمی صدا</string>
     <string name="readSpeed">سرعت خواندن</string>
-    <string name="aboutText"><b>کارهٔ اندرویدی والابگ</b>
+    <string name="aboutText"><b>Joey – کارهٔ اندرویدی والابگ</b>
 \nوالابگ (wallabag) یک برنامه با قابلیت خودمیزبانی است که به شما این امکان را می‌دهد که هیچ محتوایی را از دست ندهید. محتوای استخراج شده را کلیک و ذخیره کرده و مطابق میل خود بخوانید.</string>
     <string name="menu_readArticle_decreaseFontSize">کاهش اندازه قلم</string>
     <string name="menu_readArticle_increaseFontSize">افزایش اندازه قلم</string>

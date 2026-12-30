@@ -19,4 +19,9 @@
         android:title="@string/home_sync"
         android:orderInCategory="20"
         app:showAsAction="never"/>
+    <item
+        android:id="@+id/menu_main_settings"
+        android:title="@string/nav_other_settings"
+        android:orderInCategory="30"
+        app:showAsAction="never"/>
 </menu>

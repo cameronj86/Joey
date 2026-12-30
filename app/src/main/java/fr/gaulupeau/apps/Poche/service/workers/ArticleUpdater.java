@@ -11,12 +11,14 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 import fr.gaulupeau.apps.Poche.data.DbUtils;
+import fr.gaulupeau.apps.Poche.data.QueueHelper;
 import fr.gaulupeau.apps.Poche.data.dao.AnnotationDao;
 import fr.gaulupeau.apps.Poche.data.dao.AnnotationRangeDao;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleContentDao;
@@ -152,6 +154,16 @@ public class ArticleUpdater {
         Log.i(TAG, "updateArticles() finished");
     }
 
+    /** Changes that weren't sent win. The server's version comes after sending them. */
+    private void skipChangedArticles(List<wallabag.apiwrapper.models.Article> articles) {
+        Set<Integer> changed = new QueueHelper(daoSession).getChangedArticles();
+        if (changed.isEmpty()) return;
+
+        for (Iterator<wallabag.apiwrapper.models.Article> it = articles.iterator(); it.hasNext(); ) {
+            if (changed.contains(it.next().id)) it.remove();
+        }
+    }
+
     private long performUpdate(ArticlesChangedEvent event, boolean full,
                                long latestUpdatedItemTimestamp, UpdateListener updateListener)
             throws UnsuccessfulResponseException, IOException {
@@ -194,6 +206,8 @@ public class ArticleUpdater {
                 Log.d(TAG, "performUpdate() no items; skipping");
                 continue;
             }
+
+            if (!full) skipChangedArticles(articles.embedded.items);
 
             long newTimestamp = processArticles(event, full, articles.embedded.items);
 

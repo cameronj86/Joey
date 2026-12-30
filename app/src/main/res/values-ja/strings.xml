@@ -82,7 +82,7 @@
     <string name="themeName_solarized">ソラリゼーション</string>
     <string name="menu_readArticle_increaseFontSize">フォントサイズを大きく</string>
     <string name="menu_readArticle_decreaseFontSize">フォントサイズを小さく</string>
-    <string name="aboutText"><b>Android 用 wallabag アプリ</b>
+    <string name="aboutText"><b>Joey – Android 用 wallabag アプリ</b>
 \n wallabag は、すべてのコンテンツをもう見逃さないようにすることができる、自己ホスト可能なアプリケーションです。クリックして保存すれば、時間があるときにコンテンツを抽出して読むことができます。</string>
     <string name="readSpeed">読む速度</string>
     <string name="voiceHeight">声のピッチ</string>
@@ -91,8 +91,8 @@
     <string name="downloadAsFileArticleDownloaded">記事をダウンロードしました</string>
     <string name="downloadAsFileArticleDownloadedDetail">記事 %s をダウンロードしました</string>
     <string name="downloadAsFileTouchToOpen">タップすると開きます</string>
-    <string name="downloadAsFileProgressDetail">wallabag は記事 %1$s を %2$s でダウンロードします</string>
-    <string name="downloadAsFileProgress">wallabag はあなたの記事を %s でダウンロードします</string>
+    <string name="downloadAsFileProgressDetail">Joey は記事 %1$s を %2$s でダウンロードします</string>
+    <string name="downloadAsFileProgress">Joey はあなたの記事を %s でダウンロードします</string>
     <string name="notification_downloadingImages">画像をダウンロード中…</string>
     <string name="notification_syncingQueue">ローカルの変更を同期中…</string>
     <string name="notification_error">エラー</string>
@@ -150,13 +150,13 @@
     <string name="pref_desc_imageCache_enabled">すべての記事の画像をデバイスに自動ダウンロードする（記事リストが長い場合、多くの時間と容量を消費します）</string>
     <string name="pref_categoryName_miscellaneous">その他</string>
     <string name="pref_name_misc_handleHttpScheme">HTTP スキームの処理</string>
-    <string name="pref_desc_misc_handleHttpScheme">Web ブラウザーのリストに wallabag を表示します</string>
+    <string name="pref_desc_misc_handleHttpScheme">Web ブラウザーのリストに Joey を表示します</string>
     <string name="pref_name_misc_wipeDB">データベースを消去</string>
     <string name="pref_desc_misc_wipeDB">ローカル データベースからすべての記事を消去します。また、同期されていないすべてのローカルの変更と URL も削除されます</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">データベースを消去しますか?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">データベースを消去してもよろしいですか?</string>
     <string name="connectionWizard_misc_incorrectConnectionURI">誤った接続 URI の使用</string>
-    <string name="connectionWizard_welcome_titleMessage">wallabag へようこそ。</string>
+    <string name="connectionWizard_welcome_titleMessage">Joey へようこそ。</string>
     <string name="connectionWizard_welcome_text">wallabag アプリを使用する前に、接続をセットアップする必要があります。接続ウィザードはそのお手伝いをします。</string>
     <string name="connectionWizard_welcome_rerunNotice">（設定画面からいつでも接続ウィザードを再実行できます。）</string>
     <string name="connectionWizard_welcome_prev">スキップ</string>
@@ -270,7 +270,7 @@
     <string name="notification_channel_group_name_tts">TTS</string>
     <string name="notification_channel_group_name_sync">同期</string>
     <string name="notification_channel_group_name_other">その他</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_channel_name_sync">同期</string>
     <string name="notification_channel_name_downloading_articles">PDF をダウンロードしています</string>
     <string name="notification_channel_name_error">エラー</string>

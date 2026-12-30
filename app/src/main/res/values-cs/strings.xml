@@ -19,7 +19,7 @@
     <string name="d_testConnection_urlSuggestion_acceptButton">Použít doporučenou</string>
     <string name="d_testConnection_urlSuggestion_title">Zvažte změnu adresy URL</string>
     <string name="connectionWizard_welcome_text">Nejprve nastavte připojení pomocí průvodce.</string>
-    <string name="connectionWizard_welcome_titleMessage">Vítejte ve Wallabagu.</string>
+    <string name="connectionWizard_welcome_titleMessage">Vítejte ve Joeyu.</string>
     <string name="misc_localQueue_dumpToFile_header">Problém se synchronizací nahlaste zde: %s</string>
     <string name="misc_localQueue_dumpToFile_result_error">Chyba: %s</string>
     <string name="misc_logging_logcatToFile_result_error">Chyba: %s</string>
@@ -207,7 +207,7 @@
     <string name="txtConfigNotSet">Před synchronizací nakonfigurujte aplikaci.</string>
     <string name="pref_name_imageCache_enabled">Uložit obrázky z článků do mezipaměti</string>
     <string name="pref_desc_imageCache_enabled">Automaticky stáhnout všechny obrázky ze všech článků do zařízení (zabírá hodně času a místa , pokud je seznam článků dlouhý)</string>
-    <string name="pref_desc_misc_handleHttpScheme">Zobrazit Wallabag na seznamu webových prohlížečů</string>
+    <string name="pref_desc_misc_handleHttpScheme">Zobrazit Joey na seznamu webových prohlížečů</string>
     <string name="pref_name_misc_localQueue_dumpToFile">Uložit do souboru</string>
     <string name="misc_localQueue_empty">Žádné lokální změny</string>
     <string name="misc_localQueue_removeFirstItem_done">Hotovo</string>
@@ -333,11 +333,11 @@
     <string name="d_disableTouch_currentCode">Aktuálně vybraný kód klíče (stiskněte tlačítko pro jeho změnu):</string>
     <string name="d_disableTouch_changeKey_title">Tlačítko pro vypnutí dotykového zadávání</string>
     <string name="menu_lists_sweepDeletedArticles">„Uklidit“ odstraněné články</string>
-    <string name="notification_channel_name_tts">Převod textu na řeč Wallabag</string>
+    <string name="notification_channel_name_tts">Převod textu na řeč Joey</string>
     <string name="notification_channel_group_name_tts">Převod textu na řeč</string>
-    <string name="downloadAsFileProgress">Wallabag stahuje váš článek do %s</string>
-    <string name="downloadAsFileProgressDetail">Wallabag stahuje váš článek %1$s do %2$s</string>
-    <string name="aboutText"><b>Aplikace Wallabag pro Android</b>
+    <string name="downloadAsFileProgress">Joey stahuje váš článek do %s</string>
+    <string name="downloadAsFileProgressDetail">Joey stahuje váš článek %1$s do %2$s</string>
+    <string name="aboutText"><b>Joey – Aplikace Wallabag pro Android</b>
 \n Wallabag je samostatně hostovatelná aplikace, díky které už nezmeškáte žádný obsah. Klikněte, uložte a přečtěte si extrahovaný obsah ve svém volném čase.</string>
     <string name="articleList_ArchivedMark">Značka Archivováno</string>
     <string name="articleList_favoriteMark">Značka Oblíbené</string>

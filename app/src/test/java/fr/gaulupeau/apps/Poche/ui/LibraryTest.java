@@ -2,12 +2,16 @@ package fr.gaulupeau.apps.Poche.ui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.os.Looper;
+import android.view.MenuItem;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import org.junit.After;
 import org.junit.Before;
@@ -19,6 +23,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.fakes.RoboMenuItem;
 import org.robolectric.shadows.ShadowActivity;
 import org.robolectric.shadows.ShadowDialog;
 
@@ -34,11 +39,15 @@ import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.data.DbConnection;
 import fr.gaulupeau.apps.Poche.data.ListAdapter;
 import fr.gaulupeau.apps.Poche.data.Settings;
+import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.DaoSession;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
+import fr.gaulupeau.apps.Poche.events.ActionResultEvent;
+import fr.gaulupeau.apps.Poche.service.ActionRequest;
+import fr.gaulupeau.apps.Poche.service.ActionResult;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.service.workers.OperationsWorker;
 
@@ -96,6 +105,95 @@ public class LibraryTest {
 
         assertEquals("[Recent and long, Middling, Old]", titles().toString());
         assertEquals("Text of 1", fragment().getExcerpt(article(1)));
+    }
+
+    @Test
+    public void isKeptWhileAnotherScreenIsShown() {
+        start();
+        ArticleListFragment fragment = fragment();
+        list().getChildAt(0).performLongClick();
+
+        view(R.id.bottom_bar_stats).performClick();
+        assertFalse(fragment.isSelecting());
+        new OperationsWorker(App.getInstance()).archiveArticle(2, true);
+        idle(200);
+        view(R.id.bottom_bar_library).performClick();
+        idle(200);
+
+        assertSame(fragment, fragment());
+        assertEquals("[Recent and long, Middling]", titles().toString());
+    }
+
+    @Test
+    public void survivesRecreation() {
+        start();
+        view(R.id.bottom_bar_home).performClick();
+        controller.recreate();
+        idle(200);
+
+        assertEquals(View.GONE, view(R.id.app_bar).getVisibility());
+        view(R.id.bottom_bar_library).performClick();
+        idle(200);
+        assertTrue(list().isShown());
+        assertEquals("[Recent and long, Middling, Old]", titles().toString());
+    }
+
+    @Test
+    public void selectButtonIsAToggle() {
+        start();
+        MenuItem item = menuItem(R.id.menu_list_select);
+
+        fragment().onOptionsItemSelected(item);
+        assertTrue(fragment().isSelecting());
+        fragment().onOptionsItemSelected(item);
+        assertFalse(fragment().isSelecting());
+    }
+
+    @Test
+    public void syncEndsWithWhatItDid() {
+        start();
+        Settings settings = App.getSettings();
+        SyncSummary.add(settings, SyncSummary.Count.READ, 3);
+        SyncSummary.add(settings, SyncSummary.Count.DELETED, 1);
+        controller.get().onRecyclerViewListSwipeUpdate();
+        idle(200);
+        assertTrue(((SwipeRefreshLayout) fragment().getRefreshView()).isRefreshing());
+
+        ActionRequest update = new ActionRequest(ActionRequest.Action.UPDATE_ARTICLES);
+        update.setNextRequest(new ActionRequest(ActionRequest.Action.SWEEP_DELETED_ARTICLES));
+        controller.get().onActionResultEvent(new ActionResultEvent(update, new ActionResult()));
+        TextView summary = controller.get().findViewById(R.id.sync_summary);
+        assertEquals(View.GONE, summary.getVisibility());
+
+        controller.get().onActionResultEvent(
+                new ActionResultEvent(update.getNextRequest(), new ActionResult()));
+        idle(500);
+        assertFalse(((SwipeRefreshLayout) fragment().getRefreshView()).isRefreshing());
+        assertEquals("3 read synced · 1 deleted", summary.getText().toString());
+        assertEquals(View.VISIBLE, summary.getVisibility());
+
+        idle(4000);
+        assertEquals(View.GONE, summary.getVisibility());
+        assertEquals("Up to date", SyncSummary.take(controller.get(), settings));
+    }
+
+    @Test
+    public void syncTellsWhyItFailed() {
+        start();
+        controller.get().onRecyclerViewListSwipeUpdate();
+        ActionResult result = new ActionResult(ActionResult.ErrorType.TEMPORARY,
+                new java.net.SocketTimeoutException("timeout"));
+        controller.get().onActionResultEvent(new ActionResultEvent(
+                new ActionRequest(ActionRequest.Action.UPDATE_ARTICLES), result));
+        idle(500);
+
+        TextView summary = controller.get().findViewById(R.id.sync_summary);
+        assertEquals("Couldn't sync: the server took too long to answer · Details",
+                summary.getText().toString());
+        summary.performClick();
+        idle(100);
+        TextView message = ShadowDialog.getLatestDialog().findViewById(android.R.id.message);
+        assertTrue(message.getText().toString().contains("SocketTimeoutException"));
     }
 
     @Test
@@ -239,7 +337,7 @@ public class LibraryTest {
 
     private ArticleListFragment fragment() {
         for (androidx.fragment.app.Fragment fragment : controller.get().getSupportFragmentManager()
-                .getFragments().get(0).getChildFragmentManager().getFragments()) {
+                .findFragmentByTag("fragment_article_lists").getChildFragmentManager().getFragments()) {
             if (((ArticleListFragment) fragment).getListType() == 0) return (ArticleListFragment) fragment;
         }
         throw new AssertionError("no list of unread articles");
@@ -247,6 +345,10 @@ public class LibraryTest {
 
     private RecyclerView list() {
         return fragment().recyclerView;
+    }
+
+    private MenuItem menuItem(int id) {
+        return new RoboMenuItem(id);
     }
 
     private View view(int id) {

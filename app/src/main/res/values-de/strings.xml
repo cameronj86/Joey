@@ -65,7 +65,7 @@
     <string name="themeName_solarized">Solarisiert</string>
     <string name="menu_readArticle_increaseFontSize">Schrift vergrößern</string>
     <string name="menu_readArticle_decreaseFontSize">Schrift verkleinern</string>
-    <string name="aboutText"><b>wallabag-App für Android</b>\n
+    <string name="aboutText"><b>Joey – wallabag-App für Android</b>\n
         wallabag ist eine selbsthostbare Anwendung, die dir ermöglicht, nie wieder Inhalte zu vermissen. Klicke, speichere und lese es, wann du willst. Der ausgewählte Inhalt wird gespeichert, sodass du ihn lesen kannst, wenn du Zeit hast.</string>
     <string name="readSpeed">Lesegeschwindigkeit</string>
     <string name="voiceHeight">Stimmhöhe</string>
@@ -74,8 +74,8 @@
     <string name="downloadAsFileArticleDownloaded">Artikel heruntergeladen</string>
     <string name="downloadAsFileArticleDownloadedDetail">Artikel %s heruntergeladen</string>
     <string name="downloadAsFileTouchToOpen">Zum Öffnen tippen</string>
-    <string name="downloadAsFileProgressDetail">wallabag lädt deinen Artikel %1$s als %2$s herunter</string>
-    <string name="downloadAsFileProgress">wallabag lädt deinen Artikel als %s herunter</string>
+    <string name="downloadAsFileProgressDetail">Joey lädt deinen Artikel %1$s als %2$s herunter</string>
+    <string name="downloadAsFileProgress">Joey lädt deinen Artikel als %s herunter</string>
     <string name="notification_error">Fehler</string>
     <string name="pref_name_connection_url">wallabag-URL</string>
     <string name="pref_desc_connection_url">
@@ -95,7 +95,7 @@
     <string name="pref_name_ui_article_fontSerif">Serifenschrift</string>
     <string name="pref_desc_ui_article_fontSerif">Serifenschrift für Artikel</string>
     <string name="pref_name_misc_handleHttpScheme">HTTP-Schema benutzen</string>
-    <string name="pref_desc_misc_handleHttpScheme">Zeige wallabag in der Liste der Webbrowser</string>
+    <string name="pref_desc_misc_handleHttpScheme">Zeige Joey in der Liste der Webbrowser</string>
     <string name="pref_name_misc_wipeDB">Datenbank leeren</string>
     <string name="pref_name_misc_wipeDB_confirmTitle">Datenbank leeren\?</string>
     <string name="pref_name_misc_wipeDB_confirmMessage">Möchtest du die Datenbank wirklich leeren\?</string>
@@ -120,7 +120,7 @@
     <string name="connectionWizard_welcome_prev">Überspringen</string>
     <string name="connectionWizard_welcome_rerunNotice">(Du kannst den Verbindungsassistenten jederzeit vom Einstellungsmenü erneut starten.)</string>
     <string name="connectionWizard_welcome_text">Zuerst eine Verbindung mit Verbindungsassistent einrichten.</string>
-    <string name="connectionWizard_welcome_titleMessage">Willkommen bei wallabag.</string>
+    <string name="connectionWizard_welcome_titleMessage">Willkommen bei Joey.</string>
     <string name="d_configurationChanged_answer_decline">Nicht jetzt</string>
     <string name="d_configurationChanged_message">Führe einen Verbindungstest durch, um zu überprüfen, ob die neuen Parameter funktionieren.</string>
     <string name="d_configurationChanged_title">Parameter geändert</string>
@@ -276,7 +276,7 @@
     <string name="notification_channel_group_name_tts">TTS</string>
     <string name="notification_channel_group_name_sync">Synchronisiert</string>
     <string name="notification_channel_group_name_other">Sonstige</string>
-    <string name="notification_channel_name_tts">wallabag TTS</string>
+    <string name="notification_channel_name_tts">Joey TTS</string>
     <string name="notification_channel_name_sync">Synchronisiert</string>
     <string name="notification_channel_name_downloading_articles">PDFs werden heruntergeladen</string>
     <string name="notification_channel_name_error">Fehler</string>
