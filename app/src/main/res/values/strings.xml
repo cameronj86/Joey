@@ -316,13 +316,14 @@
     <string name="d_localNetwork_message">Your wallabag server is on your local network, and Android blocks access to it unless you allow the \"Nearby devices\" permission.</string>
     <string name="d_localNetwork_openSettings">Open settings</string>
     <string name="pref_name_misc_readingHistory_export">Export reading history</string>
-    <string name="pref_desc_misc_readingHistory_export">Saves what you read and when to a JSON file. The history is never sent to your server</string>
+    <string name="pref_desc_misc_readingHistory_export">Saves what you read and when to a JSON file. To do that automatically, choose a folder at the end of the stats page. The history is never sent to your server</string>
     <string name="misc_readingHistory_export_done">Reading history exported</string>
     <string name="misc_readingHistory_export_error">Couldn\'t export reading history</string>
     <string name="pref_name_misc_readingHistory_delete">Delete reading history</string>
     <string name="pref_desc_misc_readingHistory_delete">Your articles are not affected</string>
     <string name="misc_readingHistory_delete_confirmTitle">Delete reading history?</string>
     <string name="misc_readingHistory_delete_confirmMessage">This can\'t be undone, and the server has no copy.</string>
+    <string name="misc_readingHistory_delete_confirmShared">This can\'t be undone, and the server has no copy. Joey\'s file in the shared folder is emptied too.</string>
     <string name="pref_categoryName_misc_localQueue">Local changes</string>
     <string name="pref_name_misc_localQueue_notice">Warning</string>
     <string name="pref_desc_misc_localQueue_notice">Don\'t do anything here unless you know what you\'re doing!</string>
@@ -594,6 +595,21 @@
     <string name="stats_tagsNote">Articles read, by your tags</string>
     <string name="stats_hours">%1$s h %2$d min</string>
     <string name="stats_since">Counting since %s. Only reading in this app is counted.</string>
+    <string name="stats_sinceShared">Counting since %s.</string>
+    <string name="stats_sourceJoey" translatable="false">Joey</string>
+    <string name="stats_sourceFeedFlow" translatable="false">FeedFlow</string>
+    <string name="stats_sourceAll">All</string>
+    <string name="stats_emptyFeedFlow">Nothing from FeedFlow in the shared folder yet.</string>
+    <string name="stats_share">Combine with FeedFlow</string>
+    <string name="stats_shareNote">Choose a folder to save your reading history to. Joey also counts the history that FeedFlow and your other devices save there.</string>
+    <string name="stats_shareChoose">Choose folder</string>
+    <string name="stats_shareFolder">Shared folder</string>
+    <string name="stats_shareFiles">Also counting %s</string>
+    <string name="stats_shareNoFiles">No history from FeedFlow or other devices here yet</string>
+    <string name="stats_shareUnreadable">Couldn\'t read %s</string>
+    <string name="stats_shareUnavailable">Couldn\'t open this folder. Choose it again.</string>
+    <string name="stats_shareChange">Change folder</string>
+    <string name="stats_shareStop">Stop sharing</string>
     <plurals name="stats_articles">
         <item quantity="one">%s article</item>
         <item quantity="other">%s articles</item>

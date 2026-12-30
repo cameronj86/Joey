@@ -15,7 +15,9 @@ import com.google.android.material.tabs.TabLayout;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -35,13 +37,19 @@ import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.stats.FakeDocumentsProvider;
 import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.stats.ReadingSession;
+import fr.gaulupeau.apps.Poche.stats.ReadingSource;
+import fr.gaulupeau.apps.Poche.stats.StatsReport;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w800dp-h1280dp-port-mdpi")
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class StatsFragmentTest {
+
+    @Rule
+    public final TemporaryFolder temporaryFolder = new TemporaryFolder();
 
     private ActivityController<MainActivity> controller;
 
@@ -107,7 +115,7 @@ public class StatsFragmentTest {
         ReadingLog.getInstance().addEvent(ReadingLog.EventType.DELETED, article);
         start();
         this.<TabLayout>view(R.id.stats_period).getTabAt(2).select();
-        waitForLog();
+        waitForStats();
         String before = text(R.id.stats_day);
 
         View map = view(R.id.stats_heatMap);
@@ -121,13 +129,48 @@ public class StatsFragmentTest {
         assertTrue(text(R.id.stats_day).contains("0 min"));
     }
 
+    @Test
+    public void sourcesAreOnlyShownWithASharedFolder() throws Exception {
+        start();
+        assertEquals(View.GONE, view(R.id.stats_source).getVisibility());
+        assertEquals(View.GONE, view(R.id.stats_shareStop).getVisibility());
+        assertEquals("Combine with FeedFlow", text(R.id.stats_shareTitle));
+
+        FakeDocumentsProvider.install(temporaryFolder.getRoot());
+        ReadingLog.getInstance().setSharedFolder(FakeDocumentsProvider.TREE, () -> {});
+        this.<TabLayout>view(R.id.stats_period).getTabAt(1).select();
+        waitForStats();
+        assertEquals(View.VISIBLE, view(R.id.stats_source).getVisibility());
+        assertTrue(text(R.id.stats_shareNote).startsWith("Sync/cross-devices/db\nNo history from FeedFlow"));
+
+        this.<TabLayout>view(R.id.stats_source).getTabAt(1).select();
+        waitForStats();
+        assertEquals("Nothing from FeedFlow in the shared folder yet.", text(R.id.stats_empty));
+
+        view(R.id.stats_shareStop).performClick();
+        waitForStats();
+        assertEquals(View.GONE, view(R.id.stats_source).getVisibility());
+    }
+
     private void start() throws Exception {
         controller = Robolectric.buildActivity(MainActivity.class).setup();
         view(R.id.bottom_bar_stats).performClick();
-        waitForLog();
+        waitForStats();
     }
 
-    /** The report is made in the background, after everything that was logged before. */
+    private void waitForStats() throws Exception {
+        for (int i = 0; i < 2; i++) { // stopping to share loads the stats when it's done
+            waitForLog();
+            AtomicBoolean done = new AtomicBoolean();
+            ReadingLog.getInstance().getStats(ReadingSource.ALL, StatsReport.Period.WEEK, 0, stats -> done.set(true));
+            while (!done.get()) {
+                Thread.sleep(5);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+            }
+        }
+    }
+
+    /** Waits for everything that was logged before. */
     private void waitForLog() throws Exception {
         for (int i = 0; i < 2; i++) {
             Shadows.shadowOf(Looper.getMainLooper()).idle();

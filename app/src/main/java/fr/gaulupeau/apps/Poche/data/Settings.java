@@ -28,6 +28,7 @@ import fr.gaulupeau.apps.Poche.ui.Fonts;
 import fr.gaulupeau.apps.Poche.ui.ReaderStyle;
 import fr.gaulupeau.apps.Poche.ui.Themes;
 import fr.gaulupeau.apps.Poche.ui.preferences.ConnectionWizardActivity;
+import fr.gaulupeau.apps.Poche.stats.ReadingSource;
 
 public class Settings {
 
@@ -437,6 +438,27 @@ public class Settings {
 
     public void setReadingSpeed(int readingSpeed) {
         setInt(R.string.pref_key_ui_readingSpeed, readingSpeed);
+    }
+
+    /** @return URI of the folder that reading histories are shared through, null if there is none */
+    public String getReadingHistoryFolder() {
+        return getString(R.string.pref_key_misc_readingHistory_folder);
+    }
+
+    public void setReadingHistoryFolder(String uri) {
+        setString(R.string.pref_key_misc_readingHistory_folder, uri);
+    }
+
+    public ReadingSource getStatsSource() {
+        String name = getString(R.string.pref_key_misc_readingHistory_source);
+        for (ReadingSource source : ReadingSource.values()) {
+            if (source.name().equals(name)) return source;
+        }
+        return ReadingSource.ALL;
+    }
+
+    public void setStatsSource(ReadingSource source) {
+        setString(R.string.pref_key_misc_readingHistory_source, source.name());
     }
 
     public boolean isKeepScreenOn() {

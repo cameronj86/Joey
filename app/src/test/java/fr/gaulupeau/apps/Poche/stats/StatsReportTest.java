@@ -7,8 +7,8 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.TimeZone;
@@ -21,8 +21,9 @@ public class StatsReportTest {
 
     private static final TimeZone ZONE = TimeZone.getTimeZone("America/New_York");
 
-    private final List<StatsReport.Session> sessions = new ArrayList<>();
-    private final List<StatsReport.Event> events = new ArrayList<>();
+    private final ReadingHistory history = new ReadingHistory(ReadingHistory.APP_JOEY);
+    private final List<ReadingHistory.Session> sessions = history.sessions;
+    private final List<ReadingHistory.Event> events = history.events;
 
     @Test
     public void emptyHistory() {
@@ -138,7 +139,8 @@ public class StatsReportTest {
         Calendar now = new GregorianCalendar(ZONE);
         now.setFirstDayOfWeek(Calendar.MONDAY);
         now.setTimeInMillis(at(12, 29, 22));
-        return new StatsReport(sessions, events, period, offset, now);
+        return new StatsReport(new CombinedHistory(Collections.singletonList(history),
+                ReadingSource.JOEY), period, offset, now);
     }
 
     private void read(int id, String domain, int month, int day) {
@@ -147,8 +149,8 @@ public class StatsReportTest {
     }
 
     private void session(int id, long time, int minutes, int words) {
-        StatsReport.Session session = new StatsReport.Session();
-        session.articleId = String.valueOf(id);
+        ReadingHistory.Session session = new ReadingHistory.Session();
+        session.key = String.valueOf(id);
         session.startedAt = time;
         session.activeMs = minutes * 60_000L;
         session.wordsRead = words;
@@ -156,8 +158,8 @@ public class StatsReportTest {
     }
 
     private void event(int id, EventType type, String domain, int month, int day) {
-        StatsReport.Event event = new StatsReport.Event();
-        event.articleId = String.valueOf(id);
+        ReadingHistory.Event event = new ReadingHistory.Event();
+        event.key = String.valueOf(id);
         event.type = type;
         event.happenedAt = at(month, day, 12);
         event.domain = domain;

@@ -1,9 +1,11 @@
 package fr.gaulupeau.apps.Poche.ui;
 
 import android.content.res.Resources;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
+import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
@@ -13,7 +15,10 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.util.Consumer;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.color.MaterialColors;
@@ -30,6 +35,8 @@ import java.util.TimeZone;
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.stats.ReadingLog;
+import fr.gaulupeau.apps.Poche.stats.ReadingSource;
+import fr.gaulupeau.apps.Poche.stats.SharedFolder;
 import fr.gaulupeau.apps.Poche.stats.StatsReport;
 import fr.gaulupeau.apps.Poche.stats.StatsReport.Count;
 import fr.gaulupeau.apps.Poche.stats.StatsReport.Period;
@@ -44,6 +51,11 @@ public class StatsFragment extends Fragment {
     private Period period = Period.WEEK;
     private int offset;
     private int loadCount;
+
+    private final ActivityResultLauncher<Uri> folderPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocumentTree(), uri -> {
+                if (uri != null) ReadingLog.getInstance().setSharedFolder(uri, this::refresh);
+            });
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -72,10 +84,31 @@ public class StatsFragment extends Fragment {
         for (Period p : Period.values()) {
             tabs.addTab(tabs.newTab().setText(titles[p.ordinal()]), p == period);
         }
+        onSelected(tabs, position -> period = Period.values()[position]);
+
+        TabLayout sources = view.findViewById(R.id.stats_source);
+        int[] names = {R.string.stats_sourceJoey, R.string.stats_sourceFeedFlow, R.string.stats_sourceAll};
+        for (ReadingSource s : ReadingSource.values()) {
+            sources.addTab(sources.newTab().setText(names[s.ordinal()]),
+                    s == App.getSettings().getStatsSource());
+        }
+        // the other history can be shorter, so this goes back to the current period too
+        onSelected(sources, position -> App.getSettings().setStatsSource(ReadingSource.values()[position]));
+
+        view.findViewById(R.id.stats_shareChoose).setOnClickListener(v -> folderPicker.launch(null));
+        view.findViewById(R.id.stats_shareStop).setOnClickListener(
+                v -> ReadingLog.getInstance().setSharedFolder(null, this::refresh));
+        view.findViewById(R.id.stats_earlier).setOnClickListener(v -> move(-1));
+        view.findViewById(R.id.stats_later).setOnClickListener(v -> move(1));
+
+        return view;
+    }
+
+    private void onSelected(TabLayout tabs, Consumer<Integer> action) {
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
-                period = Period.values()[tab.getPosition()];
+                action.accept(tab.getPosition());
                 offset = 0;
                 refresh();
             }
@@ -86,10 +119,6 @@ public class StatsFragment extends Fragment {
             @Override
             public void onTabReselected(TabLayout.Tab tab) {}
         });
-        view.findViewById(R.id.stats_earlier).setOnClickListener(v -> move(-1));
-        view.findViewById(R.id.stats_later).setOnClickListener(v -> move(1));
-
-        return view;
     }
 
     private void move(int direction) {
@@ -105,17 +134,23 @@ public class StatsFragment extends Fragment {
 
     private void refresh() {
         int load = ++loadCount;
-        ReadingLog.getInstance().getReport(period, offset, report -> {
-            if (load == loadCount && isAdded() && getView() != null) show(report);
+        ReadingLog.getInstance().getStats(App.getSettings().getStatsSource(), period, offset, stats -> {
+            if (load == loadCount && isAdded() && getView() != null) show(stats);
         });
     }
 
-    private void show(StatsReport report) {
+    private void show(ReadingLog.Stats stats) {
+        StatsReport report = stats.report;
         text(R.id.stats_title).setText(getTitle(report));
         setEnabled(R.id.stats_earlier, report.hasEarlier);
         setEnabled(R.id.stats_later, report.hasLater);
 
+        setVisible(R.id.stats_source, stats.sharedStatus != null);
+        showSharing(stats.sharedStatus);
+
         setVisible(R.id.stats_empty, report.since == 0);
+        text(R.id.stats_empty).setText(stats.source == ReadingSource.FEEDFLOW
+                ? R.string.stats_emptyFeedFlow : R.string.stats_empty);
         setVisible(R.id.stats_reading, report.since != 0);
         setVisible(R.id.stats_since, report.since != 0);
         if (report.since != 0) {
@@ -124,13 +159,42 @@ public class StatsFragment extends Fragment {
             showDays(report);
             showRecords(report);
             showTags(report.tags);
-            text(R.id.stats_since).setText(getString(R.string.stats_since,
+            text(R.id.stats_since).setText(getString(
+                    stats.sharedStatus != null ? R.string.stats_sinceShared : R.string.stats_since,
                     DateFormat.getLongDateFormat(getContext()).format(new Date(report.since))));
         }
         showSites(report);
         showSkipped(report.skipped);
         showFailed(report.failed);
         setVisible(R.id.stats_worstSites, !report.skipped.isEmpty() || !report.failed.isEmpty());
+    }
+
+    private void showSharing(SharedFolder.Status status) {
+        setVisible(R.id.stats_shareStop, status != null);
+        text(R.id.stats_shareTitle).setText(status != null ? R.string.stats_shareFolder : R.string.stats_share);
+        text(R.id.stats_shareChoose).setText(
+                status != null ? R.string.stats_shareChange : R.string.stats_shareChoose);
+
+        String problem = null;
+        if (status == null) {
+            text(R.id.stats_shareNote).setText(R.string.stats_shareNote);
+        } else {
+            String note = status.folder;
+            if (!status.files.isEmpty()) {
+                note += "\n" + getString(R.string.stats_shareFiles, TextUtils.join(", ", status.files));
+            } else if (status.isAvailable && status.unreadableFiles.isEmpty()) {
+                note += "\n" + getString(R.string.stats_shareNoFiles);
+            }
+            text(R.id.stats_shareNote).setText(note);
+
+            if (!status.isAvailable) {
+                problem = getString(R.string.stats_shareUnavailable);
+            } else if (!status.unreadableFiles.isEmpty()) {
+                problem = getString(R.string.stats_shareUnreadable, TextUtils.join(", ", status.unreadableFiles));
+            }
+        }
+        setVisible(R.id.stats_shareProblem, problem != null);
+        text(R.id.stats_shareProblem).setText(problem);
     }
 
     private String getTitle(StatsReport report) {
