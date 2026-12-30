@@ -1,6 +1,6 @@
 # wallabag for Android, a personal fork
 
-This is a fork of [wallabag/android-app](https://github.com/wallabag/android-app) with a new look, a reader that works like KOReader, and reading stats. It's based on version 2.6.0. The [original README](#original-readme) is below.
+This is a fork of [wallabag/android-app](https://github.com/wallabag/android-app) with a new look: the same app underneath, made nicer to read in. It also adds gestures inspired by KOReader, and reading stats. It's based on version 2.6.0. The [original README](#original-readme) is below.
 
 > [!NOTE]
 > I made this for myself and share it as something to build on. There is no support, and I may not follow upstream. For the maintained app, use the original.
@@ -13,20 +13,21 @@ Download the APK from the [releases page](https://github.com/cameronj86/wallabag
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="/readme/fork/home.webp" alt="Home page with a large featured article and rows of thumbnails"><br><b>Home page</b><br>The newest articles with a picture on top, then Continue reading, New, and random picks that stay the same all day.</td>
-<td width="33%" valign="top"><img src="/readme/fork/library.webp" alt="Library with a thumbnail, an excerpt and progress for each article"><br><b>Library</b><br>Unread, Read and Favorites, with thumbnails, excerpts and progress. Swipe a row for read or unread, double tap for favorite.</td>
-<td width="33%" valign="top"><img src="/readme/fork/selecting.webp" alt="Two selected articles with buttons for read, favorite, tag and delete"><br><b>Bulk edit</b><br>Long press to select several, then mark, favorite, tag or delete them. Quick picks: older than 6 months, same site, never opened.</td>
+<td width="50%" valign="top"><img src="/readme/fork/home.webp" alt="Home page with a large featured article and rows of thumbnails"><br><b>A home page like a streaming app</b><br>A large featured article on top, then rows to browse: Continue reading, New, and picks for the day.</td>
+<td width="50%" valign="top"><img src="/readme/fork/library.webp" alt="Library with a thumbnail, an excerpt and progress for each article"><br><b>The library, restyled</b><br>The same lists in a calmer layout: large thumbnails, serif titles, excerpts, and progress drawn under what you've started.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="/readme/fork/article.webp" alt="An article with a picture on top and a footer with progress"><br><b>Reader</b><br>Tap right or left for the next or previous screen, swipe for another article. The footer has the time left and your stats. Finished articles are marked as read, with undo.</td>
-<td width="33%" valign="top"><img src="/readme/fork/layout.webp" alt="Panel with font, size, spacing, margins and theme"><br><b>Layout panel</b><br>Font, size, spacing, margins and theme change on the spot. Ten fonts are included, and you can add your own.</td>
-<td width="33%" valign="top"><img src="/readme/fork/failed-save.webp" alt="Two wallabies face to face in a bare room, one of them half robot"><br><b>Failed saves</b><br>When a site only gave wallabag a captcha or an error, you get this page and can open the original.</td>
+<td width="50%" valign="top"><img src="/readme/fork/article.webp" alt="An article with a picture on top and a footer with progress"><br><b>New gestures, in-article stats and more</b><br>Tap the sides to turn screens and swipe for another article. A quiet footer shows the time left and what you've read today.</td>
+<td width="50%" valign="top"><img src="/readme/fork/stats.webp" alt="Stats for a year with a shelf of books, bars per month and a heat map"><br><b>Reading stats</b><br>All new: your week, month or year as books, streaks, a heat map, top sites, and what you save but skip.</td>
 </tr>
 </table>
+
+**Reworked themes, layouts, fonts and more**
+
 <table>
 <tr>
-<td width="50%" valign="top"><img src="/readme/fork/stats.webp" alt="Stats for a year with a shelf of books, bars per month and a heat map"><br><b>Stats</b><br>By week, month and year: articles, words as books, streaks, a heat map, top sites, what you save but skip, and your tags.</td>
-<td width="50%" valign="top"><img src="/readme/fork/themes.webp" alt="Eight day themes, eight night themes and six accent colors"><br><b>Themes</b><br>Eight for the day and eight for the night, chosen separately, plus an optional accent color.</td>
+<td width="280" valign="top"><img src="/readme/fork/themes.webp" width="270" alt="Eight day themes, eight night themes and six accent colors"><br><b>Themes</b><br>Eight for the day and eight for the night, with an optional accent color.</td>
+<td width="280" valign="top"><img src="/readme/fork/layout.webp" width="270" alt="Panel with font, size, spacing, margins and theme"><br><b>Layout and fonts</b><br>Changes show on the spot. Ten fonts are included, and you can add your own.</td>
 </tr>
 </table>
 
@@ -34,6 +35,7 @@ The screenshots are rendered from the app with made-up articles.
 
 **Also different**
 
+- **Bulk edit:** long press to select several articles, then mark, favorite, tag or delete them. Quick picks select the ones older than 6 months, from the same site, or never opened.
 - **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. Pulling down ends with a short line on what changed. A full sync is now "Rebuild local library" in the settings.
 - **Auto-delete:** read articles can be deleted after 7 to 180 days, on the server too. It's off by default. Favorites and articles with highlights stay.
 - **Offline images** are on by default, and so are tap zones and swiping between articles.
