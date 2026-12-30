@@ -12,6 +12,8 @@ public class ActionResult {
     private ErrorType errorType;
     private String message;
     private Exception exception;
+    private ActionResult unsentReason;
+    private long unsentNumber;
 
     public ActionResult() {}
 
@@ -64,6 +66,26 @@ public class ActionResult {
 
     public void setException(Exception exception) {
         this.exception = exception;
+    }
+
+    /** @return why some changes couldn't be sent, although the rest worked; null if all were sent */
+    public ActionResult getUnsentReason() {
+        return unsentReason;
+    }
+
+    public long getUnsentNumber() {
+        return unsentNumber;
+    }
+
+    public void setUnsent(ActionResult reason, long number) {
+        unsentReason = reason;
+        unsentNumber = number;
+    }
+
+    /** The server was reached, but it didn't answer in time. */
+    public boolean isSlowServer() {
+        return exception instanceof java.net.SocketTimeoutException
+                && (exception.getMessage() == null || !exception.getMessage().contains("connect"));
     }
 
     public void updateWith(ActionResult r) {

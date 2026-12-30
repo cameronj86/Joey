@@ -178,6 +178,25 @@ public class LibraryTest {
     }
 
     @Test
+    public void syncTellsWhyItFailed() {
+        start();
+        controller.get().onRecyclerViewListSwipeUpdate();
+        ActionResult result = new ActionResult(ActionResult.ErrorType.TEMPORARY,
+                new java.net.SocketTimeoutException("timeout"));
+        controller.get().onActionResultEvent(new ActionResultEvent(
+                new ActionRequest(ActionRequest.Action.UPDATE_ARTICLES), result));
+        idle(500);
+
+        TextView summary = controller.get().findViewById(R.id.sync_summary);
+        assertEquals("Couldn't sync: the server took too long to answer · Details",
+                summary.getText().toString());
+        summary.performClick();
+        idle(100);
+        TextView message = ShadowDialog.getLatestDialog().findViewById(android.R.id.message);
+        assertTrue(message.getText().toString().contains("SocketTimeoutException"));
+    }
+
+    @Test
     public void sortsByLength() {
         App.getSettings().setListSortOrder(Sortable.SortOrder.SHORTEST);
         start();

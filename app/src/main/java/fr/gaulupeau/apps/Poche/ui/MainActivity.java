@@ -71,6 +71,7 @@ import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.network.WallabagWebService;
 import fr.gaulupeau.apps.Poche.network.tasks.TestApiAccessTask;
 import fr.gaulupeau.apps.Poche.service.ActionRequest;
+import fr.gaulupeau.apps.Poche.service.ActionResult;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.service.workers.ArticleUpdater;
 import fr.gaulupeau.apps.Poche.ui.preferences.ConfigurationTestHelper;
@@ -116,6 +117,8 @@ public class MainActivity extends AppCompatActivity
     private boolean updateRunning;
     /** The user has asked for the sync that is running, so its result is shown. */
     private boolean userSync;
+    /** Of the sync that is running or was the last one, if it left changes unsent. */
+    private ActionResult unsentResult;
     private final Runnable hideSyncSummary = () -> {
         View summary = findViewById(R.id.sync_summary);
         summary.animate().alpha(0).setDuration(400).withEndAction(() -> summary.setVisibility(View.GONE));
@@ -605,16 +608,30 @@ public class MainActivity extends AppCompatActivity
                 || action == ActionRequest.Action.DOWNLOAD_AS_FILE
                 || action == ActionRequest.Action.SYNC_QUEUE && next == null) return;
 
+        ActionResult result = event.getResult();
+        if (result != null && result.getUnsentReason() != null) unsentResult = result;
+
         boolean success = event.getResult() != null && event.getResult().isSuccess();
         // the images don't change anything in the lists
         if (success && next != null && next.getAction() != ActionRequest.Action.FETCH_IMAGES) return;
 
         setUserSync(false);
-        showSyncSummary(success ? SyncSummary.take(this, settings)
-                : getString(R.string.syncSummary_failed));
+
+        String text = success ? SyncSummary.take(this, settings)
+                : getString(R.string.syncSummary_failed, getString(SyncProblem.getReason(result)));
+        String details = success ? "" : SyncProblem.describe(action, result);
+        if (unsentResult != null) {
+            int number = (int) unsentResult.getUnsentNumber();
+            String unsent = getResources().getQuantityString(R.plurals.syncSummary_unsent, number, number);
+            if (success) text += " · " + unsent;
+            details += (success ? "" : "\n\n") + unsent + "\n" + SyncProblem.describe(
+                    ActionRequest.Action.SYNC_QUEUE, unsentResult.getUnsentReason());
+        }
+        showSyncSummary(text, details);
     }
 
     private void setUserSync(boolean userSync) {
+        if (userSync && !this.userSync) unsentResult = null;
         this.userSync = userSync;
 
         RecyclerViewListFragment<?, ?> list = getCurrentList();
@@ -629,7 +646,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     /** Takes the place of what was spinning: that of the list, or the button on Home. */
-    private void showSyncSummary(String text) {
+    private void showSyncSummary(String text, String details) {
         RecyclerViewListFragment<?, ?> list = getCurrentList();
         View refreshLayout = list != null ? list.getRefreshView() : null;
 
@@ -653,7 +670,13 @@ public class MainActivity extends AppCompatActivity
         params.setMarginEnd(refreshLayout != null ? 0 : Math.round(8 * density));
         summary.setLayoutParams(params);
 
-        summary.setText(text);
+        boolean hasDetails = !details.isEmpty();
+        summary.setText(hasDetails ? text + " · " + getString(R.string.syncSummary_details) : text);
+        summary.setOnClickListener(!hasDetails ? null : v -> {
+            summary.setVisibility(View.GONE);
+            SyncProblem.show(this, text, details);
+        });
+        summary.setClickable(hasDetails);
         summary.setAlpha(0);
         summary.setScaleX(0.3f);
         summary.setVisibility(View.VISIBLE);
@@ -661,7 +684,7 @@ public class MainActivity extends AppCompatActivity
         summary.animate().alpha(1).scaleX(1).setDuration(220).withEndAction(null);
         // not a delay of the animation: that's skipped when animations are turned off
         summary.removeCallbacks(hideSyncSummary);
-        summary.postDelayed(hideSyncSummary, 2700);
+        summary.postDelayed(hideSyncSummary, hasDetails ? 9000 : 2700);
     }
 
     private void updateLastUpdateTime() {

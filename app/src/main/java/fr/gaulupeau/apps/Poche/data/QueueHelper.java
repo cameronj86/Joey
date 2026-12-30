@@ -35,6 +35,7 @@ public class QueueHelper {
         private Set<QueueItem> updated;
 
         private List<QueueItem> completed;
+        private final List<QueueItem> postponed = new ArrayList<>();
 
         private QueueState(List<QueueItem> queueItems,
                            Set<QueueItem> negatedItems,
@@ -55,8 +56,13 @@ public class QueueHelper {
             completed.add(queueItem);
         }
 
+        /** Goes to the end of the queue, so that it isn't in the way of the others. */
+        public void postponed(QueueItem queueItem) {
+            postponed.add(queueItem);
+        }
+
         public boolean hasChanges() {
-            return !completed.isEmpty() || !updated.isEmpty() || !negatedItems.isEmpty();
+            return !completed.isEmpty() || !postponed.isEmpty() || !updated.isEmpty() || !negatedItems.isEmpty();
         }
 
         public int itemsLeft() {
@@ -186,6 +192,10 @@ public class QueueHelper {
         for (QueueItem item : queueState.updated) {
             queueItemDao.update(item);
         }
+        for (QueueItem item : queueState.postponed) {
+            item.setQueueNumber(getNewQueueNumber());
+            queueItemDao.update(item);
+        }
 
         dequeueItems(queueState.negatedItems);
     }
@@ -300,6 +310,24 @@ public class QueueHelper {
         enqueue(item);
 
         Log.d(TAG, "addLink() finished");
+    }
+
+    /** @return IDs of articles with changes that the server doesn't have */
+    public Set<Integer> getChangedArticles() {
+        Set<Integer> articleIds = new HashSet<>();
+        for (QueueItem item : getQueueItems()) {
+            if (item.getArticleId() != null) articleIds.add(item.getArticleId());
+        }
+        return articleIds;
+    }
+
+    /** @return the number of articles that are deleted here, but not on the server yet */
+    public int getPendingDeletions() {
+        int count = 0;
+        for (QueueItem item : getQueueItems()) {
+            if (item.getAction() == Action.ARTICLE_DELETE) count++;
+        }
+        return count;
     }
 
     public long getQueueLength() {

@@ -36,7 +36,7 @@ The screenshots are rendered from the app with made-up articles.
 **Also different**
 
 - **Bulk edit:** long press to select several articles, then mark, favorite, tag or delete them. Quick picks select the ones older than 6 months, from the same site, or never opened.
-- **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. Pulling down ends with a short line on what changed. A full sync is now "Rebuild local library" in the settings.
+- **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. Pulling down ends with a short line on what changed, or why it failed. A change that the server refuses is tried again later and doesn't hold back the rest. A full sync is now "Rebuild local library" in the settings.
 - **Auto-delete:** read articles can be deleted after 7 to 180 days, on the server too. It's off by default. Favorites and articles with highlights stay.
 - **Offline images** are on by default, and so are tap zones and swiping between articles.
 - **Reading history** is kept on the device in its own database, so it survives deleted articles and rebuilds. It never goes to the wallabag server, and you can export it as JSON.
@@ -44,7 +44,7 @@ The screenshots are rendered from the app with made-up articles.
 
 **Good to know**
 
-- Without offline copies, thumbnails load from the address of the original image, so that site can see your IP address. Turning on `download_images_enabled` in wallabag's internal settings makes your server fetch them instead.
+- Without offline copies, thumbnails load from the address of the original image, so that site can see your IP address. Turning on `download_images_enabled` in wallabag's internal settings makes your server fetch them instead. It has to be able to write to `web/assets/images` for that, or deleting articles fails, and it answers changes more slowly.
 - Stats start when you install this. Reading in a browser or another app isn't counted.
 - The new texts are only in English.
 

@@ -6,10 +6,12 @@ import android.util.Log;
 import android.util.Pair;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 import fr.gaulupeau.apps.Poche.data.DbUtils;
 import fr.gaulupeau.apps.Poche.data.QueueHelper;
@@ -51,6 +53,9 @@ import static fr.gaulupeau.apps.Poche.events.EventHelper.removeStickyEvent;
 public class OfflineChangesSynchronizer extends BaseNetworkWorker {
 
     private static final String TAG = OfflineChangesSynchronizer.class.getSimpleName();
+
+    /** A slow server shouldn't keep new articles waiting. The rest is sent the next time. */
+    private static final long MAX_TIME = TimeUnit.MINUTES.toNanos(1);
 
     public OfflineChangesSynchronizer(Context context) {
         super(context);
@@ -97,8 +102,18 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
 
         List<QueueItem> queueItems = queueState.getQueueItems();
 
+        boolean updateFollows = actionRequest.getNextRequest() != null;
+        long startTime = System.nanoTime();
+        int slowAnswers = 0;
+        ActionResult firstProblem = null;
+
         int counter = 0, totalNumber = queueItems.size();
         for (QueueItem item : queueItems) {
+            if (updateFollows && counter > 0 && System.nanoTime() - startTime > MAX_TIME) {
+                Log.i(TAG, "syncOfflineQueue() taking too long; leaving the rest for later");
+                break;
+            }
+
             Log.d(TAG, "syncOfflineQueue() current QueueItem(" + (counter + 1) + " out of " + totalNumber + "): " + item);
             postEvent(new SyncQueueProgressEvent(actionRequest, counter, totalNumber));
 
@@ -166,6 +181,11 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
                 Log.i(TAG, "syncOfflineQueue() ignoring NOT_FOUND");
                 itemResult = null;
             }
+            if (itemResult != null
+                    && itemResult.getErrorType() == ActionResult.ErrorType.NOT_FOUND_LOCALLY) {
+                Log.i(TAG, "syncOfflineQueue() the article is gone, so there is nothing to send");
+                itemResult = null;
+            }
 
             if (itemResult == null || itemResult.isSuccess()) {
                 queueState.completed(item);
@@ -174,24 +194,25 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
 
                 Log.i(TAG, "syncOfflineQueue() itemError: " + itemError);
 
-                boolean stop = true;
-                switch (itemError) {
-                    case NOT_FOUND_LOCALLY:
-                    case NEGATIVE_RESPONSE:
-                        stop = false;
-                        break;
-                }
+                itemResult.setMessage(item.getAction()
+                        + (item.getExtra() != null ? " " + item.getExtra() : "")
+                        + ", article " + articleIdInteger + ": " + itemResult.getMessage());
 
-                if (stop) {
+                if (isShowstopper(itemResult)) {
                     result.updateWith(itemResult);
                     Log.i(TAG, "syncOfflineQueue() the itemError is a showstopper; breaking");
                     break;
                 }
+
+                queueState.postponed(item);
+                if (firstProblem == null) firstProblem = itemResult;
+                if (itemResult.isSlowServer() && ++slowAnswers == 2) break;
             } else { // should not happen
                 Log.w(TAG, "syncOfflineQueue() errorType is not present in itemResult");
             }
 
             Log.d(TAG, "syncOfflineQueue() finished processing queue item");
+            counter++;
         }
 
         Long queueLength = null;
@@ -210,8 +231,40 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
             queueLength = (long) queueState.itemsLeft();
         }
 
+        if (result.isSuccess() && queueLength > 0) {
+            if (firstProblem == null) {
+                firstProblem = new ActionResult(ActionResult.ErrorType.TEMPORARY,
+                        "Sending took more than a minute, so the rest was left for later",
+                        new SocketTimeoutException());
+            }
+            ActionRequest next = actionRequest.getNextRequest();
+            if (next != null && next.getAction() == ActionRequest.Action.UPDATE_ARTICLES
+                    && next.getUpdateType() == ArticleUpdater.UpdateType.FULL) {
+                // that deletes all articles first, and with them what wasn't sent
+                result.updateWith(firstProblem);
+            } else {
+                result.setUnsent(firstProblem, queueLength);
+            }
+        }
+
         Log.d(TAG, "syncOfflineQueue() finished");
         return new Pair<>(result, queueLength);
+    }
+
+    /** @return true if it isn't about this change, so that the next one would fail as well */
+    private static boolean isShowstopper(ActionResult result) {
+        switch (result.getErrorType()) {
+            case NO_NETWORK:
+            case INCORRECT_CONFIGURATION:
+            case INCORRECT_CREDENTIALS:
+                return true;
+
+            case TEMPORARY:
+                return !result.isSlowServer();
+
+            default:
+                return false;
+        }
     }
 
     private void addLink(AddLinkItem item) throws IncorrectConfigurationException,
@@ -250,7 +303,15 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
             }
         }
 
-        wallabag.apiwrapper.models.Article article = addArticleBuilder.execute();
+        wallabag.apiwrapper.models.Article article;
+        try {
+            article = addArticleBuilder.execute();
+        } catch (SocketTimeoutException e) {
+            // it saves the article before it downloads the images
+            Integer id = wallabagService.articleExistsWithId(link);
+            article = id != null ? wallabagService.getArticle(id) : null;
+            if (article == null) throw e;
+        }
 
         LocalArticleReplacedEvent articleReplacedEvent = null;
         if (local != null) {
@@ -366,7 +427,18 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
                     + item.genericItem().toString());
         }
 
-        if (changed && builder.execute() == null) {
+        boolean found = true;
+        if (changed) {
+            try {
+                found = builder.execute() != null;
+            } catch (SocketTimeoutException e) {
+                // with download_images_enabled, it gets all images of the article again before
+                // it answers, but it has saved the change by then
+                if (!isApplied(item, article)) throw e;
+            }
+        }
+
+        if (!found) {
             itemResult = new ActionResult(ActionResult.ErrorType.NOT_FOUND);
         } else if (item.getArticleChanges().contains(QueueItem.ArticleChangeType.ARCHIVE)) {
             // undoing it takes it back
@@ -375,6 +447,44 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
         }
 
         return itemResult;
+    }
+
+    private boolean isApplied(ArticleChangeItem item, Article article)
+            throws IncorrectConfigurationException, UnsuccessfulResponseException, IOException {
+        wallabag.apiwrapper.models.Article remote
+                = getWallabagService().getArticle(article.getArticleId());
+        if (remote == null) return true; // deleted in the meantime
+
+        for (QueueItem.ArticleChangeType changeType : item.getArticleChanges()) {
+            switch (changeType) {
+                case ARCHIVE:
+                    if (remote.archived != Boolean.TRUE.equals(article.getArchive())) return false;
+                    break;
+
+                case FAVORITE:
+                    if (remote.starred != Boolean.TRUE.equals(article.getFavorite())) return false;
+                    break;
+
+                case TITLE:
+                    if (!TextUtils.equals(remote.title, article.getTitle())) return false;
+                    break;
+
+                case TAGS:
+                    for (Tag tag : article.getTags()) {
+                        boolean found = false;
+                        for (wallabag.apiwrapper.models.Tag remoteTag : remote.tags) {
+                            // the server makes them lowercase
+                            found |= tag.getLabel().trim().equalsIgnoreCase(remoteTag.label);
+                        }
+                        if (!found) return false;
+                    }
+                    break;
+
+                default:
+                    return false;
+            }
+        }
+        return true;
     }
 
     private ActionResult syncDeleteTagsFromArticle(ArticleTagsDeleteItem item, int articleID)

@@ -626,7 +626,20 @@
     <string name="bulkTag_apply">Apply</string>
     <string name="bulkTag_some">%1$s (on %2$d of %3$d)</string>
     <string name="syncSummary_nothing">Up to date</string>
-    <string name="syncSummary_failed">Couldn\'t sync</string>
+    <string name="syncSummary_failed">Couldn\'t sync: %s</string>
+    <string name="syncSummary_details">Details</string>
+    <plurals name="syncSummary_unsent">
+        <item quantity="one">%d change not sent yet</item>
+        <item quantity="other">%d changes not sent yet</item>
+    </plurals>
+    <string name="syncProblem_noNetwork">no connection</string>
+    <string name="syncProblem_unreachable">the server can\'t be reached</string>
+    <string name="syncProblem_slow">the server took too long to answer</string>
+    <string name="syncProblem_login">the server doesn\'t accept the login</string>
+    <string name="syncProblem_configuration">the server isn\'t set up in the settings</string>
+    <string name="syncProblem_serverError">the server had an error</string>
+    <string name="syncProblem_refused">the server refused it</string>
+    <string name="syncProblem_unknown">something unexpected went wrong</string>
     <plurals name="syncSummary_added">
         <item quantity="one">%d new</item>
         <item quantity="other">%d new</item>

@@ -27,14 +27,21 @@ public class BaseNetworkWorker extends BaseWorker {
 
         if (e instanceof UnsuccessfulResponseException) {
             UnsuccessfulResponseException ure = (UnsuccessfulResponseException) e;
-            if (ure instanceof AuthorizationException) {
+            if (ure instanceof AuthorizationException && ure.getResponseCode() == 400
+                    && ure.getResponseBody() != null
+                    && !ure.getResponseBody().matches("(?s).*\"error\"\\s*:\\s*\".*")) {
+                // only the errors of a login have a string there; this is about one request
+                result.setErrorType(ActionResult.ErrorType.NEGATIVE_RESPONSE);
+                result.setMessage(describe(ure));
+                result.setException(e);
+            } else if (ure instanceof AuthorizationException) {
                 result.setErrorType(ActionResult.ErrorType.INCORRECT_CREDENTIALS);
                 result.setMessage(ure.getResponseBody()); // TODO: fix message
             } else {
-                result.setErrorType(ure.getResponseCode() == 500
+                result.setErrorType(ure.getResponseCode() >= 500
                         ? ActionResult.ErrorType.SERVER_ERROR
                         : ActionResult.ErrorType.UNKNOWN);
-                result.setMessage(e.toString());
+                result.setMessage(describe(ure));
                 result.setException(e);
             }
         } else if (e instanceof IncorrectConfigurationException) {
@@ -62,11 +69,9 @@ public class BaseNetworkWorker extends BaseWorker {
                 }
             }
 
-            if (!handled) {
-                result.setErrorType(ActionResult.ErrorType.UNKNOWN);
-                result.setMessage(e.toString());
-                result.setException(e);
-            }
+            if (!handled) result.setErrorType(ActionResult.ErrorType.UNKNOWN);
+            result.setMessage(e.toString());
+            result.setException(e);
             // IOExceptions in most cases mean temporary error,
             // in some cases may mean that the action was completed anyway.
         } else if (e instanceof IllegalArgumentException && !getSettings().isConfigurationOk()) {
@@ -79,6 +84,12 @@ public class BaseNetworkWorker extends BaseWorker {
         }
 
         return result;
+    }
+
+    private static String describe(UnsuccessfulResponseException e) {
+        String body = e.getResponseBody();
+        return "HTTP " + e.getResponseCode() + " " + e.getResponseMessage() + (body == null ? ""
+                : ": " + body.substring(0, Math.min(body.length(), 300)));
     }
 
     protected WallabagService getWallabagService()

@@ -13,6 +13,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import fr.gaulupeau.apps.Poche.data.QueueHelper;
 import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.DaoSession;
@@ -128,7 +129,8 @@ public class DeletedArticleSweeper extends BaseNetworkWorker {
                 .getArticlesBuilder()
                 .perPage(1)
                 .detailLevel(ArticlesQueryBuilder.DetailLevel.METADATA)
-                .execute().total;
+                .execute().total
+                - new QueueHelper(daoSession).getPendingDeletions();
 
         Log.d(TAG, String.format("performSweep() local total: %d, remote total: %d",
                 totalNumber, remoteTotal));
