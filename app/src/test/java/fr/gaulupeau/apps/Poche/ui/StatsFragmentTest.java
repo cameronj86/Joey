@@ -155,6 +155,18 @@ public class StatsFragmentTest {
         waitForStats();
         assertEquals("Nothing from FeedFlow in the shared folder yet.", text(R.id.stats_empty));
 
+        controller.recreate(); // such as when the screen is turned
+        waitForStats();
+        assertEquals(1, this.<TabLayout>view(R.id.stats_source).getSelectedTabPosition());
+
+        view(R.id.bottom_bar_home).performClick();
+        view(R.id.bottom_bar_stats).performClick();
+        waitForStats();
+        assertEquals(0, this.<TabLayout>view(R.id.stats_source).getSelectedTabPosition());
+        assertEquals(0, this.<TabLayout>view(R.id.stats_period).getSelectedTabPosition());
+        assertEquals("This week in reading", text(R.id.stats_title));
+        assertEquals("Nothing to count yet. Read something for a minute, then come back.", text(R.id.stats_empty));
+
         view(R.id.stats_shareStop).performClick();
         waitForStats();
         assertEquals(View.GONE, view(R.id.stats_source).getVisibility());
