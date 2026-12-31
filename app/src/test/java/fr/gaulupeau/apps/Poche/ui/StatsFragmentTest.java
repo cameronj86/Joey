@@ -90,9 +90,18 @@ public class StatsFragmentTest {
         ReadingSession session = new ReadingSession(article, 0, 1);
         ShadowSystemClock.advanceBy(Duration.ofMinutes(2));
         session.finish();
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.LINK, article);
+        Thread.sleep(2); // two at the same time would be taken for copies
+        ReadingLog.getInstance().addEvent(ReadingLog.EventType.LINK, article);
         ReadingLog.getInstance().addEvent(ReadingLog.EventType.READ, article);
 
         start();
+
+        assertEquals("2", text(R.id.stats_links));
+        assertEquals("2 per article", text(R.id.stats_linksNote));
+        assertEquals("0", text(R.id.stats_shares));
+        assertEquals(View.GONE, view(R.id.stats_sharesNote).getVisibility());
+        assertEquals("1", text(R.id.stats_speed)); // 3 words in 2 minutes
 
         assertEquals("This week in reading", text(R.id.stats_title));
         assertEquals("1 article", text(R.id.stats_amount));

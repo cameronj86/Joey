@@ -6,7 +6,9 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.WebView;
+import android.widget.ListView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.widget.NestedScrollView;
 
 import org.junit.After;
@@ -21,13 +23,16 @@ import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.annotation.RealObject;
+import org.robolectric.fakes.RoboMenuItem;
 import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowWebView;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 import java.time.Duration;
 import java.util.Date;
+import java.util.concurrent.atomic.AtomicReference;
 
 import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
@@ -35,6 +40,9 @@ import fr.gaulupeau.apps.Poche.data.DbConnection;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.stats.ReadingLog;
+import fr.gaulupeau.apps.Poche.stats.ReadingSource;
+import fr.gaulupeau.apps.Poche.stats.StatsReport;
 import fr.gaulupeau.apps.Poche.ui.ReaderControls.Zone;
 
 import static org.junit.Assert.assertArrayEquals;
@@ -72,6 +80,7 @@ public class ReaderTest {
 
     @After
     public void tearDown() {
+        ReadingLog.getInstance().clear();
         OperationsHelper.wipeDB(App.getSettings());
         DbConnection.resetSession();
     }
@@ -218,6 +227,44 @@ public class ReaderTest {
     private void click(String url) {
         WebView webView = activity.findViewById(R.id.webViewContent);
         Shadows.shadowOf(webView).getWebViewClient().shouldOverrideUrlLoading(webView, url);
+    }
+
+    @Test
+    public void linksAndSharesAreLogged() throws Exception {
+        open(MIDDLE);
+        load();
+
+        click("https://other.example/");
+        ShadowDialog.getLatestDialog().dismiss(); // looked at the address only
+        click("https://other.example/");
+        clickItem(0); // open
+        click("https://other.example/");
+        clickItem(2); // copy
+        click("https://other.example/");
+        clickItem(3); // share
+        Thread.sleep(2);
+        click("https://site.example/" + MIDDLE); // the original
+        Thread.sleep(2); // two at the same time would be taken for copies
+        activity.onOptionsItemSelected(new RoboMenuItem(R.id.menuOpenOriginal));
+        activity.onOptionsItemSelected(new RoboMenuItem(R.id.menuShare));
+
+        AtomicReference<StatsReport> report = new AtomicReference<>();
+        ReadingLog.getInstance().getStats(ReadingSource.JOEY, StatsReport.Period.WEEK, 0,
+                stats -> report.set(stats.report));
+        while (report.get() == null) {
+            Thread.sleep(5);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertEquals(3, report.get().links);
+        assertEquals(2, report.get().shares);
+        assertTrue(report.get().skipped.isEmpty());
+    }
+
+    private static void clickItem(int position) {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        ListView list = ((AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+        list.performItemClick(null, position, position);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
     @Test

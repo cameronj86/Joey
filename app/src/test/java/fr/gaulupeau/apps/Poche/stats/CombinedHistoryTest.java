@@ -103,6 +103,40 @@ public class CombinedHistoryTest {
     }
 
     @Test
+    public void exitsStayWithTheirAppAndAreNotArticles() {
+        event(joey, "a", EventType.LINK, 1);
+        event(joey, "a", EventType.LINK, 2);
+        event(joey, "a", EventType.SHARE, 2);
+        event(feedFlow, "a", EventType.LINK, 2);
+
+        CombinedHistory history = new CombinedHistory(Arrays.asList(joey, feedFlow, joey), ReadingSource.ALL);
+        assertEquals("1 2 2", list(history.links));
+        assertEquals("2", list(history.shares));
+        assertEquals("", list(history.finished));
+        assertEquals("", list(history.skipped));
+        assertEquals("2", list(combine(ReadingSource.FEEDFLOW).links));
+        assertEquals("", list(combine(ReadingSource.FEEDFLOW).shares));
+    }
+
+    @Test
+    public void ratesOnlyUseArticlesSinceTheAppLogsExits() {
+        for (ReadingHistory history : Arrays.asList(joey, feedFlow)) {
+            String app = history == joey ? "j" : "f";
+            for (int at : new int[] {2, 5, 8}) {
+                session(history, app + at, 1, 100, 1);
+                event(history, app + at, EventType.READ, at);
+            }
+        }
+        assertEquals("", list(combine(ReadingSource.ALL).finishedSinceExits));
+
+        event(joey, "x", EventType.SHARE, 5);
+        event(feedFlow, "x", EventType.LINK, 7);
+        assertEquals("5 8 8", list(combine(ReadingSource.ALL).finishedSinceExits));
+        assertEquals("5 8", list(combine(ReadingSource.JOEY).finishedSinceExits));
+        assertEquals("8", list(combine(ReadingSource.FEEDFLOW).finishedSinceExits));
+    }
+
+    @Test
     public void withoutUrlTheIdOnlyMatchesInTheSameApp() {
         assertEquals("joey:1", joey.getKey(null, "1"));
         assertEquals("feedflow:1", feedFlow.getKey("", "1"));

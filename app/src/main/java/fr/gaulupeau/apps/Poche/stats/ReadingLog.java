@@ -39,7 +39,8 @@ import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
  */
 public class ReadingLog {
 
-    public enum EventType { READ, UNREAD, DELETED, SAVE_FAILED }
+    /** LINK and SHARE lead out of an open article, everything else changes it. */
+    public enum EventType { READ, UNREAD, DELETED, SAVE_FAILED, LINK, SHARE }
 
     private static final String TAG = ReadingLog.class.getSimpleName();
 
@@ -81,7 +82,8 @@ public class ReadingLog {
     /** For a deletion, call this before the article is gone from the database. */
     public void addEvent(EventType type, Article article) {
         long now = System.currentTimeMillis();
-        Double progress = article.getArticleProgress();
+        boolean leadsOut = type == EventType.LINK || type == EventType.SHARE;
+        Double progress = leadsOut ? null : article.getArticleProgress();
 
         ArticleSnapshot snapshot;
         try {

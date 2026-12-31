@@ -30,6 +30,14 @@ class CombinedHistory {
     final List<Event> skipped = new ArrayList<>();
     /** Only Joey logs that too. */
     final Collection<Event> failed;
+    /** Pages opened from an article, and articles or links shared from one. */
+    final List<Event> links = new ArrayList<>();
+    final List<Event> shares = new ArrayList<>();
+    /**
+     * The finished articles that links and shares are compared with: those since the app started to
+     * log them. Older ones would make the rate look too low.
+     */
+    final List<Event> finishedSinceExits = new ArrayList<>();
     /** 0 if there is nothing. */
     long since;
 
@@ -42,6 +50,9 @@ class CombinedHistory {
         Map<String, List<Event>> joeyEvents = new LinkedHashMap<>();
         Map<String, List<Event>> feedFlowEvents = new LinkedHashMap<>();
         Map<String, Event> failedSaves = new LinkedHashMap<>();
+
+        long joeyExitsSince = Long.MAX_VALUE;
+        long feedFlowExitsSince = Long.MAX_VALUE;
 
         for (ReadingHistory history : histories) {
             boolean isIncluded = history.isJoey ? withJoey : withFeedFlow;
@@ -63,6 +74,18 @@ class CombinedHistory {
                     failedSaves.put(event.key, event);
                     continue;
                 }
+                if (event.type == ReadingLog.EventType.LINK || event.type == ReadingLog.EventType.SHARE) {
+                    if (history.isJoey) {
+                        joeyExitsSince = Math.min(joeyExitsSince, event.happenedAt);
+                    } else {
+                        feedFlowExitsSince = Math.min(feedFlowExitsSince, event.happenedAt);
+                    }
+                    if (isIncluded && seen.add(event.type + " " + history.isJoey + " "
+                            + event.happenedAt + " " + event.key)) {
+                        (event.type == ReadingLog.EventType.LINK ? links : shares).add(event);
+                    }
+                    continue;
+                }
                 Map<String, List<Event>> events = history.isJoey ? joeyEvents : feedFlowEvents;
                 List<Event> ofArticle = events.get(event.key);
                 if (ofArticle == null) events.put(event.key, ofArticle = new ArrayList<>());
@@ -81,9 +104,13 @@ class CombinedHistory {
             Event feedFlow = getFinished(getSinceUnread(feedFlowEvents.get(key)), words);
 
             if (joey != null && (feedFlow == null || joey.happenedAt <= feedFlow.happenedAt)) {
-                if (withJoey) finished.add(joey);
+                if (!withJoey) continue;
+                finished.add(joey);
+                if (joey.happenedAt >= joeyExitsSince) finishedSinceExits.add(joey);
             } else if (feedFlow != null) {
-                if (withFeedFlow) finished.add(feedFlow);
+                if (!withFeedFlow) continue;
+                finished.add(feedFlow);
+                if (feedFlow.happenedAt >= feedFlowExitsSince) finishedSinceExits.add(feedFlow);
             } else if (withJoey && !inJoey.isEmpty()) {
                 // deleted halfway through is neither; getting rid of a failed save isn't skipping
                 Event last = inJoey.get(inJoey.size() - 1);

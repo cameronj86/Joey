@@ -158,6 +158,7 @@ public class StatsFragment extends Fragment {
             showStreak(report);
             showDays(report);
             showRecords(report);
+            showHabits(report);
             showTags(report.tags);
             text(R.id.stats_since).setText(getString(
                     stats.sharedStatus != null ? R.string.stats_sinceShared : R.string.stats_since,
@@ -212,14 +213,12 @@ public class StatsFragment extends Fragment {
 
     private void showAmount(StatsReport report) {
         float books = (float) report.words / WORDS_PER_BOOK;
-        NumberFormat oneDigit = NumberFormat.getNumberInstance();
-        oneDigit.setMaximumFractionDigits(1);
 
         String articles = quantity(R.plurals.stats_articles, report.articles);
         text(R.id.stats_amount).setText(books < 0.05 ? articles
                 : getString(R.string.stats_amount, articles, books >= 0.95 && books < 1.05
                 ? getString(R.string.stats_oneBook)
-                : getString(R.string.stats_books, oneDigit.format(books))));
+                : getString(R.string.stats_books, oneDigit(books))));
         text(R.id.stats_words).setText(getString(R.string.stats_words, number(report.words),
                 getDuration(report.minutes), number(WORDS_PER_BOOK)));
         this.<StatsChart.Shelf>find(R.id.stats_shelf).setBooks(books);
@@ -302,6 +301,29 @@ public class StatsFragment extends Fragment {
         text(R.id.stats_mostMinutes).setText(getDuration(report.dayMinutes[report.bestDay - report.firstDay]));
     }
 
+    private void showHabits(StatsReport report) {
+        setVisible(R.id.stats_habits, report.links + report.shares + report.wordsPerMinute > 0);
+
+        text(R.id.stats_links).setText(number(report.links));
+        showRate(R.id.stats_linksNote, report.links, report.articlesSinceExits);
+        text(R.id.stats_shares).setText(number(report.shares));
+        showRate(R.id.stats_sharesNote, report.shares, report.articlesSinceExits);
+
+        setVisible(R.id.stats_speedColumn, report.wordsPerMinute > 0);
+        text(R.id.stats_speed).setText(number(report.wordsPerMinute));
+        text(R.id.stats_speedNote).setText(R.string.stats_speedNote);
+    }
+
+    private void showRate(int id, int count, int articles) {
+        setVisible(id, count > 0 && articles > 0);
+        if (count == 0 || articles == 0) return;
+
+        String perCount = oneDigit((float) articles / count);
+        text(id).setText(count >= articles || perCount.equals(oneDigit(1))
+                ? getString(R.string.stats_perArticle, oneDigit((float) count / articles))
+                : getString(R.string.stats_oneForEvery, perCount));
+    }
+
     private void showSites(StatsReport report) {
         setVisible(R.id.stats_sites, !report.sites.isEmpty());
         if (report.sites.isEmpty()) return;
@@ -378,6 +400,12 @@ public class StatsFragment extends Fragment {
     private String quantity(int id, int count) {
         Resources resources = getResources();
         return resources.getQuantityString(id, count, number(count));
+    }
+
+    private static String oneDigit(float number) {
+        NumberFormat format = NumberFormat.getNumberInstance();
+        format.setMaximumFractionDigits(1);
+        return format.format(number);
     }
 
     private static String number(int number) {
