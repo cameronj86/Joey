@@ -63,6 +63,7 @@ import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.EventHelper;
 import fr.gaulupeau.apps.Poche.events.ActionResultEvent;
+import fr.gaulupeau.apps.Poche.events.ArticlesReloadedEvent;
 import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesFinishedEvent;
 import fr.gaulupeau.apps.Poche.events.UpdateArticlesProgressEvent;
@@ -628,6 +629,12 @@ public class MainActivity extends AppCompatActivity
                     ActionRequest.Action.SYNC_QUEUE, unsentResult.getUnsentReason());
         }
         showSyncSummary(text, details);
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onArticlesReloadedEvent(ArticlesReloadedEvent event) {
+        showSyncSummary(getResources().getQuantityString(R.plurals.redownload_finished,
+                event.getTotal(), event.getFixed(), event.getTotal()), "");
     }
 
     private void setUserSync(boolean userSync) {

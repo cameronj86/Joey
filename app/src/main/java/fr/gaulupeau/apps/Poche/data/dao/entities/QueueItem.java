@@ -18,7 +18,8 @@ public class QueueItem {
 
     public enum Action {
         ADD_LINK(1), ARTICLE_DELETE(2), ARTICLE_CHANGE(3), ARTICLE_TAGS_DELETE(4),
-        ANNOTATION_ADD(5), ANNOTATION_UPDATE(6), ANNOTATION_DELETE(7);
+        ANNOTATION_ADD(5), ANNOTATION_UPDATE(6), ANNOTATION_DELETE(7),
+        ARTICLE_RELOAD(8);
 
         private final int id;
 
@@ -120,6 +121,8 @@ public class QueueItem {
                 return new AddOrUpdateAnnotationItem(this);
             case ANNOTATION_DELETE:
                 return new DeleteAnnotationItem(this);
+            case ARTICLE_RELOAD:
+                return new ArticleReloadItem(this);
             default:
                 throw new RuntimeException("Not implemented for action=" + action);
         }

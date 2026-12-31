@@ -14,6 +14,23 @@ import fr.gaulupeau.apps.Poche.stats.FailedSave.Kind;
 
 public class FailedSaveTest {
 
+    @Test
+    public void shortTextsNamedAfterTheirAddressAreSuspicious() {
+        String url = "https://www.tideline.example/2026/late-light-4711?from=feed";
+        String text = "<p>Subscribe to read the rest of this story.</p>";
+        for (String title : new String[]{url, "tideline.example", "late-light-4711",
+                "tideline.example/2026/late-light-4711"}) {
+            assertTrue(title, FailedSave.isSuspicious(title, text, url, null));
+            assertFalse(title, FailedSave.isSuspicious(title, LONG_TEXT, url, null));
+        }
+        assertFalse(FailedSave.isSuspicious("The late light", text, url, null));
+        assertFalse(FailedSave.isSuspicious("About", text, "https://tideline.example/about"));
+        assertFalse(FailedSave.isSuspicious("photo-1.jpg", "<img src=\"photo-1.jpg\">",
+                "https://tideline.example/photo-1.jpg"));
+        assertTrue(FailedSave.isSuspicious("The late light", "", url));
+        assertTrue(FailedSave.isSuspicious("Just a moment...", "<p>Please wait</p>", url));
+    }
+
     private static final String LONG_TEXT = "<p>"
             + "The security check at the harbour was a man and a dog. ".repeat(20) + "</p>";
 
