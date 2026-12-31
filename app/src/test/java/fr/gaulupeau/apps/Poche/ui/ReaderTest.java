@@ -230,7 +230,7 @@ public class ReaderTest {
     }
 
     @Test
-    public void linksAndSharesAreLogged() throws Exception {
+    public void openedLinksAreLogged() throws Exception {
         open(MIDDLE);
         load();
 
@@ -246,7 +246,6 @@ public class ReaderTest {
         click("https://site.example/" + MIDDLE); // the original
         Thread.sleep(2); // two at the same time would be taken for copies
         activity.onOptionsItemSelected(new RoboMenuItem(R.id.menuOpenOriginal));
-        activity.onOptionsItemSelected(new RoboMenuItem(R.id.menuShare));
 
         AtomicReference<StatsReport> report = new AtomicReference<>();
         ReadingLog.getInstance().getStats(ReadingSource.JOEY, StatsReport.Period.WEEK, 0,
@@ -256,7 +255,6 @@ public class ReaderTest {
             Shadows.shadowOf(Looper.getMainLooper()).idle();
         }
         assertEquals(3, report.get().links);
-        assertEquals(2, report.get().shares);
         assertTrue(report.get().skipped.isEmpty());
     }
 

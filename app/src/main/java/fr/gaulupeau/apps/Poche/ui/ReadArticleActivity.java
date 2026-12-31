@@ -416,10 +416,6 @@ public class ReadArticleActivity extends AppCompatActivity {
             openURL(article.getUrl());
             return true;
         }
-        if (article != null && item.getItemId() == R.id.menuShare) {
-            shareUrl(article.getTitle(), article.getUrl());
-            return true;
-        }
         if (articleActionsHelper.handleContextItemSelected(this, article, item)) return true;
 
         return super.onOptionsItemSelected(item);
@@ -1125,7 +1121,7 @@ public class ReadArticleActivity extends AppCompatActivity {
                             copyUrlToClipboard(url);
                             break;
                         case 3:
-                            shareUrl(null, url);
+                            shareArticle(url);
                             break;
                     }
                 });
@@ -1218,9 +1214,8 @@ public class ReadArticleActivity extends AppCompatActivity {
         return true;
     }
 
-    private void shareUrl(String title, String url) {
-        articleActionsHelper.shareArticle(this, title, url);
-        ReadingLog.getInstance().addEvent(ReadingLog.EventType.SHARE, article);
+    private void shareArticle(String articleUrl) {
+        articleActionsHelper.shareArticle(this, null, articleUrl);
     }
 
     private void deleteArticle() {

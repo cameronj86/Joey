@@ -56,9 +56,11 @@ public class StatsReport {
 
     /** Pages opened from an article. */
     public int links;
-    public int shares;
-    /** What to compare links and shares with, see {@link CombinedHistory#finishedSinceExits}. */
-    public int articlesSinceExits;
+    /** Articles saved to wallabag from FeedFlow. */
+    public int saves;
+    /** What to compare links and saves with. */
+    public int articlesForLinks;
+    public int articlesForSaves;
     /** 0 if there wasn't enough reading to tell. */
     public int wordsPerMinute;
 
@@ -124,8 +126,9 @@ public class StatsReport {
         addSessions(history.sessions);
         addArticles(history);
         links = countInPeriod(history.links);
-        shares = countInPeriod(history.shares);
-        articlesSinceExits = countInPeriod(history.finishedSinceExits);
+        saves = countInPeriod(history.saves);
+        articlesForLinks = countInPeriod(history.finishedForLinks);
+        articlesForSaves = countInPeriod(history.finishedForSaves);
         hasEarlier = since != 0 && getDay(since) < firstDay;
     }
 

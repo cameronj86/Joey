@@ -158,7 +158,7 @@ public class StatsFragment extends Fragment {
             showStreak(report);
             showDays(report);
             showRecords(report);
-            showHabits(report);
+            showHabits(report, stats.source);
             showTags(report.tags);
             text(R.id.stats_since).setText(getString(
                     stats.sharedStatus != null ? R.string.stats_sinceShared : R.string.stats_since,
@@ -301,13 +301,14 @@ public class StatsFragment extends Fragment {
         text(R.id.stats_mostMinutes).setText(getDuration(report.dayMinutes[report.bestDay - report.firstDay]));
     }
 
-    private void showHabits(StatsReport report) {
-        setVisible(R.id.stats_habits, report.links + report.shares + report.wordsPerMinute > 0);
+    private void showHabits(StatsReport report, ReadingSource source) {
+        setVisible(R.id.stats_habits, report.links + report.saves + report.wordsPerMinute > 0);
 
         text(R.id.stats_links).setText(number(report.links));
-        showRate(R.id.stats_linksNote, report.links, report.articlesSinceExits);
-        text(R.id.stats_shares).setText(number(report.shares));
-        showRate(R.id.stats_sharesNote, report.shares, report.articlesSinceExits);
+        showRate(R.id.stats_linksNote, report.links, report.articlesForLinks);
+        setVisible(R.id.stats_savesColumn, source != ReadingSource.JOEY);
+        text(R.id.stats_saves).setText(number(report.saves));
+        showRate(R.id.stats_savesNote, report.saves, report.articlesForSaves);
 
         setVisible(R.id.stats_speedColumn, report.wordsPerMinute > 0);
         text(R.id.stats_speed).setText(number(report.wordsPerMinute));

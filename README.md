@@ -52,7 +52,7 @@ The stats and themes are shown with made-up articles. The others are from my tab
 - **Offline images** are on by default, and so are tap zones and swiping between articles.
 - **Reading history** is kept on the device in its own database, so it survives deleted articles and rebuilds. It never goes to the wallabag server, and you can export it as JSON.
 - **Shared stats:** choose a folder at the end of the stats page, and Joey keeps its history there as a file and counts the files of your other devices and of [FeedFlow](https://github.com/cameronj86/feed-flow). A switch shows Joey, FeedFlow or both. An article you read in both counts once, for the app where you finished it first. To use it on several devices, sync the folder with something like Syncthing. An older JSON export counts too if you put it there.
-- **Links and shares:** the stats count how often you open a link from an article or share something from it, each compared with the articles you read since the app started counting them. The reading speed is a rough one: words that were on the screen long enough to be read, by the time spent in articles.
+- **Links and saves:** the stats count how often you open a link from an article, and with a shared folder also how many articles FeedFlow saved to wallabag. Both are compared with the articles you read since the app started counting them. The reading speed is a rough one: words that were on the screen long enough to be read, by the time spent in articles.
 
 **Good to know**
 

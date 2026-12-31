@@ -118,21 +118,21 @@ public class StatsReportTest {
     }
 
     @Test
-    public void exitsAndSpeedAreForThePeriod() {
+    public void linksSavesAndSpeedAreForThePeriod() {
         event(1, EventType.LINK, "a.example", 11, 1);
         read(1, "a.example", 11, 2);
         read(2, "a.example", 12, 28); // 500 words in 5 minutes
         event(2, EventType.LINK, "a.example", 12, 28);
-        event(2, EventType.SHARE, "a.example", 12, 28);
+        event(2, EventType.SAVE, "a.example", 12, 28);
         session(3, at(12, 28, 13), 1, 101);
 
         StatsReport week = getReport(Period.WEEK, 0);
         assertEquals(1, week.links);
-        assertEquals(1, week.shares);
-        assertEquals(1, week.articlesSinceExits);
+        assertEquals(1, week.saves);
+        assertEquals(1, week.articlesForLinks);
         assertEquals(100, week.wordsPerMinute); // 100.2
         assertEquals(2, getReport(Period.YEAR, 0).links);
-        assertEquals(2, getReport(Period.YEAR, 0).articlesSinceExits);
+        assertEquals(2, getReport(Period.YEAR, 0).articlesForSaves);
         assertEquals(0, getReport(Period.WEEK, -1).wordsPerMinute);
     }
 

@@ -99,8 +99,7 @@ public class StatsFragmentTest {
 
         assertEquals("2", text(R.id.stats_links));
         assertEquals("2 per article", text(R.id.stats_linksNote));
-        assertEquals("0", text(R.id.stats_shares));
-        assertEquals(View.GONE, view(R.id.stats_sharesNote).getVisibility());
+        assertEquals(View.GONE, view(R.id.stats_savesColumn).getVisibility());
         assertEquals("1", text(R.id.stats_speed)); // 3 words in 2 minutes
 
         assertEquals("This week in reading", text(R.id.stats_title));

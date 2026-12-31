@@ -585,7 +585,7 @@
     <string name="stats_longest">Longest article</string>
     <string name="stats_mostInADay">Most in a day</string>
     <string name="stats_links">Links opened</string>
-    <string name="stats_shares">Shares</string>
+    <string name="stats_saves">Saved to Wallabag</string>
     <string name="stats_perArticle">%s per article</string>
     <string name="stats_oneForEvery">1 for every %s articles</string>
     <string name="stats_speed">Reading speed</string>
