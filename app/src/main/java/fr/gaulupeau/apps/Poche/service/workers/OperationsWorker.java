@@ -269,6 +269,13 @@ public class OperationsWorker extends BaseWorker {
         Log.d(TAG, "deleteArticle() finished");
     }
 
+    /** Lets the server get the articles from their sites again. */
+    public void reloadArticles(Collection<Integer> articleIds) {
+        queueOfflineChange(queueHelper -> {
+            for (int articleId : articleIds) queueHelper.reloadArticle(articleId);
+        });
+    }
+
     /** @param remove labels, as add */
     public void changeTags(int articleId, Collection<String> add, Collection<String> remove) {
         Article article = getArticle(articleId);

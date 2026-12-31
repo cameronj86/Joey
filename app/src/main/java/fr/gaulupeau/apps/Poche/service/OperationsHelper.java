@@ -91,6 +91,10 @@ public class OperationsHelper {
         }, null);
     }
 
+    public static void reloadArticles(Context context, Collection<Integer> articleIds) {
+        enqueueServiceTask(context, ctx -> new OperationsWorker(ctx).reloadArticles(articleIds), null);
+    }
+
     public static void changeArticleTitle(Context context, int articleId, String title) {
         enqueueSimpleServiceTask(context, ArticleChangeTask.newChangeTitleTask(articleId, title));
     }

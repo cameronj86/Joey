@@ -32,6 +32,7 @@ import fr.gaulupeau.apps.Poche.data.dao.entities.DeleteAnnotationItem;
 import fr.gaulupeau.apps.Poche.data.dao.entities.QueueItem;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.ArticlesChangedEvent;
+import fr.gaulupeau.apps.Poche.events.ArticlesReloadedEvent;
 import fr.gaulupeau.apps.Poche.events.LocalArticleReplacedEvent;
 import fr.gaulupeau.apps.Poche.events.OfflineQueueChangedEvent;
 import fr.gaulupeau.apps.Poche.events.SyncQueueFinishedEvent;
@@ -41,9 +42,11 @@ import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.network.exceptions.IncorrectConfigurationException;
 import fr.gaulupeau.apps.Poche.service.ActionRequest;
 import fr.gaulupeau.apps.Poche.service.ActionResult;
+import fr.gaulupeau.apps.Poche.stats.FailedSave;
 import wallabag.apiwrapper.AddArticleBuilder;
 import wallabag.apiwrapper.ModifyArticleBuilder;
 import wallabag.apiwrapper.WallabagService;
+import wallabag.apiwrapper.exceptions.AuthorizationException;
 import wallabag.apiwrapper.exceptions.UnsuccessfulResponseException;
 
 import static fr.gaulupeau.apps.Poche.events.EventHelper.postEvent;
@@ -105,6 +108,7 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
         boolean updateFollows = actionRequest.getNextRequest() != null;
         long startTime = System.nanoTime();
         int slowAnswers = 0;
+        int reloaded = 0, fixed = 0;
         ActionResult firstProblem = null;
 
         int counter = 0, totalNumber = queueItems.size();
@@ -154,6 +158,11 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
                         if (!getWallabagService().deleteArticle(articleId)) {
                             itemResult = new ActionResult(ActionResult.ErrorType.NOT_FOUND);
                         }
+                        break;
+
+                    case ARTICLE_RELOAD:
+                        if (reloadArticle(articleId, queueHelper, queueState)) fixed++;
+                        reloaded++;
                         break;
 
                     case ADD_LINK: {
@@ -215,6 +224,8 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
             counter++;
         }
 
+        if (reloaded > 0) postEvent(new ArticlesReloadedEvent(fixed, reloaded));
+
         Long queueLength = null;
 
         if (queueState.hasChanges()) {
@@ -265,6 +276,44 @@ public class OfflineChangesSynchronizer extends BaseNetworkWorker {
             default:
                 return false;
         }
+    }
+
+    /**
+     * A site that refuses would do so each time, so this isn't tried again by itself.
+     *
+     * @return true if the article looks fine now
+     */
+    private boolean reloadArticle(int articleId, QueueHelper queueHelper, QueueHelper.QueueState queueState)
+            throws IncorrectConfigurationException, UnsuccessfulResponseException, IOException {
+        WallabagService wallabagService = getWallabagService();
+
+        wallabag.apiwrapper.models.Article remote;
+        try {
+            remote = wallabagService.reloadArticle(articleId);
+        } catch (AuthorizationException e) {
+            throw e;
+        } catch (UnsuccessfulResponseException e) {
+            // 304: it couldn't get the text and keeps what it had
+            Log.i(TAG, "reloadArticle() the server couldn't reload " + articleId, e);
+            return false;
+        } catch (SocketTimeoutException e) {
+            // it may be done by now; if not, the next update brings the text
+            remote = wallabagService.getArticle(articleId);
+        }
+        if (remote == null) return false;
+
+        ArticleDao articleDao = getDaoSession().getArticleDao();
+        Article article = articleDao.queryBuilder()
+                .where(ArticleDao.Properties.ArticleId.eq(articleId)).unique();
+        // changes that weren't sent win; the update after sending them brings the text
+        if (article == null || queueHelper.isChanged(articleId, queueState)) return false;
+
+        ArticlesChangedEvent event = new ArticlesChangedEvent();
+        new ArticleUpdater(getDaoSession(), wallabagService)
+                .updateArticles(event, Collections.singleton(remote));
+        if (event.isAnythingChanged()) postEvent(event);
+
+        return !FailedSave.isSuspicious(article);
     }
 
     private void addLink(AddLinkItem item) throws IncorrectConfigurationException,

@@ -103,6 +103,8 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
     private boolean forceContentUpdate;
 
     private ReadingTime readingTime = ReadingTime.ANY;
+    private boolean withErrors;
+    private Set<Long> articlesWithErrors = Collections.emptySet();
 
     /** About as many as fit on a screen. The excerpts of the others are loaded in the background. */
     private static final int EXCERPTS_AT_ONCE = 10;
@@ -423,6 +425,14 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         reloadFromTop();
     }
 
+    /** @param withErrors true to show only articles whose text the server probably couldn't get */
+    void setWithErrors(boolean withErrors) {
+        if (this.withErrors == withErrors) return;
+
+        this.withErrors = withErrors;
+        reloadFromTop();
+    }
+
     void refreshRows() {
         if (listAdapter != null) listAdapter.notifyItemRangeChanged(0, itemList.size());
     }
@@ -440,8 +450,8 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
 
         TextView emptyView = view.findViewById(R.id.list_empty);
         emptyView.setVisibility(itemList.isEmpty() ? View.VISIBLE : View.GONE);
-        emptyView.setText(readingTime == ReadingTime.ANY
-                ? R.string.list_empty : R.string.list_empty_filtered);
+        emptyView.setText(withErrors ? R.string.list_empty_errors
+                : readingTime == ReadingTime.ANY ? R.string.list_empty : R.string.list_empty_filtered);
     }
 
     @Override
@@ -464,6 +474,9 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         }
 
         if (forceContentUpdate) excerpts.clear();
+        if (withErrors) {
+            articlesWithErrors = FailedSave.findSuspicious(DbConnection.getSession().getDatabase());
+        }
 
         super.resetContent();
 
@@ -554,6 +567,11 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
         if (!TextUtils.isEmpty(searchQuery)) {
             qb.where(new WhereCondition.PropertyCondition(ArticleDao.Properties.Id, " IN (" +
                     FtsDao.getQueryString() + DatabaseUtils.sqlEscapeString(searchQuery) + ")"));
+        }
+
+        if (withErrors) {
+            qb.where(new WhereCondition.PropertyCondition(ArticleDao.Properties.Id,
+                    " IN (" + TextUtils.join(",", articlesWithErrors) + ")"));
         }
 
         if (readingTime != ReadingTime.ANY) {

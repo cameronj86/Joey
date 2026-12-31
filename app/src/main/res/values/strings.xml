@@ -410,6 +410,7 @@
     <string name="action_unread">Unread</string>
     <string name="action_favorite">Favorite</string>
     <string name="action_unfavorite">Unfavorite</string>
+    <string name="action_redownload">Redownload</string>
     <string name="action_undo">Undo</string>
     <string name="snackbar_markedUnread">Marked as unread</string>
     <string name="snackbar_favorited">Added to favorites</string>
@@ -433,6 +434,19 @@
     </plurals>
     <string name="list_empty">Nothing here</string>
     <string name="list_empty_filtered">No articles with this reading time</string>
+    <string name="list_empty_errors">No articles with errors here</string>
+    <plurals name="redownload_started">
+        <item quantity="one">Your server is getting %d article again</item>
+        <item quantity="other">Your server is getting %d articles again</item>
+    </plurals>
+    <plurals name="redownload_later">
+        <item quantity="one">%d article will be downloaded again when you\'re online</item>
+        <item quantity="other">%d articles will be downloaded again when you\'re online</item>
+    </plurals>
+    <plurals name="redownload_finished">
+        <item quantity="one">Redownloaded %1$d of %2$d article</item>
+        <item quantity="other">Redownloaded %1$d of %2$d articles</item>
+    </plurals>
     <string name="display_title">Display options</string>
     <string name="display_show">Show</string>
     <string name="display_show_title">Title</string>
@@ -446,6 +460,9 @@
     <string name="display_time_short">Under 10</string>
     <string name="display_time_medium">10 to 20</string>
     <string name="display_time_long">Over 20</string>
+    <string name="display_articles">Articles</string>
+    <string name="display_articles_all">All</string>
+    <string name="display_articles_errors">With errors</string>
     <string name="display_sort">Sort by</string>
     <string name="display_sort_newest">Newest</string>
     <string name="display_sort_oldest">Oldest</string>

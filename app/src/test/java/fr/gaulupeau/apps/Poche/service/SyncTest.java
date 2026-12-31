@@ -130,6 +130,85 @@ public class SyncTest {
     }
 
     @Test
+    public void redownloadsArticles() {
+        for (int id = 1; id <= 6; id++) wallabag.fail(id);
+        assertTrue(sync().isSuccess());
+        long localId = article(1).getId();
+        wallabag.unreachableSites.add(2);
+        wallabag.errors.put("PATCH /api/entries/3/reload.json", 500);
+        wallabag.entries.remove(4);
+
+        operations.reloadArticles(Arrays.asList(1, 2, 3, 4, 5));
+        operations.reloadArticles(Arrays.asList(1, 6));
+        operations.archiveArticle(5, true);
+        operations.deleteArticle(6);
+        assertEquals(9, queueLength());
+
+        assertTrue(syncQueue().isSuccess());
+        assertEquals(0, queueLength());
+        DbConnection.getSession().clear();
+        assertEquals("<p>The text of 1, at last</p>", article(1).getContent());
+        assertEquals("Article 1", article(1).getTitle());
+        assertEquals(localId, (long) article(1).getId());
+        assertEquals("Just a moment...", article(2).getTitle());
+        assertEquals("Just a moment...", article(3).getTitle());
+        assertEquals("Article 5", article(5).getTitle());
+        assertTrue(article(5).getArchive());
+        assertNull(article(6));
+        // once each, without 3 and 4, which got an error, and after everything else
+        assertEquals("[1, 2, 5]", wallabag.reloads.toString());
+        assertEquals(1, wallabag.archivedBeforeReload);
+    }
+
+    @Test
+    public void redownloadingDoesntOverwriteUnsentChanges() {
+        wallabag.fail(1);
+        assertTrue(sync().isSuccess());
+        wallabag.errors.put("PATCH /api/entries/1.json", 500);
+        operations.reloadArticles(Collections.singletonList(1));
+        operations.archiveArticle(1, true);
+
+        syncQueue();
+        assertTrue(article(1).getArchive());
+        assertEquals(1, queueLength());
+
+        wallabag.errors.clear();
+        assertTrue(sync().isSuccess());
+        assertTrue(article(1).getArchive());
+        assertEquals("Article 1", article(1).getTitle());
+    }
+
+    /** Getting a page can take longer than the app waits. */
+    @Test
+    public void slowRedownloadsAreNotRepeated() {
+        WallabagConnection.changeTimeout = 300;
+        wallabag.fail(1);
+        assertTrue(sync().isSuccess());
+        wallabag.slow.add("PATCH");
+        operations.reloadArticles(Collections.singletonList(1));
+
+        assertTrue(sync().isSuccess());
+        assertNull(unsent);
+        assertEquals(0, queueLength());
+        assertEquals("Article 1", article(1).getTitle());
+        assertEquals("[1]", wallabag.reloads.toString());
+    }
+
+    @Test
+    public void redownloadsWaitForAConnection() {
+        operations.reloadArticles(Collections.singletonList(1));
+        server.close();
+
+        assertEquals(ActionResult.ErrorType.TEMPORARY, syncQueue().getErrorType());
+        assertEquals(1, queueLength());
+    }
+
+    private static ActionResult syncQueue() {
+        return new OfflineChangesSynchronizer(App.getInstance())
+                .synchronize(new ActionRequest(ActionRequest.Action.SYNC_QUEUE));
+    }
+
+    @Test
     public void changesToMissingArticlesAreDropped() {
         for (int id = 1; id <= 3; id++) wallabag.entries.remove(id);
         operations.archiveArticle(1, true);
@@ -336,8 +415,23 @@ public class SyncTest {
         /** Methods that save, but take a second to answer. */
         final List<String> slow = new ArrayList<>();
         boolean loginWorks = true;
+        /** IDs of articles that wallabag can't get. */
+        final List<Integer> unreachableSites = new ArrayList<>();
+        final List<Integer> reloads = new ArrayList<>();
+        int archivedBeforeReload;
         private int nextTag = 1;
         private long time = System.currentTimeMillis() - 100_000_000L;
+
+        /** Saves a captcha page as the article. */
+        void fail(int id) {
+            try {
+                entries.get(id).put("title", "Just a moment...").put("reading_time", 0)
+                        .put("content", "<p>Checking your browser</p>");
+                change(id);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        }
 
         void change(int id) {
             try {
@@ -450,6 +544,13 @@ public class SyncTest {
                     if (!parts[5].equals(tag.getString("id"))) tags.put(tag);
                 }
                 entry.put("tags", tags);
+            } else if (path.endsWith("/reload.json")) {
+                int id = entry.getInt("id");
+                reloads.add(id);
+                archivedBeforeReload += entry.getInt("is_archived");
+                if (unreachableSites.contains(id)) return new MockResponse.Builder().code(304).build();
+                entry.put("title", "Article " + id).put("reading_time", 1)
+                        .put("content", "<p>The text of " + id + ", at last</p>");
             } else if (request.getMethod().equals("PATCH")) {
                 if (form.queryParameter("archive") != null) {
                     entry.put("is_archived", Integer.parseInt(form.queryParameter("archive")));

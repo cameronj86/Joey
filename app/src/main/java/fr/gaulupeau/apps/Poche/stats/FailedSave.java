@@ -1,11 +1,18 @@
 package fr.gaulupeau.apps.Poche.stats;
 
+import android.database.Cursor;
 import android.util.Log;
 
+import org.greenrobot.greendao.database.Database;
+
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import fr.gaulupeau.apps.Poche.data.Excerpts;
+import fr.gaulupeau.apps.Poche.data.dao.ArticleContentDao;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 
@@ -28,6 +35,9 @@ public class FailedSave {
 
     /** Fewer are what is left of a page, such as "Loading". Short posts can be very short. */
     private static final int MIN_WORDS = 5;
+
+    /** So little text in more than this would be odd, and a row can only have so much. */
+    private static final int MAX_LENGTH = 300_000;
 
     /** The default of wallabag.fetching_error_message, and the address it links to. */
     private static final Pattern NOT_FETCHED = Pattern.compile(
@@ -71,9 +81,82 @@ public class FailedSave {
         // null: too long to load, so there is something
         if (content == null) return null;
 
-        Kind kind = getKind(article.getTitle(), content);
+        return getKindOfAll(article.getTitle(), content);
+    }
+
+    private static Kind getKindOfAll(String title, String content) {
+        Kind kind = getKind(title, content);
         return kind == null && WordCounter.count(content) < MIN_WORDS && !MEDIA.matcher(content).find()
                 ? Kind.EMPTY : kind;
+    }
+
+    /**
+     * Less strict than {@link #getKind(Article)}: also finds short texts that are named after
+     * their address, as wallabag does when a page has no title.
+     */
+    public static boolean isSuspicious(Article article) {
+        String content = article.getContent();
+        return content != null && isSuspicious(
+                article.getTitle(), content, article.getUrl(), article.getGivenUrl());
+    }
+
+    static boolean isSuspicious(String title, String content, String... urls) {
+        if (getKindOfAll(title, content) != null) return true;
+
+        int words = WordCounter.count(content);
+        if (words > BLOCKED_MAX_WORDS || words < MIN_WORDS) return false; // few words: a picture or a video
+
+        for (String url : urls) {
+            if (isAddress(title, url)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isAddress(String title, String url) {
+        if (title == null || url == null) return false;
+
+        String name = simplify(title), address = simplify(url);
+        if (name.isEmpty()) return false;
+
+        int query = address.indexOf('?');
+        String path = simplify(query < 0 ? address : address.substring(0, query));
+        String last = path.substring(path.lastIndexOf('/') + 1);
+        return name.equals(address) || name.equals(path)
+                || name.equals(path.split("/")[0])
+                // a single word could be a real title
+                || name.equals(last) && !last.matches("\\p{L}*");
+    }
+
+    private static String simplify(String url) {
+        return url.trim().toLowerCase(Locale.ROOT).replaceAll("^https?://", "")
+                .replaceAll("^www\\.", "").replaceAll("#.*$", "").replaceAll("/+$", "");
+    }
+
+    /** @return the local IDs of all articles that are suspicious */
+    public static Set<Long> findSuspicious(Database db) {
+        Set<Long> ids = new HashSet<>();
+        String id = ArticleDao.Properties.Id.columnName;
+        String minutes = "A." + ArticleDao.Properties.EstimatedReadingTime.columnName;
+        String content = "C." + ArticleContentDao.Properties.Content.columnName;
+        // the server's estimate for the texts in question is 0 or 1 minute
+        try (Cursor c = db.rawQuery("select A." + id
+                + ", A." + ArticleDao.Properties.Title.columnName
+                + ", " + content
+                + ", A." + ArticleDao.Properties.Url.columnName
+                + ", A." + ArticleDao.Properties.GivenUrl.columnName
+                + " from " + ArticleDao.TABLENAME + " A left join " + ArticleContentDao.TABLENAME
+                + " C on A." + id + " = C." + ArticleContentDao.Properties.Id.columnName
+                + " where A." + ArticleDao.Properties.ArticleId.columnName + " is not null"
+                + " and ifnull(" + minutes + ", 0) <= 1"
+                + " and ifnull(length(" + content + "), 0) < " + MAX_LENGTH, null)) {
+            while (c.moveToNext()) {
+                String html = c.isNull(2) ? "" : c.getString(2);
+                if (isSuspicious(c.getString(1), html, c.getString(3), c.getString(4))) {
+                    ids.add(c.getLong(0));
+                }
+            }
+        }
+        return ids;
     }
 
     public static boolean hasText(Article article) {

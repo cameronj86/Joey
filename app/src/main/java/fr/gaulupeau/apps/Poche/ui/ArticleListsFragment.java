@@ -7,6 +7,7 @@ import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
@@ -35,6 +36,7 @@ import fr.gaulupeau.apps.Poche.data.ListTypes;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.events.ArticlesChangedEvent;
 import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
+import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 
 public class ArticleListsFragment extends Fragment
@@ -57,13 +59,15 @@ public class ArticleListsFragment extends Fragment
             ArticlesChangedEvent.ChangeType.UNARCHIVED,
             ArticlesChangedEvent.ChangeType.CREATED_DATE_CHANGED,
             ArticlesChangedEvent.ChangeType.TITLE_CHANGED,
+            ArticlesChangedEvent.ChangeType.CONTENT_CHANGED,
             ArticlesChangedEvent.ChangeType.DOMAIN_CHANGED,
             ArticlesChangedEvent.ChangeType.PREVIEW_PICTURE_URL_CHANGED,
             ArticlesChangedEvent.ChangeType.PROGRESS_CHANGED,
             ArticlesChangedEvent.ChangeType.ESTIMATED_READING_TIME_CHANGED);
 
     private static final EnumSet<ArticlesChangedEvent.ChangeType> CHANGE_SET_FORCE_CONTENT_UPDATE
-            = EnumSet.of(ArticlesChangedEvent.ChangeType.ESTIMATED_READING_TIME_CHANGED);
+            = EnumSet.of(ArticlesChangedEvent.ChangeType.ESTIMATED_READING_TIME_CHANGED,
+                    ArticlesChangedEvent.ChangeType.CONTENT_CHANGED);
 
     private ArticleListsPagerAdapter adapter;
     private ViewPager viewPager;
@@ -71,6 +75,7 @@ public class ArticleListsFragment extends Fragment
     private Sortable.SortOrder sortOrder;
     private String searchQuery;
     private ArticleListFragment.ReadingTime readingTime = ArticleListFragment.ReadingTime.ANY;
+    private boolean withErrors;
 
     private final ArticleActionsHelper articleActionsHelper = new ArticleActionsHelper();
 
@@ -192,6 +197,7 @@ public class ArticleListsFragment extends Fragment
 
         view.findViewById(R.id.selection_read).setOnClickListener(v -> archiveSelection());
         view.findViewById(R.id.selection_favorite).setOnClickListener(v -> favoriteSelection());
+        view.findViewById(R.id.selection_redownload).setOnClickListener(v -> redownloadSelection());
         view.findViewById(R.id.selection_tag).setOnClickListener(v -> BulkTagDialog.show(
                 requireContext(), getSelection(), this::stopSelection));
         view.findViewById(R.id.selection_delete).setOnClickListener(v -> deleteSelection());
@@ -237,7 +243,11 @@ public class ArticleListsFragment extends Fragment
         view.<TextView>findViewById(R.id.selection_favorite).setText(shouldFavorite(articles)
                 ? R.string.action_favorite : R.string.action_unfavorite);
 
+        view.findViewById(R.id.selection_favorite).setVisibility(withErrors ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.selection_redownload).setVisibility(withErrors ? View.VISIBLE : View.GONE);
+
         setEnabled(view, R.id.selection_sameSite, count > 0);
+        setEnabled(view, R.id.selection_redownload, count > 0);
         setEnabled(view, R.id.selection_read, count > 0);
         setEnabled(view, R.id.selection_favorite, count > 0);
         setEnabled(view, R.id.selection_tag, count > 0);
@@ -311,6 +321,17 @@ public class ArticleListsFragment extends Fragment
                 () -> OperationsHelper.favoriteArticles(App.getInstance(), ids, !favorite));
     }
 
+    private void redownloadSelection() {
+        List<Integer> ids = new ArrayList<>();
+        for (Article article : getSelection()) ids.add(article.getArticleId());
+
+        OperationsHelper.reloadArticles(App.getInstance(), ids);
+        stopSelection();
+        Toast.makeText(requireContext(), getResources().getQuantityString(
+                WallabagConnection.isNetworkAvailable() ? R.plurals.redownload_started
+                        : R.plurals.redownload_later, ids.size(), ids.size()), Toast.LENGTH_LONG).show();
+    }
+
     private void changeSelection(@StringRes int message, Runnable change, Runnable undo) {
         ArticleListFragment fragment = getCurrentFragment();
         if (fragment == null) return;
@@ -366,12 +387,19 @@ public class ArticleListsFragment extends Fragment
                     ArticleListFragment fragment = getCurrentFragment();
                     if (fragment != null) fragment.setReadingTime(readingTime);
                 },
+                withErrors, this::setWithErrors,
                 () -> {
                     for (int i = 0; i < ArticleListsPagerAdapter.PAGES.length; i++) {
                         ArticleListFragment fragment = getFragment(i);
                         if (fragment != null) fragment.refreshRows();
                     }
                 });
+    }
+
+    void setWithErrors(boolean withErrors) {
+        this.withErrors = withErrors;
+        ArticleListFragment fragment = getCurrentFragment();
+        if (fragment != null) fragment.setWithErrors(withErrors);
     }
 
     @Override
@@ -411,6 +439,7 @@ public class ArticleListsFragment extends Fragment
         setSortOrder(fragment, sortOrder);
         setSearchQueryOnFragment(fragment, searchQuery);
         fragment.setReadingTime(readingTime);
+        fragment.setWithErrors(withErrors);
     }
 
     private void setSortOrder(ArticleListFragment fragment,

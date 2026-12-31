@@ -8,10 +8,13 @@ import static org.junit.Assert.assertTrue;
 import android.os.Looper;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import com.google.android.material.tabs.TabLayout;
 
 import org.junit.After;
 import org.junit.Before;
@@ -40,12 +43,15 @@ import fr.gaulupeau.apps.Poche.data.DbConnection;
 import fr.gaulupeau.apps.Poche.data.ListAdapter;
 import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.SyncSummary;
+import fr.gaulupeau.apps.Poche.data.dao.ArticleContentDao;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
 import fr.gaulupeau.apps.Poche.data.dao.DaoSession;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.ActionResultEvent;
+import fr.gaulupeau.apps.Poche.events.EventHelper;
+import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
 import fr.gaulupeau.apps.Poche.service.ActionRequest;
 import fr.gaulupeau.apps.Poche.service.ActionResult;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
@@ -214,6 +220,58 @@ public class LibraryTest {
         assertEquals("[Middling]", titles().toString());
         fragment().setReadingTime(ArticleListFragment.ReadingTime.LONG);
         assertEquals("[Recent and long]", titles().toString());
+    }
+
+    @Test
+    public void showsOnlyArticlesWithErrors() {
+        for (int id : new int[]{4, 5, 6}) add(id, "Just a moment...", "c.example", 1, id, 0);
+        add(7, "A short one", "c.example", 1, 7, 0);
+        ArticleContentDao contentDao = DbConnection.getSession().getArticleContentDao();
+        contentDao.update(new ArticleContent(article(7).getId(), "<p>A short text, but nothing is wrong.</p>"));
+        new OperationsWorker(App.getInstance()).archiveArticle(6, true);
+        start();
+        ArticleListsFragment lists = (ArticleListsFragment) fragment().getParentFragment();
+
+        lists.setWithErrors(true);
+        assertEquals("[Just a moment..., Just a moment...]", titles().toString());
+        list().getChildAt(0).performLongClick();
+        view(R.id.selection_all).performClick();
+        assertEquals("[4, 5]", selectedIds());
+        assertEquals(View.VISIBLE, view(R.id.selection_redownload).getVisibility());
+        assertEquals(View.GONE, view(R.id.selection_favorite).getVisibility());
+
+        // the text arrives
+        contentDao.update(new ArticleContent(article(4).getId(), "<p>A short text, but nothing is wrong.</p>"));
+        DbConnection.getSession().clear();
+        Article fixed = article(4);
+        fixed.setTitle("Fixed");
+        fixed.update();
+        EventHelper.notifyAboutArticleChange(fixed, FeedsChangedEvent.ChangeType.CONTENT_CHANGED);
+        fragment().stopSelection();
+        idle(200);
+        assertEquals("[Just a moment...]", titles().toString());
+
+        view(R.id.bottom_bar_library).performClick();
+        lists.setWithErrors(false);
+        assertEquals(6, titles().size());
+        list().getChildAt(0).performLongClick();
+        assertEquals(View.GONE, view(R.id.selection_redownload).getVisibility());
+        assertEquals(View.VISIBLE, view(R.id.selection_favorite).getVisibility());
+    }
+
+    @Test
+    public void displayOptionsHaveTheErrorsFilter() {
+        start();
+        boolean[] chosen = new boolean[1];
+        ViewGroup content = (ViewGroup) DisplayOptionsDialog.createContent(controller.get(),
+                Sortable.SortOrder.DESC, ArticleListFragment.ReadingTime.ANY, order -> {}, time -> {},
+                false, withErrors -> chosen[0] = withErrors, () -> {});
+        for (int i = 0; i < content.getChildCount(); i++) {
+            if (!(content.getChildAt(i) instanceof TabLayout)) continue;
+            TabLayout tabs = (TabLayout) content.getChildAt(i);
+            if ("With errors".contentEquals(tabs.getTabAt(1).getText())) tabs.getTabAt(1).select();
+        }
+        assertTrue(chosen[0]);
     }
 
     @Test

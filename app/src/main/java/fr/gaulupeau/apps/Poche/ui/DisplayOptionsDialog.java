@@ -29,6 +29,10 @@ class DisplayOptionsDialog {
         void onReadingTimeChanged(ArticleListFragment.ReadingTime readingTime);
     }
 
+    interface ErrorsListener {
+        void onWithErrorsChanged(boolean withErrors);
+    }
+
     private interface ChoiceListener {
         void onChosen(int index);
     }
@@ -37,10 +41,11 @@ class DisplayOptionsDialog {
 
     static void show(Context context, Sortable.SortOrder sortOrder,
                      ArticleListFragment.ReadingTime readingTime, SortListener sortListener,
-                     ReadingTimeListener readingTimeListener, Runnable rowsChanged) {
+                     ReadingTimeListener readingTimeListener,
+                     boolean withErrors, ErrorsListener errorsListener, Runnable rowsChanged) {
         ScrollView scrollView = new ScrollView(context);
         scrollView.addView(createContent(context, sortOrder, readingTime,
-                sortListener, readingTimeListener, rowsChanged));
+                sortListener, readingTimeListener, withErrors, errorsListener, rowsChanged));
 
         new AlertDialog.Builder(context)
                 .setView(scrollView)
@@ -50,7 +55,8 @@ class DisplayOptionsDialog {
 
     static View createContent(Context context, Sortable.SortOrder sortOrder,
                               ArticleListFragment.ReadingTime readingTime, SortListener sortListener,
-                              ReadingTimeListener readingTimeListener, Runnable rowsChanged) {
+                              ReadingTimeListener readingTimeListener,
+                              boolean withErrors, ErrorsListener errorsListener, Runnable rowsChanged) {
         Settings settings = App.getSettings();
 
         LinearLayout content = new LinearLayout(context);
@@ -79,6 +85,10 @@ class DisplayOptionsDialog {
                         .onReadingTimeChanged(ArticleListFragment.ReadingTime.values()[index]),
                 R.string.display_time_any, R.string.display_time_short,
                 R.string.display_time_medium, R.string.display_time_long);
+
+        addChoice(content, R.string.display_articles, withErrors ? 1 : 0,
+                index -> errorsListener.onWithErrorsChanged(index == 1),
+                R.string.display_articles_all, R.string.display_articles_errors);
 
         addChoice(content, R.string.display_sort, sortOrder.ordinal(), index -> sortListener
                         .onSortOrderChanged(Sortable.SortOrder.values()[index]),

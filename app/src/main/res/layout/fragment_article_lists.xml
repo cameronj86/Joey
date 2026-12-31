@@ -161,6 +161,12 @@
                 style="@style/SelectionAction"
                 app:drawableTopCompat="@drawable/ic_line_star"/>
             <TextView
+                android:id="@+id/selection_redownload"
+                style="@style/SelectionAction"
+                android:text="@string/action_redownload"
+                android:visibility="gone"
+                app:drawableTopCompat="@drawable/ic_line_sync"/>
+            <TextView
                 android:id="@+id/selection_tag"
                 style="@style/SelectionAction"
                 android:text="@string/action_tag"
