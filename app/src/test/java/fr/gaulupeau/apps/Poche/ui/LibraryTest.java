@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.viewpager.widget.ViewPager;
 
 import org.junit.After;
 import org.junit.Before;
@@ -38,6 +39,7 @@ import fr.gaulupeau.apps.InThePoche.R;
 import fr.gaulupeau.apps.Poche.App;
 import fr.gaulupeau.apps.Poche.data.DbConnection;
 import fr.gaulupeau.apps.Poche.data.ListAdapter;
+import fr.gaulupeau.apps.Poche.data.ListTypes;
 import fr.gaulupeau.apps.Poche.data.Settings;
 import fr.gaulupeau.apps.Poche.data.SyncSummary;
 import fr.gaulupeau.apps.Poche.data.dao.ArticleDao;
@@ -46,6 +48,7 @@ import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Tag;
 import fr.gaulupeau.apps.Poche.events.ActionResultEvent;
+import fr.gaulupeau.apps.Poche.events.FeedsChangedEvent;
 import fr.gaulupeau.apps.Poche.service.ActionRequest;
 import fr.gaulupeau.apps.Poche.service.ActionResult;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
@@ -197,6 +200,26 @@ public class LibraryTest {
     }
 
     @Test
+    public void readTabIsSortedByReadDate() throws Exception {
+        OperationsWorker worker = new OperationsWorker(App.getInstance());
+        for (int id : new int[] {1, 2, 3}) {
+            worker.archiveArticle(id, true);
+            Thread.sleep(2);
+        }
+        start();
+        controller.get().<ViewPager>findViewById(R.id.articles_list_pager)
+                .setCurrentItem(ArticleListsPagerAdapter.positionByFeedType(FeedsChangedEvent.FeedType.ARCHIVE));
+        idle(200);
+        assertEquals("[Middling, Old, Recent and long]", titles(ListTypes.LIST_TYPE_ARCHIVED).toString());
+
+        worker.archiveArticle(1, false);
+        Thread.sleep(2);
+        worker.archiveArticle(1, true);
+        idle(200);
+        assertEquals("[Recent and long, Middling, Old]", titles(ListTypes.LIST_TYPE_ARCHIVED).toString());
+    }
+
+    @Test
     public void sortsByLength() {
         App.getSettings().setListSortOrder(Sortable.SortOrder.SHORTEST);
         start();
@@ -336,11 +359,15 @@ public class LibraryTest {
     }
 
     private ArticleListFragment fragment() {
+        return fragment(ListTypes.LIST_TYPE_UNREAD);
+    }
+
+    private ArticleListFragment fragment(int listType) {
         for (androidx.fragment.app.Fragment fragment : controller.get().getSupportFragmentManager()
                 .findFragmentByTag("fragment_article_lists").getChildFragmentManager().getFragments()) {
-            if (((ArticleListFragment) fragment).getListType() == 0) return (ArticleListFragment) fragment;
+            if (((ArticleListFragment) fragment).getListType() == listType) return (ArticleListFragment) fragment;
         }
-        throw new AssertionError("no list of unread articles");
+        throw new AssertionError("no list of type " + listType);
     }
 
     private RecyclerView list() {
@@ -356,8 +383,12 @@ public class LibraryTest {
     }
 
     private List<String> titles() {
+        return titles(ListTypes.LIST_TYPE_UNREAD);
+    }
+
+    private List<String> titles(int listType) {
         List<String> titles = new ArrayList<>();
-        for (Article article : fragment().itemList) titles.add(article.getTitle());
+        for (Article article : fragment(listType).itemList) titles.add(article.getTitle());
         return titles;
     }
 
@@ -377,7 +408,7 @@ public class LibraryTest {
         DaoSession session = DbConnection.getSession();
         long id = session.getArticleDao().insert(new Article(null, articleId, title, site,
                 "https://" + site + "/" + articleId, null, null, minutes, "en", null, null,
-                false, false, date, date, null, null, false, null, progress, false));
+                false, false, date, date, null, null, false, null, progress, false, null));
         session.getArticleContentDao().insert(
                 new ArticleContent(id, "<h1>Title</h1><p>Text of <b>" + articleId + "</b></p>"));
     }

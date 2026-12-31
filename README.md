@@ -47,6 +47,7 @@ The stats and themes are shown with made-up articles. The others are from my tab
 **Also different**
 
 - **Bulk edit:** long press to select several articles, then mark, favorite, tag or delete them. Quick picks select the ones older than 6 months, from the same site, or never opened.
+- **Read articles in the order you read them:** the Read list is sorted by when an article was marked as read, not by when it was saved.
 - **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. Pulling down ends with a short line on what changed, or why it failed. A change that the server refuses is tried again later and doesn't hold back the rest. A full sync is now "Rebuild local library" in the settings.
 - **Auto-delete:** read articles can be deleted after 7 to 180 days, on the server too. It's off by default. Favorites and articles with highlights stay.
 - **Offline images** are on by default, and so are tap zones and swiping between articles.

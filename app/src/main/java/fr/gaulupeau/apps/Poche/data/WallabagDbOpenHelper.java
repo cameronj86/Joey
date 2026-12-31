@@ -48,7 +48,7 @@ class WallabagDbOpenHelper extends DaoMaster.OpenHelper {
         Log.i(TAG, "Upgrading schema from version " + oldVersion + " to " + newVersion);
 
         boolean migrationDone = false;
-        if (oldVersion >= 101 && newVersion <= 108) {
+        if (oldVersion >= 101 && newVersion <= 109) {
             try {
                 if (oldVersion < 102) {
                     Log.i(TAG, "Migrating to version " + 102);
@@ -125,6 +125,14 @@ class WallabagDbOpenHelper extends DaoMaster.OpenHelper {
                     db.execSQL("alter table ARTICLE add column GIVEN_URL TEXT;");
 
                     db.execSQL("alter table QUEUE_ITEM add column LOCAL_ARTICLE_ID INTEGER;");
+                }
+
+                if (oldVersion < 109) {
+                    Log.i(TAG, "Migration to version " + 109);
+
+                    db.execSQL("alter table ARTICLE add column ARCHIVED_AT INTEGER;");
+                    // the last change on the server: when it was marked as read, or later
+                    db.execSQL("update ARTICLE set ARCHIVED_AT = UPDATE_DATE where ARCHIVE = 1;");
                 }
 
                 migrationDone = true;

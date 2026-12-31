@@ -130,6 +130,36 @@ public class SyncTest {
     }
 
     @Test
+    public void keepsWhenAnArticleWasRead() throws Exception {
+        operations.archiveArticle(1, true);
+        Date read = article(1).getArchivedAt();
+        // the server gets it later, and another device marked one as read
+        wallabag.time = read.getTime() + 60_000;
+        wallabag.setArchived(wallabag.entries.get(2), 1);
+        wallabag.change(2);
+        assertTrue(sync().isSuccess());
+        assertEquals(read, article(1).getArchivedAt());
+        assertEquals(wallabag.date(2, "archived_at"), article(2).getArchivedAt());
+
+        // a guess from the migration is replaced by the server's earlier date
+        Article guessed = article(2);
+        guessed.setArchivedAt(new Date(wallabag.time + 1_000_000));
+        guessed.update();
+        wallabag.change(2);
+        assertTrue(sync().isSuccess());
+        assertEquals(wallabag.date(2, "archived_at"), article(2).getArchivedAt());
+
+        // an old server or entry without the date
+        wallabag.entries.get(3).put("is_archived", 1);
+        wallabag.change(3);
+        operations.archiveArticle(1, false);
+        assertNull(article(1).getArchivedAt());
+        assertTrue(sync().isSuccess());
+        assertEquals(wallabag.date(3, "updated_at"), article(3).getArchivedAt());
+        assertNull(article(1).getArchivedAt());
+    }
+
+    @Test
     public void changesToMissingArticlesAreDropped() {
         for (int id = 1; id <= 3; id++) wallabag.entries.remove(id);
         operations.archiveArticle(1, true);
@@ -339,6 +369,16 @@ public class SyncTest {
         private int nextTag = 1;
         private long time = System.currentTimeMillis() - 100_000_000L;
 
+        void setArchived(JSONObject entry, int archived) throws Exception {
+            entry.put("is_archived", archived);
+            entry.put("archived_at", archived == 1 ? now() : JSONObject.NULL);
+        }
+
+        Date date(int id, String key) throws Exception {
+            return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.ROOT)
+                    .parse(entries.get(id).getString(key));
+        }
+
         void change(int id) {
             try {
                 entries.get(id).put("updated_at", now());
@@ -452,7 +492,7 @@ public class SyncTest {
                 entry.put("tags", tags);
             } else if (request.getMethod().equals("PATCH")) {
                 if (form.queryParameter("archive") != null) {
-                    entry.put("is_archived", Integer.parseInt(form.queryParameter("archive")));
+                    setArchived(entry, Integer.parseInt(form.queryParameter("archive")));
                 }
                 if (form.queryParameter("starred") != null) {
                     entry.put("is_starred", Integer.parseInt(form.queryParameter("starred")));

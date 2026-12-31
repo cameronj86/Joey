@@ -40,6 +40,7 @@ import fr.gaulupeau.apps.Poche.data.DbConnection;
 import fr.gaulupeau.apps.Poche.data.dao.entities.Article;
 import fr.gaulupeau.apps.Poche.data.dao.entities.ArticleContent;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
+import fr.gaulupeau.apps.Poche.service.workers.OperationsWorker;
 import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.stats.ReadingSource;
 import fr.gaulupeau.apps.Poche.stats.StatsReport;
@@ -72,7 +73,7 @@ public class ReaderTest {
             Date date = new Date(1_700_000_000_000L - id * 1000);
             DbConnection.getSession().getArticleDao().insert(new Article(id, (int) id, "Title", "site.example",
                     "https://site.example/" + id, null, null, 5, "en", null, null, false, false,
-                    date, date, null, null, false, null, 0., false));
+                    date, date, null, null, false, null, 0., false, null));
             DbConnection.getSession().getArticleContentDao()
                     .insert(new ArticleContent(id, "<p>" + words + "</p>"));
         }
@@ -147,6 +148,35 @@ public class ReaderTest {
         open(NEWEST, NEWEST, MIDDLE, OLDEST);
         swipe(700, 150);
         assertEquals(OLDEST, getOpenedId());
+    }
+
+    @Test
+    public void readArticlesFollowTheReadDate() {
+        Date bulk = new Date(1_700_000_100_000L);
+        setRead(OLDEST, new Date(1_700_000_200_000L));
+        setRead(NEWEST, bulk);
+        setRead(MIDDLE, bulk); // comes first, as in the list
+        openFromRead(MIDDLE);
+        swipe(700, 150);
+        assertEquals(NEWEST, getOpenedId());
+
+        openFromRead(MIDDLE);
+        swipe(100, 650);
+        assertEquals(OLDEST, getOpenedId());
+
+        // marking it as unread keeps the way to the next one
+        openFromRead(MIDDLE);
+        new OperationsWorker(App.getInstance()).archiveArticle((int) MIDDLE, false);
+        idle(100);
+        swipe(700, 150);
+        assertEquals(NEWEST, getOpenedId());
+    }
+
+    private static void setRead(long id, Date date) {
+        Article article = DbConnection.getSession().getArticleDao().load(id);
+        article.setArchive(true);
+        article.setArchivedAt(date);
+        article.update();
     }
 
     @Test
@@ -314,10 +344,20 @@ public class ReaderTest {
         return count;
     }
 
+    private void openFromRead(long id) {
+        open(new Intent(App.getInstance(), ReadArticleActivity.class)
+                .putExtra(ReadArticleActivity.EXTRA_ID, id)
+                .putExtra(ReadArticleActivity.EXTRA_LIST_ARCHIVED, true));
+    }
+
     private void open(long id, long... order) {
         Intent intent = new Intent(App.getInstance(), ReadArticleActivity.class)
                 .putExtra(ReadArticleActivity.EXTRA_ID, id);
         if (order.length > 0) intent.putExtra(ReadArticleActivity.EXTRA_ORDER, order);
+        open(intent);
+    }
+
+    private void open(Intent intent) {
         activity = Robolectric.buildActivity(ReadArticleActivity.class, intent).setup().get();
         frame = activity.findViewById(R.id.reader_frame);
         idle(100);

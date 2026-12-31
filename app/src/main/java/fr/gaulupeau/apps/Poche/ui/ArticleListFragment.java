@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.snackbar.Snackbar;
 
+import org.greenrobot.greendao.Property;
 import org.greenrobot.greendao.query.LazyList;
 import org.greenrobot.greendao.query.QueryBuilder;
 import org.greenrobot.greendao.query.WhereCondition;
@@ -566,18 +567,20 @@ public class ArticleListFragment extends RecyclerViewListFragment<Article, ListA
                             : minutes + " BETWEEN 10 AND 20"));
         }
 
+        Property date = listType == LIST_TYPE_ARCHIVED
+                ? ArticleDao.Properties.ArchivedAt : ArticleDao.Properties.CreationDate;
         switch (sortOrder) {
             case SHORTEST:
                 qb.orderAsc(ArticleDao.Properties.EstimatedReadingTime)
-                        .orderDesc(ArticleDao.Properties.CreationDate, ArticleDao.Properties.ArticleId);
+                        .orderDesc(date, ArticleDao.Properties.ArticleId);
                 break;
 
             case ASC:
-                qb.orderAsc(ArticleDao.Properties.CreationDate, ArticleDao.Properties.ArticleId);
+                qb.orderAsc(date, ArticleDao.Properties.ArticleId);
                 break;
 
             case DESC:
-                qb.orderDesc(ArticleDao.Properties.CreationDate, ArticleDao.Properties.ArticleId);
+                qb.orderDesc(date, ArticleDao.Properties.ArticleId);
                 break;
 
             default:
