@@ -63,6 +63,7 @@ import fr.gaulupeau.apps.Poche.network.ImageCacheUtils;
 import fr.gaulupeau.apps.Poche.network.WallabagConnection;
 import fr.gaulupeau.apps.Poche.service.OperationsHelper;
 import fr.gaulupeau.apps.Poche.stats.FailedSave;
+import fr.gaulupeau.apps.Poche.stats.ReadingLog;
 import fr.gaulupeau.apps.Poche.stats.ReadingSession;
 import fr.gaulupeau.apps.Poche.tts.JsTtsController;
 import fr.gaulupeau.apps.Poche.tts.TtsFragment;
@@ -411,6 +412,10 @@ public class ReadArticleActivity extends AppCompatActivity {
                 return true;
         }
 
+        if (article != null && item.getItemId() == R.id.menuOpenOriginal) {
+            openURL(article.getUrl());
+            return true;
+        }
         if (articleActionsHelper.handleContextItemSelected(this, article, item)) return true;
 
         return super.onOptionsItemSelected(item);
@@ -1127,7 +1132,11 @@ public class ReadArticleActivity extends AppCompatActivity {
     private boolean handleFailedSaveClicked(String url) {
         switch (url) {
             case FailedSavePage.URL_OPEN_HERE:
-                if (!FailedSavePage.openHere(this, articleUrl)) openURL(articleUrl);
+                if (FailedSavePage.openHere(this, articleUrl)) {
+                    ReadingLog.getInstance().addEvent(ReadingLog.EventType.LINK, article);
+                } else {
+                    openURL(articleUrl);
+                }
                 return true;
             case FailedSavePage.URL_OPEN_IN_BROWSER:
                 openURL(articleUrl);
@@ -1178,7 +1187,9 @@ public class ReadArticleActivity extends AppCompatActivity {
     }
 
     private void openURL(String url) {
-        articleActionsHelper.openUrl(this, url);
+        if (articleActionsHelper.openUrl(this, url)) {
+            ReadingLog.getInstance().addEvent(ReadingLog.EventType.LINK, article);
+        }
     }
 
     private void markAsReadAndClose() {

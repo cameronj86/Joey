@@ -166,9 +166,10 @@ public class ArticleActionsHelper {
         b.show();
     }
 
-    public void openUrl(Context context, String url) {
+    /** @return false if it couldn't be opened */
+    public boolean openUrl(Context context, String url) {
         Log.d(TAG, "openUrl() url: " + url);
-        if (TextUtils.isEmpty(url)) return;
+        if (TextUtils.isEmpty(url)) return false;
 
         Uri uri = Uri.parse(url);
         if (uri.getScheme() == null) {
@@ -204,6 +205,7 @@ public class ArticleActionsHelper {
         if (errorMessage) {
             Toast.makeText(context, R.string.message_couldNotOpenUrl, Toast.LENGTH_SHORT).show();
         }
+        return !errorMessage;
     }
 
     public void copyUrlToClipboard(Context context, String url) {

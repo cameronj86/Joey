@@ -54,6 +54,16 @@ public class StatsReport {
     public int words;
     public int minutes;
 
+    /** Pages opened from an article. */
+    public int links;
+    /** Articles saved to wallabag from FeedFlow. */
+    public int saves;
+    /** What to compare links and saves with. */
+    public int articlesForLinks;
+    public int articlesForSaves;
+    /** 0 if there wasn't enough reading to tell. */
+    public int wordsPerMinute;
+
     /** Articles per day, or per month of a year. */
     public final int[] bars;
     /** Minutes per day. */
@@ -115,6 +125,10 @@ public class StatsReport {
         since = history.since;
         addSessions(history.sessions);
         addArticles(history);
+        links = countInPeriod(history.links);
+        saves = countInPeriod(history.saves);
+        articlesForLinks = countInPeriod(history.finishedForLinks);
+        articlesForSaves = countInPeriod(history.finishedForSaves);
         hasEarlier = since != 0 && getDay(since) < firstDay;
     }
 
@@ -146,6 +160,7 @@ public class StatsReport {
             bestStreak = Math.max(bestStreak, run);
         }
         minutes = (int) (periodMs / 60_000);
+        if (minutes > 0) wordsPerMinute = (int) (periodWords * 60_000 / periodMs);
         // today isn't over yet
         streak = previous >= today - 1 ? run : 0;
     }
@@ -219,6 +234,14 @@ public class StatsReport {
 
     private static String getSite(String domain) {
         return domain == null ? null : domain.startsWith("www.") ? domain.substring(4) : domain;
+    }
+
+    private int countInPeriod(List<Event> events) {
+        int count = 0;
+        for (Event event : events) {
+            if (isInPeriod(getDay(event.happenedAt))) count++;
+        }
+        return count;
     }
 
     private boolean isInPeriod(int day) {

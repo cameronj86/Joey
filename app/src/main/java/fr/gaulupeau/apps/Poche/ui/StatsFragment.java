@@ -46,9 +46,11 @@ public class StatsFragment extends Fragment {
 
     private static final int WORDS_PER_BOOK = 90_000;
     private static final String STATE_PERIOD = "period";
+    private static final String STATE_SOURCE = "source";
     private static final String STATE_OFFSET = "offset";
 
     private Period period = Period.WEEK;
+    private ReadingSource source = ReadingSource.JOEY;
     private int offset;
     private int loadCount;
 
@@ -63,6 +65,7 @@ public class StatsFragment extends Fragment {
 
         if (savedInstanceState != null) {
             period = Period.values()[savedInstanceState.getInt(STATE_PERIOD)];
+            source = ReadingSource.values()[savedInstanceState.getInt(STATE_SOURCE)];
             offset = savedInstanceState.getInt(STATE_OFFSET);
         }
     }
@@ -71,6 +74,7 @@ public class StatsFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_PERIOD, period.ordinal());
+        outState.putInt(STATE_SOURCE, source.ordinal());
         outState.putInt(STATE_OFFSET, offset);
     }
 
@@ -89,11 +93,10 @@ public class StatsFragment extends Fragment {
         TabLayout sources = view.findViewById(R.id.stats_source);
         int[] names = {R.string.stats_sourceJoey, R.string.stats_sourceFeedFlow, R.string.stats_sourceAll};
         for (ReadingSource s : ReadingSource.values()) {
-            sources.addTab(sources.newTab().setText(names[s.ordinal()]),
-                    s == App.getSettings().getStatsSource());
+            sources.addTab(sources.newTab().setText(names[s.ordinal()]), s == source);
         }
         // the other history can be shorter, so this goes back to the current period too
-        onSelected(sources, position -> App.getSettings().setStatsSource(ReadingSource.values()[position]));
+        onSelected(sources, position -> source = ReadingSource.values()[position]);
 
         view.findViewById(R.id.stats_shareChoose).setOnClickListener(v -> folderPicker.launch(null));
         view.findViewById(R.id.stats_shareStop).setOnClickListener(
@@ -126,6 +129,17 @@ public class StatsFragment extends Fragment {
         refresh();
     }
 
+    /** The page is kept when another one is opened, but it always opens with this week in Joey. */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden || getView() == null) return;
+
+        offset = 0;
+        this.<TabLayout>find(R.id.stats_period).getTabAt(Period.WEEK.ordinal()).select();
+        this.<TabLayout>find(R.id.stats_source).getTabAt(ReadingSource.JOEY.ordinal()).select();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -134,7 +148,7 @@ public class StatsFragment extends Fragment {
 
     private void refresh() {
         int load = ++loadCount;
-        ReadingLog.getInstance().getStats(App.getSettings().getStatsSource(), period, offset, stats -> {
+        ReadingLog.getInstance().getStats(source, period, offset, stats -> {
             if (load == loadCount && isAdded() && getView() != null) show(stats);
         });
     }
@@ -158,6 +172,7 @@ public class StatsFragment extends Fragment {
             showStreak(report);
             showDays(report);
             showRecords(report);
+            showHabits(report, stats.source);
             showTags(report.tags);
             text(R.id.stats_since).setText(getString(
                     stats.sharedStatus != null ? R.string.stats_sinceShared : R.string.stats_since,
@@ -212,14 +227,12 @@ public class StatsFragment extends Fragment {
 
     private void showAmount(StatsReport report) {
         float books = (float) report.words / WORDS_PER_BOOK;
-        NumberFormat oneDigit = NumberFormat.getNumberInstance();
-        oneDigit.setMaximumFractionDigits(1);
 
         String articles = quantity(R.plurals.stats_articles, report.articles);
         text(R.id.stats_amount).setText(books < 0.05 ? articles
                 : getString(R.string.stats_amount, articles, books >= 0.95 && books < 1.05
                 ? getString(R.string.stats_oneBook)
-                : getString(R.string.stats_books, oneDigit.format(books))));
+                : getString(R.string.stats_books, oneDigit(books))));
         text(R.id.stats_words).setText(getString(R.string.stats_words, number(report.words),
                 getDuration(report.minutes), number(WORDS_PER_BOOK)));
         this.<StatsChart.Shelf>find(R.id.stats_shelf).setBooks(books);
@@ -302,6 +315,30 @@ public class StatsFragment extends Fragment {
         text(R.id.stats_mostMinutes).setText(getDuration(report.dayMinutes[report.bestDay - report.firstDay]));
     }
 
+    private void showHabits(StatsReport report, ReadingSource source) {
+        setVisible(R.id.stats_habits, report.links + report.saves + report.wordsPerMinute > 0);
+
+        text(R.id.stats_links).setText(number(report.links));
+        showRate(R.id.stats_linksNote, report.links, report.articlesForLinks);
+        setVisible(R.id.stats_savesColumn, source != ReadingSource.JOEY);
+        text(R.id.stats_saves).setText(number(report.saves));
+        showRate(R.id.stats_savesNote, report.saves, report.articlesForSaves);
+
+        setVisible(R.id.stats_speedColumn, report.wordsPerMinute > 0);
+        text(R.id.stats_speed).setText(number(report.wordsPerMinute));
+        text(R.id.stats_speedNote).setText(R.string.stats_speedNote);
+    }
+
+    private void showRate(int id, int count, int articles) {
+        setVisible(id, count > 0 && articles > 0);
+        if (count == 0 || articles == 0) return;
+
+        String perCount = oneDigit((float) articles / count);
+        text(id).setText(count >= articles || perCount.equals(oneDigit(1))
+                ? getString(R.string.stats_perArticle, oneDigit((float) count / articles))
+                : getString(R.string.stats_oneForEvery, perCount));
+    }
+
     private void showSites(StatsReport report) {
         setVisible(R.id.stats_sites, !report.sites.isEmpty());
         if (report.sites.isEmpty()) return;
@@ -378,6 +415,12 @@ public class StatsFragment extends Fragment {
     private String quantity(int id, int count) {
         Resources resources = getResources();
         return resources.getQuantityString(id, count, number(count));
+    }
+
+    private static String oneDigit(float number) {
+        NumberFormat format = NumberFormat.getNumberInstance();
+        format.setMaximumFractionDigits(1);
+        return format.format(number);
     }
 
     private static String number(int number) {

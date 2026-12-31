@@ -103,6 +103,47 @@ public class CombinedHistoryTest {
     }
 
     @Test
+    public void linksAndSavesStayWithTheirAppAndAreNotArticles() {
+        event(joey, "a", EventType.LINK, 1);
+        event(joey, "a", EventType.LINK, 2);
+        event(feedFlow, "a", EventType.LINK, 2);
+        event(feedFlow, "a", EventType.SAVE, 4);
+        event(feedFlow, "a", EventType.SAVE, 3); // only the first one counts
+        event(feedFlow, "b", EventType.SAVE, 5);
+
+        CombinedHistory history = new CombinedHistory(
+                Arrays.asList(joey, feedFlow, joey, feedFlow), ReadingSource.ALL);
+        assertEquals("1 2 2", list(history.links));
+        assertEquals("3 5", list(history.saves));
+        assertEquals("", list(history.finished));
+        assertEquals("", list(history.skipped));
+        assertEquals("1 2", list(combine(ReadingSource.JOEY).links));
+        assertEquals("", list(combine(ReadingSource.JOEY).saves));
+        assertEquals("2", list(combine(ReadingSource.FEEDFLOW).links));
+    }
+
+    @Test
+    public void ratesOnlyUseArticlesSinceTheAppLogsLinksOrSaves() {
+        for (ReadingHistory history : Arrays.asList(joey, feedFlow)) {
+            String app = history == joey ? "j" : "f";
+            for (int at : new int[] {2, 5, 8}) {
+                session(history, app + at, 1, 100, 1);
+                event(history, app + at, EventType.READ, at);
+            }
+        }
+        assertEquals("", list(combine(ReadingSource.ALL).finishedForLinks));
+
+        event(joey, "x", EventType.LINK, 7);
+        event(feedFlow, "x", EventType.SAVE, 5);
+        assertEquals("8", list(combine(ReadingSource.ALL).finishedForLinks));
+        assertEquals("5 8", list(combine(ReadingSource.ALL).finishedForSaves));
+        assertEquals("", list(combine(ReadingSource.JOEY).finishedForSaves));
+
+        event(feedFlow, "x", EventType.LINK, 9); // the save started both
+        assertEquals("5 8 8", list(combine(ReadingSource.ALL).finishedForLinks));
+    }
+
+    @Test
     public void withoutUrlTheIdOnlyMatchesInTheSameApp() {
         assertEquals("joey:1", joey.getKey(null, "1"));
         assertEquals("feedflow:1", feedFlow.getKey("", "1"));

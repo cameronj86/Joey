@@ -30,6 +30,13 @@ class CombinedHistory {
     final List<Event> skipped = new ArrayList<>();
     /** Only Joey logs that too. */
     final Collection<Event> failed;
+    /** Pages opened from an article. */
+    final List<Event> links = new ArrayList<>();
+    /** Articles saved to wallabag, each only once. Only FeedFlow logs that. */
+    final List<Event> saves = new ArrayList<>();
+    /** The finished articles to compare links and saves with, see {@link Exits}. */
+    final List<Event> finishedForLinks = new ArrayList<>();
+    final List<Event> finishedForSaves = new ArrayList<>();
     /** 0 if there is nothing. */
     long since;
 
@@ -42,6 +49,9 @@ class CombinedHistory {
         Map<String, List<Event>> joeyEvents = new LinkedHashMap<>();
         Map<String, List<Event>> feedFlowEvents = new LinkedHashMap<>();
         Map<String, Event> failedSaves = new LinkedHashMap<>();
+
+        Exits joeyExits = new Exits();
+        Exits feedFlowExits = new Exits();
 
         for (ReadingHistory history : histories) {
             boolean isIncluded = history.isJoey ? withJoey : withFeedFlow;
@@ -63,6 +73,10 @@ class CombinedHistory {
                     failedSaves.put(event.key, event);
                     continue;
                 }
+                if (event.type == ReadingLog.EventType.LINK || event.type == ReadingLog.EventType.SAVE) {
+                    (history.isJoey ? joeyExits : feedFlowExits).add(event);
+                    continue;
+                }
                 Map<String, List<Event>> events = history.isJoey ? joeyEvents : feedFlowEvents;
                 List<Event> ofArticle = events.get(event.key);
                 if (ofArticle == null) events.put(event.key, ofArticle = new ArrayList<>());
@@ -70,6 +84,8 @@ class CombinedHistory {
                 if (isIncluded) addToSince(event.happenedAt);
             }
         }
+        if (withJoey) joeyExits.addTo(this);
+        if (withFeedFlow) feedFlowExits.addTo(this);
         failed = withJoey ? failedSaves.values() : Collections.emptyList();
 
         Set<String> articles = new HashSet<>(joeyEvents.keySet());
@@ -81,9 +97,13 @@ class CombinedHistory {
             Event feedFlow = getFinished(getSinceUnread(feedFlowEvents.get(key)), words);
 
             if (joey != null && (feedFlow == null || joey.happenedAt <= feedFlow.happenedAt)) {
-                if (withJoey) finished.add(joey);
+                if (!withJoey) continue;
+                finished.add(joey);
+                joeyExits.addFinished(joey, this);
             } else if (feedFlow != null) {
-                if (withFeedFlow) finished.add(feedFlow);
+                if (!withFeedFlow) continue;
+                finished.add(feedFlow);
+                feedFlowExits.addFinished(feedFlow, this);
             } else if (withJoey && !inJoey.isEmpty()) {
                 // deleted halfway through is neither; getting rid of a failed save isn't skipping
                 Event last = inJoey.get(inJoey.size() - 1);
@@ -119,6 +139,38 @@ class CombinedHistory {
 
     private void addToSince(long time) {
         if (since == 0 || time < since) since = time;
+    }
+
+    /**
+     * The links and saves of one app. They are compared only with articles finished since the app
+     * started to log them, because older ones would make the rate look too low, and only if the app
+     * has logged that kind at all.
+     */
+    private static class Exits {
+        private final Map<String, Event> links = new LinkedHashMap<>();
+        private final Map<String, Event> saves = new LinkedHashMap<>();
+        private long since = Long.MAX_VALUE;
+
+        void add(Event event) {
+            since = Math.min(since, event.happenedAt);
+            if (event.type == ReadingLog.EventType.LINK) {
+                links.put(event.happenedAt + " " + event.key, event); // not again from another file
+                return;
+            }
+            Event before = saves.get(event.key);
+            if (before == null || event.happenedAt < before.happenedAt) saves.put(event.key, event);
+        }
+
+        void addTo(CombinedHistory history) {
+            history.links.addAll(links.values());
+            history.saves.addAll(saves.values());
+        }
+
+        void addFinished(Event article, CombinedHistory history) {
+            if (article.happenedAt < since) return;
+            if (!links.isEmpty()) history.finishedForLinks.add(article);
+            if (!saves.isEmpty()) history.finishedForSaves.add(article);
+        }
     }
 
 }
