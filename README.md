@@ -50,13 +50,14 @@ The stats and themes are shown with made-up articles. The others are from my tab
 - **One kind of sync:** it sends your changes, gets new articles and removes the ones deleted on the server. Pulling down ends with a short line on what changed, or why it failed. A change that the server refuses is tried again later and doesn't hold back the rest. A full sync is now "Rebuild local library" in the settings.
 - **Auto-delete:** read articles can be deleted after 7 to 180 days, on the server too. It's off by default. Favorites and articles with highlights stay.
 - **Offline images** are on by default, and so are tap zones and swiping between articles.
-- **Reading history** is kept on the device in its own database, so it survives deleted articles and rebuilds. It never goes to the wallabag server, and you can export it as JSON, but not import it.
+- **Reading history** is kept on the device in its own database, so it survives deleted articles and rebuilds. It never goes to the wallabag server, and you can export it as JSON.
+- **Shared stats:** choose a folder at the end of the stats page, and Joey keeps its history there as a file and counts the files of your other devices and of [FeedFlow](https://github.com/cameronj86/feed-flow). A switch shows Joey, FeedFlow or both. An article you read in both counts once, for the app where you finished it first. To use it on several devices, sync the folder with something like Syncthing. An older JSON export counts too if you put it there.
 
 **Good to know**
 
 - **Server on your local network:** from Android 17 on, the app needs the Nearby devices permission to reach it. The app asks for it. If you said no, turn it on in Android's settings under Apps > Joey > Permissions, or logging in and syncing fail.
 - Without offline copies, thumbnails load from the address of the original image, so that site can see your IP address. Turning on `download_images_enabled` in wallabag's internal settings makes your server fetch them instead. It has to be able to write to `web/assets/images` for that, or deleting articles fails, and it answers changes more slowly.
-- Stats start when you install this. Reading in a browser or another app isn't counted.
+- Stats start when you install this. Reading in a browser or another app isn't counted, apart from FeedFlow with a shared folder.
 - The new texts are only in English.
 
 ## License

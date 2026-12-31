@@ -1,8 +1,5 @@
 package fr.gaulupeau.apps.Poche.stats;
 
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -12,6 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.TreeMap;
+
+import fr.gaulupeau.apps.Poche.stats.ReadingHistory.Event;
+import fr.gaulupeau.apps.Poche.stats.ReadingHistory.Session;
 
 /**
  * Everything on the stats page, for one week, month or year.
@@ -34,25 +34,6 @@ public class StatsReport {
         }
     }
 
-    static class Session {
-        int articleId;
-        long startedAt;
-        long activeMs;
-        int wordsRead;
-    }
-
-    static class Event {
-        int articleId;
-        ReadingLog.EventType type;
-        long happenedAt;
-        String title;
-        String domain;
-        String tags;
-        int words;
-    }
-
-    /** Less than this part of the words means that an article was skipped. */
-    private static final double MIN_WORDS_READ = 0.1;
     private static final int MIN_DAY_MS = 60_000;
     private static final long DAY_MS = 24 * 60 * 60 * 1000L;
     private static final int MAX_SITES = 5;
@@ -100,8 +81,7 @@ public class StatsReport {
     private final TimeZone timeZone;
 
     /** @param offset 0 for the current period, -1 for the one before */
-    StatsReport(List<Session> sessions, List<Event> events, Period period, int offset,
-                Calendar now) {
+    StatsReport(CombinedHistory history, Period period, int offset, Calendar now) {
         this.period = period;
         timeZone = now.getTimeZone();
         today = getDay(now.getTimeInMillis());
@@ -132,20 +112,17 @@ public class StatsReport {
         dayMinutes = new int[endDay - firstDay];
         dayArticles = new int[endDay - firstDay];
 
-        Map<Integer, Integer> wordsRead = addSessions(sessions);
-        addEvents(events, wordsRead);
+        since = history.since;
+        addSessions(history.sessions);
+        addArticles(history);
         hasEarlier = since != 0 && getDay(since) < firstDay;
     }
 
-    private Map<Integer, Integer> addSessions(List<Session> sessions) {
-        Map<Integer, Integer> wordsRead = new HashMap<>();
+    private void addSessions(List<Session> sessions) {
         TreeMap<Integer, Long> activeMs = new TreeMap<>(); // by day
         long periodWords = 0;
 
         for (Session session : sessions) {
-            addToSince(session.startedAt);
-            add(wordsRead, session.articleId, session.wordsRead);
-
             int day = getDay(session.startedAt);
             Long before = activeMs.get(day);
             activeMs.put(day, (before == null ? 0 : before) + session.activeMs);
@@ -171,47 +148,20 @@ public class StatsReport {
         minutes = (int) (periodMs / 60_000);
         // today isn't over yet
         streak = previous >= today - 1 ? run : 0;
-
-        return wordsRead;
     }
 
-    private void addEvents(List<Event> events, Map<Integer, Integer> wordsRead) {
-        Map<Integer, Event> read = new HashMap<>();
-        Map<Integer, Event> gone = new HashMap<>(); // marked as read or deleted
-        Map<Integer, Event> failedSaves = new HashMap<>();
-
-        for (Event event : events) {
-            if (event.type == ReadingLog.EventType.SAVE_FAILED) {
-                failedSaves.put(event.articleId, event);
-                continue;
-            }
-            addToSince(event.happenedAt);
-            if (event.type == ReadingLog.EventType.UNREAD) {
-                read.remove(event.articleId);
-                gone.remove(event.articleId);
-            } else {
-                if (event.type == ReadingLog.EventType.READ) read.put(event.articleId, event);
-                gone.put(event.articleId, event);
-            }
-        }
-
+    private void addArticles(CombinedHistory history) {
         Map<String, Count> readBySite = new HashMap<>();
         Map<String, Count> skippedBySite = new HashMap<>();
         Map<String, Count> readByTag = new HashMap<>();
-        for (Event last : gone.values()) {
-            Integer count = wordsRead.get(last.articleId);
-            boolean wasRead = count != null && count >= last.words * MIN_WORDS_READ;
-            Event event = wasRead ? read.get(last.articleId) : last;
-            // deleted halfway through is neither; getting rid of a failed save isn't skipping
-            if (event == null || !wasRead && failedSaves.containsKey(last.articleId)) continue;
-
+        for (Event event : history.skipped) {
+            if (!isInPeriod(getDay(event.happenedAt))) continue;
+            count(skippedBySite, getSite(event.domain), event.happenedAt);
+        }
+        for (Event event : history.finished) {
             int day = getDay(event.happenedAt);
             if (!isInPeriod(day)) continue;
 
-            if (!wasRead) {
-                count(skippedBySite, getSite(event.domain), event.happenedAt);
-                continue;
-            }
             articles++;
             dayArticles[day - firstDay]++;
             bars[period == Period.YEAR ? toCalendar(day).get(Calendar.MONTH) : day - firstDay]++;
@@ -236,7 +186,7 @@ public class StatsReport {
             count.total = count.count + (other == null ? 0 : other.count);
         }
         Map<String, Count> failedBySite = new HashMap<>();
-        for (Event event : failedSaves.values()) {
+        for (Event event : history.failed) {
             count(failedBySite, getSite(event.domain), event.happenedAt);
         }
 
@@ -271,15 +221,6 @@ public class StatsReport {
         return domain == null ? null : domain.startsWith("www.") ? domain.substring(4) : domain;
     }
 
-    private static void add(Map<Integer, Integer> map, int key, int value) {
-        Integer before = map.get(key);
-        map.put(key, (before == null ? 0 : before) + value);
-    }
-
-    private void addToSince(long time) {
-        if (since == 0 || time < since) since = time;
-    }
-
     private boolean isInPeriod(int day) {
         return day >= firstDay && day < endDay;
     }
@@ -297,38 +238,6 @@ public class StatsReport {
         Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
         calendar.setTimeInMillis(day * DAY_MS);
         return calendar;
-    }
-
-    static StatsReport load(SQLiteDatabase db, Period period, int offset, Calendar now) {
-        List<Session> sessions = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT article_id, started_at, active_ms, words_read FROM "
-                + ReadingLogDbHelper.TABLE_SESSION, null)) {
-            while (c.moveToNext()) {
-                Session session = new Session();
-                session.articleId = c.getInt(0);
-                session.startedAt = c.getLong(1);
-                session.activeMs = c.getLong(2);
-                session.wordsRead = c.getInt(3);
-                sessions.add(session);
-            }
-        }
-
-        List<Event> events = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT article_id, type, happened_at, title, domain, tags, words"
-                + " FROM " + ReadingLogDbHelper.TABLE_EVENT + " ORDER BY _id", null)) {
-            while (c.moveToNext()) {
-                Event event = new Event();
-                event.articleId = c.getInt(0);
-                event.type = ReadingLog.EventType.valueOf(c.getString(1));
-                event.happenedAt = c.getLong(2);
-                event.title = c.getString(3);
-                event.domain = c.getString(4);
-                event.tags = c.getString(5);
-                event.words = c.getInt(6);
-                events.add(event);
-            }
-        }
-        return new StatsReport(sessions, events, period, offset, now);
     }
 
 }

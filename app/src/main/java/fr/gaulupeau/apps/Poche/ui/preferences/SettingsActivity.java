@@ -599,7 +599,9 @@ public class SettingsActivity extends BaseActionBarActivity implements
                     if (activity != null) {
                         new AlertDialog.Builder(activity)
                                 .setTitle(R.string.misc_readingHistory_delete_confirmTitle)
-                                .setMessage(R.string.misc_readingHistory_delete_confirmMessage)
+                                .setMessage(ReadingLog.getInstance().isShared()
+                                        ? R.string.misc_readingHistory_delete_confirmShared
+                                        : R.string.misc_readingHistory_delete_confirmMessage)
                                 .setPositiveButton(R.string.ok,
                                         (dialog, which) -> ReadingLog.getInstance().clear())
                                 .setNegativeButton(R.string.negative_answer, null)

@@ -91,6 +91,8 @@
     <string name="pref_key_misc_wipeDB" translatable="false">misc.wipeDB</string>
     <string name="pref_key_misc_readingHistory_export" translatable="false">misc.readingHistory.export</string>
     <string name="pref_key_misc_readingHistory_delete" translatable="false">misc.readingHistory.delete</string>
+    <string name="pref_key_misc_readingHistory_folder" translatable="false">misc.readingHistory.folder</string>
+    <string name="pref_key_misc_readingHistory_source" translatable="false">misc.readingHistory.source</string>
     <string name="pref_key_misc_localQueue" translatable="false">misc.localQueue</string>
     <string name="pref_key_misc_localQueue_category" translatable="false">misc.localQueue.category</string>
     <string name="pref_key_misc_localQueue_notice" translatable="false">misc.localQueue.notice</string>

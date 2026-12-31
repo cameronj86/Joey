@@ -51,8 +51,17 @@
             style="@style/Segments"
             android:layout_width="match_parent"
             android:layout_height="44dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="30dp"/>
+            android:layout_marginTop="12dp"/>
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/stats_source"
+            style="@style/Segments"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:visibility="gone"/>
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="30dp"/>
         <TextView
             android:id="@+id/stats_empty"
             android:layout_width="match_parent"
@@ -312,5 +321,41 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"/>
+        <TextView
+            android:id="@+id/stats_shareTitle"
+            style="@style/StatsTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="36dp"/>
+        <TextView
+            android:id="@+id/stats_shareNote"
+            style="@style/StatsNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+        <TextView
+            android:id="@+id/stats_shareProblem"
+            style="@style/StatsNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorError"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/stats_shareChoose"
+                style="@style/StatsAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="24dp"/>
+            <TextView
+                android:id="@+id/stats_shareStop"
+                style="@style/StatsAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stats_shareStop"/>
+        </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
