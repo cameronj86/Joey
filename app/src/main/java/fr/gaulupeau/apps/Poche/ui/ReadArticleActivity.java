@@ -35,6 +35,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+import org.greenrobot.greendao.Property;
 import org.greenrobot.greendao.query.QueryBuilder;
 
 import java.net.URL;
@@ -122,6 +123,7 @@ public class ReadArticleActivity extends AppCompatActivity {
             ArticlesChangedEvent.ChangeType.UNARCHIVED,
             ArticlesChangedEvent.ChangeType.FAVORITED,
             ArticlesChangedEvent.ChangeType.UNFAVORITED,
+            ArticlesChangedEvent.ChangeType.ARCHIVED_AT_CHANGED,
             ArticlesChangedEvent.ChangeType.CREATED_DATE_CHANGED);
 
     private Boolean contextFavorites;
@@ -1568,15 +1570,25 @@ public class ReadArticleActivity extends AppCompatActivity {
         QueryBuilder<Article> qb = articleDao.queryBuilder()
                 .where(ArticleDao.Properties.ArticleId.isNotNull());
 
-        // possible problem: will skip articles with the same creation date
-        if (previous) qb.where(ArticleDao.Properties.CreationDate.gt(article.getCreationDate()));
-        else qb.where(ArticleDao.Properties.CreationDate.lt(article.getCreationDate()));
+        // the same order as in the list
+        boolean fromRead = Boolean.TRUE.equals(contextArchived);
+        Property dateProperty = fromRead
+                ? ArticleDao.Properties.ArchivedAt : ArticleDao.Properties.CreationDate;
+        Property idProperty = ArticleDao.Properties.ArticleId;
+        Date date = fromRead ? article.getArchivedAt() : article.getCreationDate();
+        // it was just marked as unread, so its neighbors stay
+        if (date == null) return previous ? previousArticleID : nextArticleID;
+
+        // marking several as read can give them the same date
+        Integer id = article.getArticleId();
+        qb.whereOr(previous ? dateProperty.gt(date) : dateProperty.lt(date),
+                qb.and(dateProperty.eq(date), previous ? idProperty.gt(id) : idProperty.lt(id)));
 
         if (contextFavorites != null) qb.where(ArticleDao.Properties.Favorite.eq(contextFavorites));
         if (contextArchived != null) qb.where(ArticleDao.Properties.Archive.eq(contextArchived));
 
-        if (previous) qb.orderAsc(ArticleDao.Properties.CreationDate);
-        else qb.orderDesc(ArticleDao.Properties.CreationDate);
+        if (previous) qb.orderAsc(dateProperty, idProperty);
+        else qb.orderDesc(dateProperty, idProperty);
 
         List<Article> l = qb.limit(1).list();
         if (!l.isEmpty()) {

@@ -45,6 +45,7 @@ public class ArticleDao extends AbstractDao<Article, Long> {
         public final static Property PublicUid = new Property(18, String.class, "publicUid", false, "PUBLIC_UID");
         public final static Property ArticleProgress = new Property(19, Double.class, "articleProgress", false, "ARTICLE_PROGRESS");
         public final static Property ImagesDownloaded = new Property(20, Boolean.class, "imagesDownloaded", false, "IMAGES_DOWNLOADED");
+        public final static Property ArchivedAt = new Property(21, java.util.Date.class, "archivedAt", false, "ARCHIVED_AT");
     }
 
     private DaoSession daoSession;
@@ -83,7 +84,8 @@ public class ArticleDao extends AbstractDao<Article, Long> {
                 "\"IS_PUBLIC\" INTEGER," + // 17: isPublic
                 "\"PUBLIC_UID\" TEXT," + // 18: publicUid
                 "\"ARTICLE_PROGRESS\" REAL," + // 19: articleProgress
-                "\"IMAGES_DOWNLOADED\" INTEGER);"); // 20: imagesDownloaded
+                "\"IMAGES_DOWNLOADED\" INTEGER," + // 20: imagesDownloaded
+                "\"ARCHIVED_AT\" INTEGER);"); // 21: archivedAt
     }
 
     /** Drops the underlying database table. */
@@ -196,6 +198,11 @@ public class ArticleDao extends AbstractDao<Article, Long> {
         if (imagesDownloaded != null) {
             stmt.bindLong(21, imagesDownloaded ? 1L: 0L);
         }
+ 
+        java.util.Date archivedAt = entity.getArchivedAt();
+        if (archivedAt != null) {
+            stmt.bindLong(22, archivedAt.getTime());
+        }
     }
 
     @Override
@@ -302,6 +309,11 @@ public class ArticleDao extends AbstractDao<Article, Long> {
         if (imagesDownloaded != null) {
             stmt.bindLong(21, imagesDownloaded ? 1L: 0L);
         }
+ 
+        java.util.Date archivedAt = entity.getArchivedAt();
+        if (archivedAt != null) {
+            stmt.bindLong(22, archivedAt.getTime());
+        }
     }
 
     @Override
@@ -338,7 +350,8 @@ public class ArticleDao extends AbstractDao<Article, Long> {
             cursor.isNull(offset + 17) ? null : cursor.getShort(offset + 17) != 0, // isPublic
             cursor.isNull(offset + 18) ? null : cursor.getString(offset + 18), // publicUid
             cursor.isNull(offset + 19) ? null : cursor.getDouble(offset + 19), // articleProgress
-            cursor.isNull(offset + 20) ? null : cursor.getShort(offset + 20) != 0 // imagesDownloaded
+            cursor.isNull(offset + 20) ? null : cursor.getShort(offset + 20) != 0, // imagesDownloaded
+            cursor.isNull(offset + 21) ? null : new java.util.Date(cursor.getLong(offset + 21)) // archivedAt
         );
         return entity;
     }
@@ -366,6 +379,7 @@ public class ArticleDao extends AbstractDao<Article, Long> {
         entity.setPublicUid(cursor.isNull(offset + 18) ? null : cursor.getString(offset + 18));
         entity.setArticleProgress(cursor.isNull(offset + 19) ? null : cursor.getDouble(offset + 19));
         entity.setImagesDownloaded(cursor.isNull(offset + 20) ? null : cursor.getShort(offset + 20) != 0);
+        entity.setArchivedAt(cursor.isNull(offset + 21) ? null : new java.util.Date(cursor.getLong(offset + 21)));
      }
     
     @Override
