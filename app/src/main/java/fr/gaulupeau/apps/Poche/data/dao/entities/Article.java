@@ -69,6 +69,9 @@ public class Article {
 
     private Boolean imagesDownloaded;
 
+    /** When it was marked as read. Never null for a read article that is on the server. */
+    private Date archivedAt;
+
     @Transient
     private boolean contentTooBig;
 
@@ -103,7 +106,7 @@ public class Article {
                    String originUrl, int estimatedReadingTime, String language, String previewPictureURL,
                    String authors, Boolean favorite, Boolean archive, Date creationDate, Date updateDate,
                    Date publishedAt, Date starredAt, Boolean isPublic, String publicUid,
-                   Double articleProgress, Boolean imagesDownloaded) {
+                   Double articleProgress, Boolean imagesDownloaded, Date archivedAt) {
         this.id = id;
         this.articleId = articleId;
         this.title = title;
@@ -125,6 +128,7 @@ public class Article {
         this.publicUid = publicUid;
         this.articleProgress = articleProgress;
         this.imagesDownloaded = imagesDownloaded;
+        this.archivedAt = archivedAt;
     }
 
     public Long getId() {
@@ -320,6 +324,14 @@ public class Article {
 
     public void setStarredAt(Date starredAt) {
         this.starredAt = starredAt;
+    }
+
+    public Date getArchivedAt() {
+        return archivedAt;
+    }
+
+    public void setArchivedAt(Date archivedAt) {
+        this.archivedAt = archivedAt;
     }
 
     public Boolean getIsPublic() {

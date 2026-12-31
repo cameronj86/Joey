@@ -8,6 +8,7 @@ import android.util.Pair;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -314,6 +315,7 @@ public class ArticleUpdater {
             article.setIsPublic(apiArticle.isPublic);
             article.setPublicUid(apiArticle.publicUid);
             article.setArchive(apiArticle.archived);
+            article.setArchivedAt(getArchivedAt(null, apiArticle));
             article.setFavorite(apiArticle.starred);
             article.setImagesDownloaded(false);
 
@@ -393,6 +395,11 @@ public class ArticleUpdater {
                         ? ChangeType.ARCHIVED
                         : ChangeType.UNARCHIVED);
             }
+            Date archivedAt = getArchivedAt(article.getArchivedAt(), apiArticle);
+            if (!Objects.equals(article.getArchivedAt(), archivedAt)) {
+                article.setArchivedAt(archivedAt);
+                articleChanges.add(ChangeType.ARCHIVED_AT_CHANGED);
+            }
             if (article.getFavorite() != apiArticle.starred) {
                 article.setFavorite(apiArticle.starred);
                 articleChanges.add(apiArticle.starred
@@ -441,6 +448,17 @@ public class ArticleUpdater {
                 event.addArticleChangeWithoutObject(article, articleChanges);
             }
         }
+    }
+
+    /**
+     * The server's date is when it was told, which can be long after an article was read offline,
+     * and a guess from the migration can be too late as well. So the earlier one is right.
+     */
+    private static Date getArchivedAt(Date local, wallabag.apiwrapper.models.Article apiArticle) {
+        if (!apiArticle.archived) return null;
+
+        Date remote = apiArticle.archivedAt != null ? apiArticle.archivedAt : apiArticle.updatedAt;
+        return local != null && local.before(remote) ? local : remote;
     }
 
     private Pair<Boolean, Boolean> processTags(wallabag.apiwrapper.models.Article apiArticle,

@@ -57,6 +57,7 @@ public class ArticleListsFragment extends Fragment
             ArticlesChangedEvent.ChangeType.UNFAVORITED,
             ArticlesChangedEvent.ChangeType.ARCHIVED,
             ArticlesChangedEvent.ChangeType.UNARCHIVED,
+            ArticlesChangedEvent.ChangeType.ARCHIVED_AT_CHANGED,
             ArticlesChangedEvent.ChangeType.CREATED_DATE_CHANGED,
             ArticlesChangedEvent.ChangeType.TITLE_CHANGED,
             ArticlesChangedEvent.ChangeType.CONTENT_CHANGED,

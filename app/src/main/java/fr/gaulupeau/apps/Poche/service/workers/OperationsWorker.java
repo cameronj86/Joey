@@ -113,7 +113,9 @@ public class OperationsWorker extends BaseWorker {
         if (article.getArchive() != archive) {
             article.setArchive(archive);
             // the server does the same; until then, AutoDelete has to know that this is recent
-            article.setUpdateDate(new Date());
+            Date now = new Date();
+            article.setUpdateDate(now);
+            article.setArchivedAt(archive ? now : null);
             article.update();
 
             ArticlesChangedEvent.ChangeType changeType = archive
