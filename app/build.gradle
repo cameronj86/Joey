@@ -52,7 +52,7 @@ android {
             }
         }
         defaultConfig.versionCode = defaultConfig.versionCode * 100 + (project.forkRelease as int)
-        defaultConfig.versionName = '1.0.0' // Joey's own version, the code above still follows upstream's
+        defaultConfig.versionName = '1.1.0' // Joey's own version, the code above still follows upstream's
         buildTypes.release {
             applicationIdSuffix '.debug'
             signingConfig signingConfigs.fork

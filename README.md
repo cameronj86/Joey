@@ -52,7 +52,7 @@ The stats and themes are shown with made-up articles. The others are from my tab
 - **Auto-delete:** read articles can be deleted after 7 to 180 days, on the server too. It's off by default. Favorites and articles with highlights stay.
 - **Offline images** are on by default, and so are tap zones and swiping between articles.
 - **Reading history** is kept on the device in its own database, so it survives deleted articles and rebuilds. It never goes to the wallabag server, and you can export it as JSON.
-- **Shared stats:** choose a folder at the end of the stats page, and Joey keeps its history there as a file and counts the files of your other devices and of [FeedFlow](https://github.com/cameronj86/feed-flow). A switch shows Joey, FeedFlow or both. An article you read in both counts once, for the app where you finished it first. To use it on several devices, sync the folder with something like Syncthing. An older JSON export counts too if you put it there.
+- **Shared stats:** choose a folder at the end of the stats page, and Joey keeps its history there as a file and counts the files of your other devices and of [FeedFlow](https://github.com/cameronj86/feed-flow). A switch shows Joey, FeedFlow or both. An article you read in both counts once, for the app where you finished it first. [How to set it up](#combining-stats-with-feedflow).
 - **Links and saves:** the stats count how often you open a link from an article, and with a shared folder also how many articles you shared from FeedFlow with Joey. Both are compared with the articles you read since the app started counting them. The reading speed is a rough one: words that were on the screen long enough to be read, by the time spent in articles.
 
 **Good to know**
@@ -65,3 +65,29 @@ The stats and themes are shown with made-up articles. The others are from my tab
 ## License
 
 GNU GPLv3, like the original (see [LICENSE](LICENSE)). The app was created by Jonathan Gaulupeau and is developed by the [wallabag/android-app](https://github.com/wallabag/android-app) contributors. Some of the libraries have other licenses.
+
+## Combining stats with FeedFlow
+
+[My fork of FeedFlow](https://github.com/cameronj86/feed-flow) is an RSS reader for Android that keeps the same reading stats as Joey. The two can count each other's reading through a folder on your device. There is no account or server in between, and neither app opens a network connection for it.
+
+Each app saves its reading history to that folder as a JSON file of its own, and only reads the files of the others. Nothing is merged on disk, so two apps never write to the same file.
+
+**On one device**
+
+1. In Joey, open the stats, scroll to the end and tap **Choose folder**. Make a new folder for it, such as `Documents/Reading`.
+2. In FeedFlow, open **Reading stats** from the drawer, scroll to the end and choose the same folder.
+3. Switch between Joey, FeedFlow and All at the top of the stats in either app.
+
+That's all: both apps use the same local folder, so nothing has to be synced.
+
+**On several devices**
+
+Do the same on each device, then keep the folder the same on all of them with [Syncthing](https://syncthing.net) or something like it. Set it to send and receive everywhere, because every device adds its own files. Joey's switch then covers Joey on all your devices, and FeedFlow's covers FeedFlow on all of them. A device's reading shows up on the others once Syncthing has copied its files and you open the stats again.
+
+**Good to know**
+
+- An article you read in both apps counts once, for the app where you finished it first. The time and words count in both.
+- The files list what you read and when, with titles and addresses. They aren't encrypted, so pick a folder that you don't share with anyone else.
+- Only the stats are combined. Your articles, and what's read or unread, still sync through wallabag.
+- **Stop sharing** leaves the file in the folder. If you reinstall an app, it starts a new file and the old one still counts, so keep it.
+- A file you export by hand from Joey's settings counts too, if its name still starts with `joey`.
